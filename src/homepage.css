@@ -811,6 +811,16 @@
 .fate-personal-order-summary.fate-featured-report .fate-catalog-entry { margin-bottom: 4px; }
 .fate-featured-report .fate-report-artwork { border-bottom: 2px solid #b58b4d; }
 .fate-featured-report .fate-product-content { background: linear-gradient(180deg,#fff5e3 0%,#fffaf2 45%,#fffdf9 100%); }
+/* Give the lead 12-month report a clear, premium position in the catalog. */
+.fate-focus-product.fate-featured-report { z-index: 1; border-color: #c8a05c; box-shadow: 0 20px 44px #6b4a2033, 0 0 0 5px #f1e2c7, inset 0 0 0 1px #fff8e8; }
+.fate-featured-report .fate-report-artwork { aspect-ratio: 1.42 / 1; border-bottom: 2px solid #c8a05c; }
+.fate-featured-report .fate-product-content { background: linear-gradient(180deg,#fff2d5 0%,#fffaf1 44%,#fffdf9 100%); }
+.fate-featured-report .fate-catalog-entry { position: absolute; z-index: 4; top: 16px; left: 16px; margin: 0; padding: 8px 14px; border-color: #e8c986; background: linear-gradient(135deg,#f8e2b1,#d6ad66); color: #263748; box-shadow: 0 4px 14px #07172770; letter-spacing: .09em; }
+.fate-featured-report .fate-catalog-entry::before { content: '✦'; margin-right: 7px; color: #79551f; }
+.fate-featured-report .fate-buy-report { border: 1px solid #b78b46; background: linear-gradient(180deg,#f6dfa9,#d3a958); color: #233747; box-shadow: 0 4px 0 #9d773f, 0 8px 18px #9d773f26; }
+.fate-featured-report .fate-buy-report:hover { filter: brightness(1.04); transform: translateY(-1px); }
+.fate-featured-report .fate-product-action { border: 1px solid #c9a66b; background: #fff9ee; color: #72512a; }
+
 @media (max-width: 760px) { .fate-focus-product.fate-featured-report { transform: none; } }
 #focused-reports { scroll-margin-top: 20px; }
 .fate-catalog-art-controls { display: flex; justify-content: flex-end; margin: -8px 0 18px; }
