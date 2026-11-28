@@ -35,7 +35,7 @@ export default function ProductCatalog() {
 
   return <section id="reports" className="fate-section fate-purpose-reports" aria-labelledby="reports-heading">
     <div id="focused-reports" className="fate-section-heading"><p className="fate-eyebrow">{t('buyer.focus.eyebrow')}</p><h2 id="reports-heading">{t('buyer.focus.title')}</h2><span className="fate-catalog-count">{t('buyer.catalog.count')}</span><p>{t('buyer.focus.text')}</p></div>
-    <div className="fate-launch-offer"><div><p className="fate-eyebrow">{t('buyer.price.collection')}</p><strong>{t('buyer.price.from').replace('{price}', reportPrice('year'))}</strong><span>{t('buyer.price.note')}</span></div><a href={previewHash('bundle')}><strong>{discountLabel}</strong><span><s>{savings.separatePrice}</s> {reportPrice('bundle')}</span><small>{localizedPreviewProduct('bundle', locale, t).title} →</small></a></div>
+    <div className="fate-launch-offer"><div><p className="fate-eyebrow">{t('buyer.price.collection')}</p><strong>{t('buyer.price.from').replace('{price}', reportPrice('wellbeing'))}</strong><span>{t('buyer.price.note')}</span></div><a href={previewHash('bundle')}><strong>{discountLabel}</strong><span><s>{savings.separatePrice}</s> {reportPrice('bundle')}</span><small>{localizedPreviewProduct('bundle', locale, t).title} →</small></a></div>
     <a className="fate-catalog-card-included" href="#destiny-card"><span aria-hidden="true">✦</span><strong>{t('destiny.included.launch')}</strong><span>{t('destiny.catalog.text')} ↗</span></a>
     <nav className="fate-catalog-shortcuts" aria-label={t('buyer.catalog.quick')}><p>{t('buyer.catalog.quick')}<small>{t('buyer.price.short')}</small></p><div>{CATALOG_KINDS.map(kind => {
       const product = localizedPreviewProduct(kind, locale, t)
