@@ -1134,3 +1134,18 @@
 .fate-real-report-preview > strong { top: 31%; font-size: 18px; }
 .fate-real-report-preview > span { font-size: 6px; }
 .fate-real-report-preview > small { font-size: 5px; }
+
+/* Warm, brighter sunrise treatment for the homepage hero only. */
+.fate-hero { background: linear-gradient(135deg,#fffaf1 0%,#f5ead8 54%,#eee1ca 100%); color: #1b2d43; }
+.fate-hero::before { background: radial-gradient(ellipse at 75% 23%,#efd9ae99 0%,transparent 54%),linear-gradient(135deg,#fffaf1 0%,#f4eadb 58%,#e8dcc8 100%); }
+.fate-hero-art { opacity: .25; filter: brightness(1.12) saturate(.72); mix-blend-mode: multiply; }
+.fate-hero-art::after { background: linear-gradient(180deg,#fff9efaa 0%,transparent 17%,transparent 73%,#f5eadb 100%); }
+.fate-hero-intro { color: #1b2d43; }
+.fate-hero-intro .fate-eyebrow { color: #805a2c; }
+.fate-hero-intro h1 { color: #1c3044; text-shadow: none; }
+.fate-hero-intro h1 em { color: #93692f; }
+.fate-hero-description { color: #4e5c68; }
+.fate-hero-example-link { color: #765728; border-color: #a88043; }
+.fate-hero-promises { color: #53616c; }
+.fate-hero-promises span::before { color: #946b34; }
+.fate-nav { max-width: none; padding: 22px max(18px,calc((100vw - 1196px)/2)); background: linear-gradient(90deg,#06182a,#102a3e); border-bottom: 1px solid #b68b4c; }

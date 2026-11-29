@@ -86,3 +86,21 @@
 }
 @media (prefers-reduced-motion:reduce) { .fate-hero-destiny-art { transform:none; } }
 @media print { .fate-hero-destiny { display:none; } }
+
+/* Keep the Destiny Card preview as the dark focal point on the brighter hero. */
+.fate-site .fate-hero-destiny { padding: 24px; border: 1px solid #d0b47e; border-radius: 20px; background: linear-gradient(145deg,#fffaf1f2,#f0e4d2ed); box-shadow: 0 18px 45px #26364a20, inset 0 1px #fff; }
+.fate-hero-destiny-art::before { background: radial-gradient(ellipse,#e9c77b75,transparent 70%); border-color: #bb96544f; }
+.fate-hero-destiny video { box-shadow: 0 22px 42px #1b2c3a40,0 0 30px #d6a94d30; }
+.fate-hero-destiny-copy .fate-eyebrow { color: #85612f; }
+.fate-hero-destiny-copy h2 { color: #1c3044; }
+.fate-hero-destiny-copy > p:not(.fate-eyebrow) { color: #53616c; }
+.fate-hero-destiny-copy > a { color: #fff4dc; background: linear-gradient(135deg,#173247,#071b2d); border-color: #b99154; }
+.fate-hero-destiny-copy > small { color: #6f6a61; }
+.fate-hero-destiny-details { color: #4f5d68; }
+.fate-hero-destiny-details > summary { color: #76572a; }
+.fate-hero-destiny-details > div { background: #fffaf1ed; border-color: #c9ab70; }
+.fate-hero-destiny-details strong { color: #75562c; }
+@media (max-width: 760px) {
+  .fate-nav { background: linear-gradient(90deg,#06182a,#102a3e); }
+  .fate-site .fate-hero-destiny { padding: 19px 16px 12px; }
+}
