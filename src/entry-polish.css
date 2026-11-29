@@ -104,3 +104,14 @@
   .fate-nav { background: linear-gradient(90deg,#06182a,#102a3e); }
   .fate-site .fate-hero-destiny { padding: 19px 16px 12px; }
 }
+
+/* Refine the bright hero after mobile review: softer title weight and stronger contrast. */
+.fate-site .fate-hero { background: linear-gradient(135deg,#f3ecdf 0%,#ebe7dd 56%,#e2ded3 100%); color:#1b2d43; }
+.fate-site .fate-hero::before { background: radial-gradient(ellipse at 76% 24%,#e8d4b290 0%,transparent 55%),linear-gradient(135deg,#f3ecdf 0%,#ebe7dd 56%,#e2ded3 100%); }
+.fate-site .fate-nav { background: linear-gradient(90deg,#06182a,#102a3e); }
+.fate-site .fate-hero-art { opacity:.28; filter:brightness(1.08) saturate(.76); mix-blend-mode:multiply; }
+.fate-site .fate-hero-intro h1 { font-family:"Avenir Next","Segoe UI",Arial,sans-serif; font-weight:500; letter-spacing:-.035em; line-height:1.1; text-shadow:none; }
+.fate-site .fate-hero-intro h1 em { color:#855f2e; }
+.fate-site .fate-hero-example-link { color:#6e5128; border-color:#98703a; }
+.fate-site .fate-hero-promises { color:#4c5b67; }
+.fate-site .fate-hero-promises span::before { color:#8a642e; }
