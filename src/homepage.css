@@ -1149,3 +1149,6 @@
 .fate-hero-promises { color: #53616c; }
 .fate-hero-promises span::before { color: #946b34; }
 .fate-nav { max-width: none; padding: 22px max(18px,calc((100vw - 1196px)/2)); background: linear-gradient(90deg,#06182a,#102a3e); border-bottom: 1px solid #b68b4c; }
+
+/* Use a clean modern face for the homepage's main headline. */
+.fate-site .fate-hero-intro h1 { font-family: "Avenir Next", "Segoe UI", Arial, sans-serif; font-weight: 600; letter-spacing: -.045em; line-height: 1.08; }
