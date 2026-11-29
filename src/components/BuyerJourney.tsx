@@ -1,6 +1,4 @@
 import { useLocale } from '../i18n/index.ts'
-import { FateEmblem } from './HomeOverview.tsx'
-import FateKeyMark from './report/FateKeyMark.tsx'
 import ReportIcon from './report/ReportIcon.tsx'
 import ReportPrice from './report/ReportPrice.tsx'
 
@@ -9,7 +7,7 @@ export default function BuyerJourney() {
   return <section className="fate-buyer-guide fate-section" aria-labelledby="buyer-guide-title">
     <div className="fate-buyer-intro"><p className="fate-eyebrow">{t('buyer.guide.eyebrow')}</p><h2 id="buyer-guide-title">{t('buyer.guide.title')}</h2><p>{t('buyer.guide.text')}</p></div>
     <div className="fate-buyer-feature">
-      <div className="fate-buyer-book" aria-hidden="true"><FateEmblem /><span>THE FATE KEY</span><FateKeyMark /><strong>{t('complete.title')}</strong><small>{t('buyer.book.note')}</small></div>
+      <div className="fate-buyer-book fate-real-report-cover" aria-hidden="true"><img src="/images/reports/fate-letter-envelope-cover.jpg" alt="" loading="lazy" decoding="async" /><span>THE FATE KEY</span><strong>{t('complete.title')}</strong><small>A PERSONAL SAJU READING</small></div>
       <div className="fate-buyer-value"><p className="fate-eyebrow">{t('buyer.guide.start')}</p><h3>{t('buyer.guide.benefit')}</h3><p>{t('buyer.guide.benefitText')}</p><ul>{['personality', 'love', 'work', 'timeline'].map(key => <li key={key}><ReportIcon kind={key} /><span>{t(`buyer.value.${key}`)}</span></li>)}</ul><div className="fate-buyer-price"><ReportPrice kind="complete" /><span>{t('buyer.price.note')}</span></div><div className="fate-complete-actions"><a className="fate-complete-primary" href="#my-report">{t('buyer.preview.cta')}</a><a className="fate-buyer-sample-link" href="#sample-report">{t('buyer.guide.sample')}</a></div><p className="fate-reading-small-note">{t('buyer.checkout.pending')}</p></div>
     </div>
     <ol className="fate-buyer-steps">{['free', 'preview', 'full'].map((key, index) => <li key={key}><span>{String(index + 1).padStart(2, '0')}</span><h3>{t(`buyer.step.${key}.title`)}</h3><p>{t(`buyer.step.${key}.text`)}</p></li>)}</ol>

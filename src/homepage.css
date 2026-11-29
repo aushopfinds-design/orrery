@@ -1122,3 +1122,15 @@
 .fate-sample-cover-art{position:absolute;right:5%;top:50%;width:min(30%,280px);height:auto;transform:translateY(-50%);filter:drop-shadow(0 5px 18px #d1aa5c35)}
 @media(max-width:760px){.fate-full-sample .fate-reading-cover-complete{padding-right:clamp(150px,34%,220px);min-height:480px}.fate-sample-cover-art{right:2%;width:34%;opacity:.88}}
 @media(max-width:480px){.fate-full-sample .fate-reading-cover-complete{padding:38px 24px 150px;min-height:540px}.fate-full-sample .fate-report-cover-content{max-width:none}.fate-sample-cover-art{width:138px;right:15px;top:auto;bottom:5px;transform:none;opacity:.8}}
+
+/* Use the actual PDF cover only in the two homepage report feature panels. */
+.fate-buyer-book.fate-real-report-cover { position: relative; overflow: hidden; justify-content: flex-start; background: #07172d; color: #f5e9d4; }
+.fate-real-report-cover > img, .fate-real-report-preview > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fate-real-report-cover > span, .fate-real-report-cover > strong, .fate-real-report-cover > small, .fate-real-report-preview > span, .fate-real-report-preview > strong, .fate-real-report-preview > small { position: absolute; z-index: 1; left: 9%; right: 9%; text-align: center; text-shadow: 0 2px 8px #000b; }
+.fate-real-report-cover > span, .fate-real-report-preview > span { top: 12%; font-size: 8px; letter-spacing: .18em; }
+.fate-real-report-cover > strong, .fate-real-report-preview > strong { top: 30%; font: 400 23px/1.2 Georgia,serif; }
+.fate-real-report-cover > small, .fate-real-report-preview > small { top: 76%; font-size: 7px; letter-spacing: .1em; }
+.fate-preview-page-front.fate-real-report-preview { overflow: hidden; background: #07172d; color: #f5e9d4; padding: 0; }
+.fate-real-report-preview > strong { top: 31%; font-size: 18px; }
+.fate-real-report-preview > span { font-size: 6px; }
+.fate-real-report-preview > small { font-size: 5px; }
