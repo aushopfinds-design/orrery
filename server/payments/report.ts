@@ -549,7 +549,7 @@ async function reportPdf(report: BuyerReport, emphasis: string[], mode: 'test' |
     const svg = renderToStaticMarkup(createElement(DestinyCardArtwork, {
       card, id: `issued-card-${index}`, artworkHref: await cardArtData, keyHref: await cardKeyData, preview: false, showStem: false,
       fontFamily: 'FateCard, sans-serif',
-      labels: { personal: 'MY PERSONAL KEY', element: 'ELEMENT', numbers: 'MY NUMBERS', colour: 'MY COLOUR', watermark: mode === 'test' ? 'SANDBOX EDITION' : 'PERSONAL EDITION' },
+      labels: { personal: 'MY PERSONAL KEY', element: 'ELEMENT', zodiac: 'ZODIAC', numbers: 'MY NUMBERS', colour: 'MY COLOUR', watermark: mode === 'test' ? 'SANDBOX EDITION' : 'PERSONAL EDITION' },
     }))
     const svgWithCardFont = Buffer.from(svg.toString().replace(/<svg([^>]*)>/, `<svg$1><style>${cardFontCss} text{font-family:FateCard,sans-serif}</style>`))
     const raster = await sharp(svgWithCardFont).resize(1080, 1350)
