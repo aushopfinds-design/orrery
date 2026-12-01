@@ -30,7 +30,7 @@ export default function PurchasedCard({ card, orderId, index, mode = 'test' }: {
   }
   return <section className="fate-buyer-card">
     <h3>{card.displayName}</h3>
-    <div className="fate-personal-card-motion"><DestinyCardArtwork card={card} id={id} preview={false} animated={moving} labels={{ personal:t('destiny.card.personal'), element:t('destiny.card.element'), numbers:t('destiny.card.numbers'), colour:t('destiny.card.color'), watermark:mode === 'test' ? 'SANDBOX EDITION' : 'PERSONAL EDITION' }} /><button type="button" className="fate-destiny-motion" aria-pressed={moving} onClick={() => setMoving(value => !value)}>{t(moving ? 'destiny.motion.pause' : 'destiny.motion.play')}</button></div>
+    <div className="fate-personal-card-motion"><DestinyCardArtwork card={card} id={id} preview={false} animated={moving} labels={{ personal:t('destiny.card.personal'), element:t('destiny.card.element'), zodiac:t('destiny.card.zodiac'), numbers:t('destiny.card.numbers'), colour:t('destiny.card.color'), watermark:mode === 'test' ? 'SANDBOX EDITION' : 'PERSONAL EDITION' }} /><button type="button" className="fate-destiny-motion" aria-pressed={moving} onClick={() => setMoving(value => !value)}>{t(moving ? 'destiny.motion.pause' : 'destiny.motion.play')}</button></div>
     <div className="fate-card-export-actions"><button type="button" disabled={busy} onClick={() => void download('png')}>{t('card.export.png')}</button><button type="button" disabled={busy} onClick={() => void download('mp4')}>{t('card.export.mp4')}</button></div>
     <p className="fate-card-export-note">{t('card.export.note')}</p>
     {busy && <p role="status">{t('card.export.progress').replace('{percent}',String(percent))}</p>}

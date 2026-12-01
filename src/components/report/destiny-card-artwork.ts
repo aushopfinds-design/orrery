@@ -1,6 +1,6 @@
 import { createElement } from 'react'
 import type { DestinyCardData } from '../../report/destiny-card.ts'
-export interface DestinyCardLabels { personal: string; element: string; numbers: string; colour: string; watermark: string }
+export interface DestinyCardLabels { personal: string; element: string; numbers: string; colour: string; zodiac: string; watermark: string }
 import { cardTextLines } from '../../report/destiny-card.ts';
 import { CARD_BACKGROUND, CARD_KEY, CARD_STARS } from '../../report/card-motion.ts';
 /** Shared artwork for the site preview and verified purchaser PDF. */
@@ -8,7 +8,7 @@ export default function DestinyCardArtwork({ card, id, labels, artworkHref = CAR
     const lines = cardTextLines(card.sentence);
     return createElement("svg", { className: `fate-destiny-personal-card${animated ? " fate-card-is-animated" : ""}`, xmlns: "http://www.w3.org/2000/svg", width: "1080", height: "1350", viewBox: "0 0 1080 1350", role: "img", "aria-labelledby": `${id}-title ${id}-desc` },
         createElement("title", { id: `${id}-title` }, `${card.displayName} · ${card.title}`),
-        createElement("desc", { id: `${id}-desc` }, [card.daySymbol, card.numbers.join(' / '), card.colors.map(color => color.name).join(' / '), card.sentence, card.birthDate, labels.watermark].filter(Boolean).join('. ')),
+        createElement("desc", { id: `${id}-desc` }, [card.daySymbol, `${card.zodiac.name} ${card.zodiac.symbol}`, card.numbers.join(' / '), card.colors.map(color => color.name).join(' / '), card.sentence, card.birthDate, labels.watermark].filter(Boolean).join('. ')),
         createElement("defs", null,
             createElement("linearGradient", { id: `${id}-bg`, x2: "1", y2: "1" },
                 createElement("stop", { stopColor: "#102c3c" }),
@@ -48,14 +48,16 @@ export default function DestinyCardArtwork({ card, id, labels, artworkHref = CAR
         createElement("g", { fill: "#e7bf72", textAnchor: "middle" },
             showStem && createElement("text", { x: "540", y: "862", fontSize: "25", letterSpacing: "3" },
                 card.daySymbol.toUpperCase()),
-            createElement("path", { d: "M100 891H980 M365 917V1025 M715 917V1025", stroke: "#a67c3a", strokeOpacity: ".7" }),
-            createElement("text", { x: "205", y: "947", fontSize: "17", letterSpacing: "4" }, labels.element),
-            createElement("text", { x: "540", y: "947", fontSize: "17", letterSpacing: "4" }, labels.numbers),
-            createElement("text", { x: "875", y: "947", fontSize: "17", letterSpacing: "4" }, labels.colour),
-            createElement("text", { x: "205", y: "1007", fontSize: "40", fontFamily, fill: "#fff4db" }, card.element.toUpperCase()),
-            createElement("text", { x: "540", y: "1011", fontSize: "66", fontFamily }, card.numbers.join(' · ')),
-            createElement("circle", { cx: "875", cy: "988", r: "24", fill: card.colors[0].hex, stroke: "#efd194", strokeWidth: "3" }),
-            createElement("text", { x: "875", y: "1054", fontSize: "21", fill: "#fff4db" }, card.colors[0].name)),
+            createElement("path", { d: "M100 891H980 M320 917V1025 M540 917V1025 M760 917V1025", stroke: "#a67c3a", strokeOpacity: ".7" }),
+            createElement("text", { x: "210", y: "947", fontSize: "16", letterSpacing: "3" }, labels.element),
+            createElement("text", { x: "430", y: "947", fontSize: "16", letterSpacing: "3" }, labels.zodiac),
+            createElement("text", { x: "650", y: "947", fontSize: "16", letterSpacing: "3" }, labels.numbers),
+            createElement("text", { x: "870", y: "947", fontSize: "16", letterSpacing: "3" }, labels.colour),
+            createElement("text", { x: "210", y: "1007", fontSize: "34", fontFamily, fill: "#fff4db" }, card.element.toUpperCase()),
+            createElement("text", { x: "430", y: "1006", fontSize: "34", fontFamily, fill: "#fff4db" }, `${card.zodiac.symbol} ${card.zodiac.name}`),
+            createElement("text", { x: "650", y: "1011", fontSize: "56", fontFamily }, card.numbers.join(' · ')),
+            createElement("circle", { cx: "870", cy: "984", r: "22", fill: card.colors[0].hex, stroke: "#efd194", strokeWidth: "3" }),
+            createElement("text", { x: "870", y: "1051", fontSize: "19", fill: "#fff4db" }, card.colors[0].name)),
         createElement("g", { textAnchor: "middle", fill: "#fff0cd", fontFamily, fontSize: "37" }, lines.map((line, index) => createElement("text", { key: index, x: "540", y: 1127 + index * 45 }, line))),
         createElement("text", { x: "540", y: "1260", textAnchor: "middle", fill: "#e7bf72", fontSize: "26", letterSpacing: "5" }, "thefatekey.com"),
         createElement("text", { x: "540", y: "1300", textAnchor: "middle", fill: "#d1c4a6", fontSize: "15", letterSpacing: "3" }, labels.watermark),

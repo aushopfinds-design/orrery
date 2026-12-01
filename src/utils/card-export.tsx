@@ -32,7 +32,7 @@ export async function exportCard(card: DestinyCardData, format: 'png' | 'mp4', s
   if (format === 'mp4' && !mime) throw new Error('card_video_unsupported')
   signal.throwIfAborted()
   const [background, key] = await Promise.all([dataUrl(CARD_BACKGROUND, signal), dataUrl(CARD_KEY, signal)])
-  const svg = renderToStaticMarkup(createElement(DestinyCardArtwork, { card, id: 'export', preview, artworkHref: background, keyHref: '', labels: { personal: 'MY PERSONAL KEY', element: 'ELEMENT', numbers: 'MY NUMBERS', colour: 'MY COLOUR', watermark: preview ? 'DESIGN SAMPLE' : mode === 'test' ? 'SANDBOX EDITION' : 'PERSONAL EDITION' } }))
+  const svg = renderToStaticMarkup(createElement(DestinyCardArtwork, { card, id: 'export', preview, artworkHref: background, keyHref: '', labels: { personal: 'MY PERSONAL KEY', element: 'ELEMENT', zodiac: 'ZODIAC', numbers: 'MY NUMBERS', colour: 'MY COLOUR', watermark: preview ? 'DESIGN SAMPLE' : mode === 'test' ? 'SANDBOX EDITION' : 'PERSONAL EDITION' } }))
   const baseUrl = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }))
   try {
     const [base, keyImage] = await Promise.all([image(baseUrl), image(key)])

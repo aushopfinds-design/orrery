@@ -16,6 +16,7 @@ import { PERSONAL_PROFILES, RELATIONSHIP_PROFILES } from './reading-profiles.ts'
 import { workTask } from './personalised-choices.ts'
 import { WORKING_LANGUAGE as LANGUAGE } from './purchase-language.ts'
 import { DESTINY_COLLECTION_QUESTIONS } from './product-questions.ts'
+import { zodiacContext } from './zodiac-context.ts'
 
 export { DESTINY_COLLECTION_QUESTIONS } from './product-questions.ts'
 
@@ -127,12 +128,13 @@ export function buildBundleFromPlans(plans: ReturnType<typeof bundleInterpretati
   ]
   const includedReports = [complete, compatibility, career, annual, love]
   const deliveredReports = includedReports.map(report => splitDeliveredReading(report.fullText))
-  const deliveredBodies = deliveredReports.map(report => report.body.split('\n\n').filter(block => !block.includes('From the chart:')).join('\n\n'))
+  const deliveredBodies = deliveredReports.map(report => report.body.split('\n\n').filter(block => !block.includes('From the chart:') && !block.startsWith('Your Western Zodiac')).join('\n\n'))
   const fullText = [
     'THE FATE KEY · Your Destiny Collection',
     overview.fullText,
     'Birth details', complete.birthSummary, ...complete.pillarSummary,
     "Your partner's birth details", compatibility.subjects[1].birthSummary,
+    zodiacContext(plans.complete.first, 'your complete collection', plans.compatibility.second),
     'Your Ten Questions', ...collectionQuestions,
     'Your Included Reports',
     ...deliveredBodies,

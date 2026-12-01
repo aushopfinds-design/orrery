@@ -6,7 +6,7 @@ export { createChart, calculateLiunian, getDaxianIndex, getDaxianList } from './
 
 // 서양 점성술 (Natal Chart)
 export {
-  calculateNatal, lonToSign, normalizeDeg, formatDegree,
+  calculateNatal, calculateSunSign, lonToSign, normalizeDeg, formatDegree,
   isKoreanDaylightTime, isKoreanHistoricalTimeAnomaly,
   ZODIAC_SIGNS, ZODIAC_SYMBOLS, ZODIAC_KO,
   PLANET_SYMBOLS, PLANET_KO, ASPECT_SYMBOLS,

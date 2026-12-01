@@ -320,6 +320,7 @@ export const koWebsiteCopy: Record<string, string> = {
   'destiny.policy.free.title': '무료 리딩 · 먼저 둘러보기',
   'destiny.policy.free.text': '표시가 있는 카드 미리보기를 볼 수 있습니다. 개인 카드 파일은 유료 리포트에 포함됩니다.',
   'destiny.card.personal': '나의 개인 열쇠', 'destiny.card.element': '오행',
+  'destiny.card.zodiac': '별자리',
   'destiny.card.numbers': '나의 숫자', 'destiny.card.color': '나의 색상',
   'buyer.value.personality': '성격, 강점과 개인적인 필요',
   'buyer.value.love': '관계에서의 소통, 친밀감과 경계',

@@ -1,5 +1,6 @@
 import type { BirthInput } from '@orrery/core/types'
 import { calculateSaju } from '@orrery/core/saju'
+import { calculateSunSign, ZODIAC_SYMBOLS } from '@orrery/core/natal'
 import { STEMS } from './reading.ts'
 import type { ReadingElement } from './reading.ts'
 import { PERSONAL_PROFILES } from './reading-profiles.ts'
@@ -28,6 +29,7 @@ export interface DestinyCardData {
   element: ReadingElement
   numbers: [number, number]
   colors: { name: string; hex: string }[]
+  zodiac: { name: string; symbol: string }
   birthDate?: string
 }
 
@@ -54,6 +56,11 @@ export function buildDestinyCard(input: BirthInput, name = '', showBirthday = fa
     title: KEY_TITLES[stem], sentence: PERSONAL_PROFILES[stem].headline,
     stem, daySymbol: symbol.name, element: symbol.element,
     numbers: [...palette.numbers], colors: palette.colors.map(color => ({ ...color })),
+    zodiac: (() => {
+      const sun = calculateSunSign(input)
+      const signs = sun.possibleSigns
+      return { name: signs.join(' / '), symbol: signs.map(sign => ZODIAC_SYMBOLS[sign]).join(' / ') }
+    })(),
   }
   if (showBirthday) card.birthDate = `${input.day} ${['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'][input.month - 1]} ${input.year}`
   return card
