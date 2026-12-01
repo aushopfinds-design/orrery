@@ -110,6 +110,30 @@ export function lonToSign(lon: number): ZodiacSign {
   return ZODIAC_SIGNS[Math.trunc(normalizeDeg(lon) / 30)]
 }
 
+export interface SunSignResult {
+  sign?: ZodiacSign
+  possibleSigns: ZodiacSign[]
+  timeSensitive: boolean
+}
+
+function sunSignAtLocalTime(input: BirthInput, hour: number, minute: number): ZodiacSign {
+  const utcDate = birthInputToUtcDate(input.year, input.month, input.day, hour, minute, getBirthTimezone(input))
+  const jd = julday(utcDate.getUTCFullYear(), utcDate.getUTCMonth() + 1, utcDate.getUTCDate(), utcDate.getUTCHours() + utcDate.getUTCMinutes() / 60)
+  return lonToSign(calcPlanet(jd, 0).longitude)
+}
+
+/** Calculate the tropical Sun sign. Unknown birth times are checked across the whole local date. */
+export function calculateSunSign(input: BirthInput): SunSignResult {
+  if (!input.unknownTime) {
+    const sign = sunSignAtLocalTime(input, input.hour, input.minute)
+    return { sign, possibleSigns: [sign], timeSensitive: false }
+  }
+  const first = sunSignAtLocalTime(input, 0, 0)
+  const last = sunSignAtLocalTime(input, 23, 59)
+  const possibleSigns = first === last ? [first] : [first, last]
+  return { ...(possibleSigns.length === 1 ? { sign: first } : {}), possibleSigns, timeSensitive: possibleSigns.length > 1 }
+}
+
 /** 0~360 정규화 (음수 모듈로 처리) */
 export function normalizeDeg(deg: number): number {
   return ((deg % 360) + 360) % 360

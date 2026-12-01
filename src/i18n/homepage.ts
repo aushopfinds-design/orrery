@@ -72,6 +72,7 @@ export const homepageCopy: Record<string, string> = {
   'destiny.preview.trySample': 'Try the Public Sample Downloads',
   'destiny.card.personal': 'MY PERSONAL KEY',
   'destiny.card.element': 'ELEMENT',
+  'destiny.card.zodiac': 'ZODIAC',
   'destiny.card.numbers': 'MY NUMBERS',
   'destiny.card.color': 'MY COLOR',
   'destiny.share.eyebrow': 'A SAMPLE TO SAVE & SHARE',

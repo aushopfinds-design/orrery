@@ -39,7 +39,7 @@ describe('Destiny Card identity, privacy and purchase boundaries', () => {
 
   it('shares the full illustrated artwork while keeping public and issued labels distinct', () => {
     const card = buildDestinyCard(birth, 'Minji')
-    const labels = { personal: 'MY PERSONAL KEY', element: 'ELEMENT', numbers: 'MY NUMBERS', colour: 'MY COLOUR', watermark: 'SANDBOX EDITION' }
+    const labels = { personal: 'MY PERSONAL KEY', element: 'ELEMENT', zodiac: 'ZODIAC', numbers: 'MY NUMBERS', colour: 'MY COLOUR', watermark: 'SANDBOX EDITION' }
     const issued = renderToStaticMarkup(<DestinyCardArtwork card={card} id="issued" labels={labels} preview={false} artworkHref="data:image/png;base64,example" />)
     expect(issued).toContain('viewBox="0 0 1080 1350"')
     expect(issued).toContain('Minji')

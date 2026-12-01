@@ -96,7 +96,7 @@ export function commonMethod(result: SajuResult, year: number): string[] {
     ...(result.input.unknownTime ? ['An unknown birth time excludes the hour pillar and every hour comparison. Ten-year starting dates remain approximate.'] : []),
   ]
 }
-export function finishReading(data: Omit<CategoryReading, 'fullText' | 'wordCount'>): CategoryReading {
+export function finishReading(data: Omit<CategoryReading, 'fullText' | 'wordCount'>, zodiacIntro: string): CategoryReading {
   const chapters = data.chapters.map((item, index) => ({ ...item, title: `${String(index + 1).padStart(2, '0')} · ${item.title}` }))
   const chapterText = (item: ReportChapter) => [...deliveredChapter(item), ...(item.example ? everydayExampleText(item.example, item.lead !== item.example.scene) : [])]
   const firstMonth = data.months[0], lastMonth = data.months.at(-1)
@@ -107,6 +107,7 @@ export function finishReading(data: Omit<CategoryReading, 'fullText' | 'wordCoun
     `THE FATE KEY · ${data.title}`, `Report edition ${REPORT_EDITION} · Reference year ${data.referenceYear}`,
     ...periodNote,
     ...data.subjects.flatMap(item => [item.label, item.birthSummary, item.pillarSummary.join(' · '), `Cycle setting: ${item.calculation.cycleSetting}; direction: ${item.calculation.cycleDirection}.`, ...(data.subjects.length > 1 ? item.calculation.notes : [])]),
+    zodiacIntro,
     reportOverviewText(chapters),
     ...chapters.flatMap(chapterText),
     ...(data.months.length ? ['Your Twelve Months', ...data.months.flatMap(chapterText)] : []),

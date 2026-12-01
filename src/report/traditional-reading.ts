@@ -22,6 +22,7 @@ import { plainReadingText } from './reading-text.ts'
 import { STEMS } from './reading.ts'
 import { PERSONAL_PROFILES, RELATIONSHIP_PROFILES } from './reading-profiles.ts'
 import { availablePillars, godText, natalAnalysis, natalPatterns, pairObservation, relationGod, fiveYearPoints, monthlyPoint, timingPoint, POSITION } from './traditional-analysis.ts'
+import { zodiacContext } from './zodiac-context.ts'
 
 const METHOD = [
   'This report contains no diagnosis, treatment or health-event prediction.',
@@ -365,12 +366,13 @@ export function buildTraditionalCategoryFromPlan(plan: InterpretationPlan): Cate
     const [monthYear, monthNumber] = month.referenceDate.split('-').map(Number)
     return monthlyPoint(first, monthYear, monthNumber)
   }) ?? []
+  const reportFocus = ({ career: 'career and money', business: 'business choices', compatibility: 'relationship', love: 'relationship', year: 'twelve-month forecast', wellbeing: 'strengths and everyday balance' } as const)[kind]
   return finishReading({ focus, kind, title, headline: chapters[0].lead, referenceYear: year,
     ...(plan.periodStart ? { periodStart: plan.periodStart } : {}), ...(plan.periodTimezone ? { periodTimezone: plan.periodTimezone } : {}),
     subjects: second ? [subject(first, 'Person A'), subject(second, 'Person B')] : [subject(first)],
     summary: kind === 'year' ? [{ label: 'The twelve-month window', text: annual?.months.length ? `${annual.months[0].label} through ${annual.months.at(-1)!.label}` : 'Twelve calendar months' }, { label: 'Monthly money references', text: (annual?.months ?? []).filter((_, i) => yearMonthPoints[i].money.length).map(item => item.label).join(', ') || 'None of the twelve months contains a direct money relationship.' }, { label: 'Monthly clash references', text: (annual?.months ?? []).filter((_, i) => yearMonthPoints[i].clash.length).map(item => item.label).join(', ') || 'None of the twelve months clashes with an available birth pillar.' }] : kind === 'compatibility' ? [{ label: 'The connection', text: chapters[0].lead }, { label: 'Two directions', text: chapters[1].lead }, { label: 'Daily routine', text: pairObservation(first.pillars[2].pillar.ganzi, second!.pillars[2].pillar.ganzi, 'Birth-month comparison').text }] : chapters.slice(0, 3).map(item => ({ label: item.title, text: item.lead })),
     chapters, months: annual ? withPurchaseTiming(annual.months, plan).map((chapter,index) => ({...annual.months[index], ...chapter})) : [], applications: [], extras: extras(kind, first, chapters, year, second), methodNotes: methods(first, second, kind),
-  })
+  }, zodiacContext(first, reportFocus, second))
 }
 function chapterText(item: ReportChapter) {
   return deliveredChapter(item).join('\n\n')
@@ -400,6 +402,6 @@ export function buildTraditionalCompleteFromPlan(plan: InterpretationPlan, targe
     { id: 'close-conversations', chapterId: 'love', title: 'Personal Needs and Close Relationships', basis: `Day stem ${a.day.pillar.stem}; day branch ${a.day.pillar.branch}`, text: `The day-stem need is ${PERSONAL_PROFILES[a.day.pillar.stem].need}; the day-branch theme is ${RELATIONSHIP_PROFILES[a.day.pillar.branch].need}. These are separate layers of the same chart.`, question: 'Does the actual relationship make room for both needs?', evidence: chartFacts(result, [1]) },
   ]
   const focus = focusFrom(chapters), extra = extras('complete', result, chapters, year), notes = methods(result, undefined, 'complete')
-  const fullText = plainReadingText([`THE FATE KEY · My Life`, `Report edition ${REPORT_EDITION} · Reference year ${year}`, snap.birthSummary, snap.pillarSummary.join(' · '), reportOverviewText(chapters,targetedProduct01), ...chapters.map(chapterText), 'Ten-Year Cycles in Detail', ...periods.map(item => `${item.period} · ${item.pillar}\n\n${item.text}`), chapterText(actionPlan), reportExtrasText(extra, true), calculationAppendix([...connections.map(item=>({title:item.title,evidence:[item.basis,item.text,item.question,...item.evidence]})), { title: 'Reading focus', evidence: focus.evidence }, { title: 'Symbol guide evidence', evidence: extra.evidence }, ...chapters.map(item => ({ title: item.title, evidence: item.evidence })), ...periods.map(item => ({ title: item.period, evidence: item.evidence })), { title: actionPlan.title, evidence: actionPlan.evidence }]), 'Chart terms in plain English', ...chartGlossaryFor([...chapters.flatMap(item => item.evidence), ...actionPlan.evidence, '大運']).map(item => `${item.term}: ${item.meaning}`), 'How this reading is prepared', ...notes].join('\n\n'))
+  const fullText = plainReadingText([`THE FATE KEY · My Life`, `Report edition ${REPORT_EDITION} · Reference year ${year}`, snap.birthSummary, snap.pillarSummary.join(' · '), zodiacContext(result, 'life and personal patterns'), reportOverviewText(chapters,targetedProduct01), ...chapters.map(chapterText), 'Ten-Year Cycles in Detail', ...periods.map(item => `${item.period} · ${item.pillar}\n\n${item.text}`), chapterText(actionPlan), reportExtrasText(extra, true), calculationAppendix([...connections.map(item=>({title:item.title,evidence:[item.basis,item.text,item.question,...item.evidence]})), { title: 'Reading focus', evidence: focus.evidence }, { title: 'Symbol guide evidence', evidence: extra.evidence }, ...chapters.map(item => ({ title: item.title, evidence: item.evidence })), ...periods.map(item => ({ title: item.period, evidence: item.evidence })), { title: actionPlan.title, evidence: actionPlan.evidence }]), 'Chart terms in plain English', ...chartGlossaryFor([...chapters.flatMap(item => item.evidence), ...actionPlan.evidence, '大運']).map(item => `${item.term}: ${item.meaning}`), 'How this reading is prepared', ...notes].join('\n\n'))
   return { focus, calculation: explainCalculation(result.input), title: 'My Life', birthSummary: snap.birthSummary, pillarSummary: snap.pillarSummary, dayMaster: snap.dayMaster, headline: chapters[0].lead, summary, connections, referenceYear: year, chapters, periods, actionPlan, applications: [], extras: extra, elements: snap.elements, visibleMarkers: snap.visibleMarkers, methodNotes: notes, fullText, wordCount: fullText.split(/\s+/).length }
 }
