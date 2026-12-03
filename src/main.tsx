@@ -1,5 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { Analytics } from '@vercel/analytics/react'
 import './index.css'
 import './homepage.css'
 import './depth.css'
@@ -24,5 +25,12 @@ recordJourney('visit')
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
+    <Analytics beforeSend={event => {
+      if (navigator.doNotTrack === '1') return null
+      const url = new URL(event.url, window.location.origin)
+      url.search = ''
+      url.hash = ''
+      return { ...event, url: url.toString() }
+    }} />
   </StrictMode>,
 )

@@ -775,7 +775,7 @@ export const homepageCopy: Record<string, string> = {
   "site.privacy.backup.text": "Exported backups are separate files on your device. Anyone with access to the file can read the names and birth details inside it. Clearing this site’s saved details does not delete a downloaded backup.",
   "site.privacy.search.title": "Place Search and Page Connections",
   "site.privacy.search.text": "Searching sends the place name and selected country to this site’s birthplace search service, which requests matching places from Photon using OpenStreetMap data. Birth dates and times are not part of those requests.",
-  "site.privacy.connections.text": "Page, font and place-search requests include connection information such as an IP address. The site uses Vercel hosting and loads fonts from Google Fonts and jsDelivr. Those services handle their own requests.",
+  "site.privacy.connections.text": "The site uses Vercel Web Analytics to count page views and daily visitors and to show aggregated page, referrer, location, device, operating system and browser information. Vercel says its analytics does not use cookies or track visitors across sites or days. Analytics page URLs are sent without query strings or fragments, and tracking is skipped when Do Not Track is enabled. The site also uses Vercel hosting and loads fonts from Google Fonts and jsDelivr; those services handle their own requests.",
   "site.privacy.purchase.title": "Payments and Accounts",
   "site.privacy.purchase.text": "Paid purchasing is not open. The current site does not collect card details, payment receipts or order emails. Saved Details is a browser feature, not a customer account.",
   "site.privacy.clear.title": "Remove Personal Reading Data",

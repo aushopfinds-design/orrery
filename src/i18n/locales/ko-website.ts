@@ -275,7 +275,7 @@ export const koWebsiteCopy: Record<string, string> = {
   'site.privacy.backup.text': '브라우저 데이터를 삭제하면 저장된 정보도 사라질 수 있습니다. 필요한 정보는 먼저 따로 보관하세요.',
   'site.privacy.search.title': '출생지 검색',
   'site.privacy.search.text': '출생지 검색에는 검색한 장소 이름과 국가가 지도 검색 서비스로 전송됩니다.',
-  'site.privacy.connections.text': '검색 결과를 선택하기 전까지 출생 정보 전체를 전송하지 않습니다.',
+  'site.privacy.connections.text': '사이트 방문자 수와 페이지 조회 수를 집계하기 위해 Vercel Web Analytics를 사용합니다. 방문자의 페이지, 유입 경로, 대략적인 위치, 기기, 운영체제와 브라우저 정보를 익명 통계로 확인합니다. 쿠키를 사용하거나 방문자를 다른 사이트 또는 날짜에 걸쳐 추적하지 않습니다. 분석에는 주소의 검색어와 해시 부분을 보내지 않으며, 브라우저에서 Do Not Track을 켜면 기록하지 않습니다. Vercel 호스팅과 Google Fonts, jsDelivr도 사용하며 각 서비스는 요청 처리에 필요한 연결 정보를 받습니다.',
   'site.privacy.purchase.title': '구매 관련 정보',
   'site.privacy.purchase.text': '유료 주문 시 주문 처리와 고객 지원에 필요한 정보가 안전하게 처리됩니다. 선택적 상품 안내 이메일은 별도 동의가 필요합니다.',
   'site.privacy.clear.title': '이 기기의 정보 삭제',

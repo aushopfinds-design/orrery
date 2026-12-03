@@ -21,6 +21,7 @@
     "@orrery/core": "workspace:*",
     "@pdf-lib/fontkit": "^1.1.1",
     "@photostructure/tz-lookup": "^11.2.0",
+    "@vercel/analytics": "^2.0.1",
     "@vercel/functions": "^3.10.1",
     "@vercel/oidc": "^4.0.2",
     "jose": "^6.2.13",
