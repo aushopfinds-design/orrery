@@ -111,3 +111,8 @@
 
 - Product 02 lets the reader choose changing jobs, earning more, or working independently. The preview opens with the selected question within its existing excerpt budget. The order saves the choice privately, and the purchased PDF places that answer and its practical check immediately after the cover. The closing summary puts the same question first.
 - All seven questions and their underlying paid answers are preserved. Orders without a priority stay compatible with the existing report layout. The focused checkout test confirms the field is validated and saved in the encrypted order without adding it to Stripe metadata.
+
+## 2026-12-05 — Chart reasons and two-profile examples
+
+- The seven offered products each explain one featured answer in plain English, using the chart features tied to that answer. The PDF places the reason directly below the featured answer. Older report files and the legacy love product retain their existing rendering.
+- Every public sample adds two different answers to the same featured question from fictional profiles. The answers use the paid engine. Readers can expand the associated reasons or reach the examples from the personal preview. Core order questions remain the same.

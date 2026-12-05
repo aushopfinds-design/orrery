@@ -1,3 +1,4 @@
+import { FEATURED_QUESTION } from '../../packages/core/src/report/featured-answer.ts'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { PDFDocument } from 'pdf-lib'
 import { answerReportQuestions } from '../../packages/core/src/report-answers.ts'
@@ -40,6 +41,10 @@ describe('seven purchased report PDF generation', () => {
         })
         expect(engineAnswers.map(answer => answer.id)).toEqual(productQuestions(kind).map(question => question.id))
         expect(engineAnswers.every(({ answer }) => /[.!?]/.test(answer) && !/undefined|NaN|\$\{/.test(answer))).toBe(true)
+        if (kind !== 'love') {
+          expect(report.featuredBasis?.questionId).toBe(FEATURED_QUESTION[kind])
+          expect(report.featuredBasis?.text).toMatch(/\S+[.!?]$/)
+        }
         const bytes = Buffer.from(report.pdf, 'base64')
         expect(bytes.subarray(0, 5).toString(), `${kind} for profile ${personIndex + 1}`).toBe('%PDF-')
         const pdf = await PDFDocument.load(bytes)

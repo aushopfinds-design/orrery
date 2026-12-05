@@ -1,3 +1,4 @@
+import { FEATURED_QUESTION, featuredAnswerBasis, hasFeaturedQuestion } from '../../packages/core/src/report/featured-answer.ts'
 import { CAREER_FOCUS, type CareerFocus } from '../../src/report/career-focus.ts'
 import { customerDeliveryText } from '../../src/report/customer-delivery.ts'
 import { reportReference } from '../../src/report/report-reference.ts'
@@ -37,6 +38,7 @@ export interface BuyerReport {
   documents: string[]
   cards: ReturnType<typeof buildDestinyCard>[]
   pdf: string
+  featuredBasis?: { questionId: string; text: string }
   careerFocus?: CareerFocus
   careerCharts?: ReturnType<typeof careerMoneyChartData>
   /** Internal delivery audit only; never presented as an objective accuracy guarantee. */
@@ -190,6 +192,10 @@ export async function issueReport(input: OrderInput, orderId: string, referenceY
     ...(input.recipientName ? { recipientName: input.recipientName } : {}),
     issuedAt: new Date().toISOString(), text: customerDeliveryText(plainReadingText(text).replaceAll('Person A', 'You').replaceAll('Person B', 'Your partner'), input.kind !== 'career' && input.kind !== 'bundle'), emphasis: reportEmphasis(source), documents,
     cards: [buildDestinyCard(input.first, input.recipientName ?? ''), ...(input.second ? [buildDestinyCard(input.second, 'Your partner')] : [])], pdf: '',
+    ...(hasFeaturedQuestion(input.kind) ? { featuredBasis: {
+      questionId: FEATURED_QUESTION[input.kind],
+      text: featuredAnswerBasis(input.kind, a, Number(input.periodStart?.slice(0, 4) ?? input.year ?? referenceYear), b),
+    } } : {}),
     ...(input.kind === 'career' && input.careerFocus ? { careerFocus: input.careerFocus } : {}),
     ...(careerCharts ? { careerCharts } : {}),
     ...(answerProvenance ? { answerProvenance } : {}),
@@ -513,6 +519,14 @@ async function reportPdf(report: BuyerReport, emphasis: string[], mode: 'test' |
       const tocPage = page
       const highlightAnswer = !note && !questionPrompt && answerTextNext
       paragraph(value, note ? 10.2 : highlightAnswer ? 17 : 15.2, note ? muted : ink, highlightAnswer || !note, false, highlightAnswer)
+      if (highlightAnswer && report.featuredBasis && /^\s*(?:Your Answer|Answer):/i.test(value)) {
+        const previous = blocks[blockIndex - 1]
+        const target = questionDefinitions.find(question => question.id === report.featuredBasis?.questionId)
+        if (target && previous === `Question: ${target.title}`) {
+          paragraph('Why this answer?', 11, gold, false, true)
+          paragraph(report.featuredBasis.text, 11, ink, false, true)
+        }
+      }
       if (answerTextNext && !questionPrompt && !heading && !note) answerTextNext = false
       if (toc) { tocRows.push({ label: tocLabel, page: tocPage, bottom: rowBaseline - 4, top }); tocRowsRemaining-- }
     }

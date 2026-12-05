@@ -1,3 +1,4 @@
+import { PUBLIC_SAMPLES } from '../../publishing/site-config.ts'
 import { CAREER_FOCUS, isCareerFocus } from '../../report/career-focus.ts'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { BirthInput } from '@orrery/core/types'
@@ -36,6 +37,7 @@ export default function PersonalPreviewPage({ kind, input, onFirstBirth }: { kin
   const focusAfterSubmit = useRef(false)
   const checkoutIntent = window.location.hash.endsWith('-checkout')
   const product = localizedPreviewProduct(kind, locale, t)
+  const comparison = PUBLIC_SAMPLES.find(sample => sample.kind === kind)
   const preview = useMemo(() => input ? buildPersonalPreview(kind, { first: input, second, year, careerFocus }) : null, [kind, input, second, year, careerFocus])
   const paired = kind === 'compatibility' || kind === 'bundle'
   const destinyCards = useMemo(() => input ? [buildDestinyCard(input), ...(paired && second ? [buildDestinyCard(second)] : [])] : [], [input, second, paired])
@@ -139,7 +141,7 @@ export default function PersonalPreviewPage({ kind, input, onFirstBirth }: { kin
         </div><aside className="fate-personal-order-summary" aria-labelledby="personal-preview-contents">
           <FateEmblem /><p className="fate-eyebrow">{t('buyer.preview.full')}</p><h2 id="personal-preview-contents" tabIndex={-1}>{preview.title}</h2><p className="fate-preview-full-scope">{reportScope(kind, t)}</p>
           <p className="fate-personal-price"><ReportPrice kind={kind} /></p><p className="fate-reading-small-note">{t('buyer.price.note')}</p><ul>{preview.contents.map(item => <li key={item.id}><span aria-hidden="true">✓</span>{item.title}</li>)}</ul><p className="fate-reading-small-note">{t('reading.extras.includes')}</p>
-          <div className="fate-personal-delivery"><FateKeyMark /><p>{t('buyer.preview.delivery')}</p></div><BuyReportLink kind={kind} /><a href={product.sample} className="fate-outline-button">{t('buyer.preview.sample')}</a><p className="fate-reading-small-note">{t('buyer.preview.sampleNote')}</p>
+          <div className="fate-personal-delivery"><FateKeyMark /><p>{t('buyer.preview.delivery')}</p></div><BuyReportLink kind={kind} /><a href={product.sample} className="fate-outline-button">{t('buyer.preview.sample')}</a>{comparison && <a href={`/samples/${comparison.slug}/#compare-answers`} className="fate-outline-button">{locale === 'ko' ? '두 사람의 답변 비교' : 'Compare two sample answers'}</a>}<p className="fate-reading-small-note">{t('buyer.preview.sampleNote')}</p>
         </aside></div>
         <section className="fate-personal-next"><h2>{t('buyer.preview.nextTitle')}</h2><p>{t('buyer.preview.nextText')}</p><div className="fate-preview-next-actions"><a href={product.sample} className="fate-complete-primary">{t('buyer.preview.sample')}</a><a href="#reports" className="fate-outline-button">{t('buyer.preview.otherReports')}</a></div></section>
       </> : null}
