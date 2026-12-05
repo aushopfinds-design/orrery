@@ -297,6 +297,15 @@ export function applyBuyerQuestions(text: string, kind: BuyerOutlineKind, chapte
             : routine?.lead?.split(/(?<=[.!?])\s/u)[0] ?? ''
         lead = [closeness ? `Emotionally, ${closeness}.` : lead.split(/(?<=[.!?])\s/u)[0], routineSummary,
           'Agree who owns one recurring task and when to ask for help.'].filter(Boolean).join(' ')
+        if (noRoutineSignal && closeness?.startsWith('no single pattern stands out')) {
+          // A neutral comparison between the charts still leaves each person's
+          // day-based care needs available in the chapter.
+          const care = /\b(You (?:both value|value) [^.]+)\. For everyday compatibility,/u.exec(chapter.lead)?.[1]
+          if (care) {
+            const needs = care.replace('; your partner values ', ', while your partner values ')
+            lead = `Emotionally, ${lowerFirst(needs)}. Your charts do not point to one shared daily routine. Try two questions after a busy day: “What would help you feel cared for?” and “Which of us can handle dinner tonight?”`
+          }
+        }
         paragraphs = []
         chapter.paragraphs.forEach(line => used.add(line))
       } else if (kind === 'compatibility' && question.role === 'mutual-adjustment' && set === 'standalone') {

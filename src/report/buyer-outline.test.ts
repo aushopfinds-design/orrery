@@ -191,6 +191,18 @@ describe('Buyer questions, not a repeated six-part technical template', () => {
       expect(answer).not.toMatch(/You may (?:Honest conversation|Clear commitment)/)
     }
   })
+  it('keeps both personal needs when neither paired comparison gives a clear signal', () => {
+    for (const scenario of [CATEGORY_SCENARIOS[0], CATEGORY_SCENARIOS[2]]) {
+      const reading = buildCategoryReading('compatibility', calculateSaju(scenario.first), {
+        second: calculateSaju(scenario.second), year: 2026,
+      })
+      const report = applyBuyerQuestions(reading.fullText, 'compatibility', reading.chapters)
+      const q5 = report.split('Question: How do emotional closeness and everyday compatibility differ?')[1].split('Question:')[0]
+      expect(q5).toContain('Emotionally, you value being heard before someone offers a solution, while your partner values listening as well as practical help.')
+      expect(q5).toContain('Your charts do not point to one shared daily routine.')
+      expect(q5).toContain('Which of us can handle dinner tonight?')
+    }
+  })
   it('states identical closeness needs and daily patterns once in Product 03 Q5', () => {
     const profile = CATEGORY_SCENARIOS[1]
     const first = calculateSaju(profile.first), second = calculateSaju(profile.second)
