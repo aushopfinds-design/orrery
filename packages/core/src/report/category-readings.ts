@@ -145,7 +145,12 @@ export function buildBundleFromPlans(plans: ReturnType<typeof bundleInterpretati
     ? `${timingLead} ${timingDetails.join(' ')} These are chart-based review points, not predicted events or exact dates.`
     : `No year in this five-year comparison stands out for a work or private-life shift. That does not mean nothing will change; use real changes in your duties, time or close relationships to decide when to review your direction.`
   const nextYears = plans.annual.annual.slice(0, 3)
-  const threeYearPriority = `Your three-year priorities are: ${nextYears.map(period => `${period.date.slice(0, 4)}: ${PERIOD_VOICE[period.god].action.en.replace(/[.!?]+$/u, '')}`).join('; ')}. The calculated annual themes are ${nextYears.map(period => `${LANGUAGE[period.god].name.en} in ${period.date.slice(0, 4)}`).join(', ')}; they describe chart emphasis, not promised events.`
+  const annualPriority = (period: typeof nextYears[number]) => `${LANGUAGE[period.god].name.en}: ${PERIOD_VOICE[period.god].action.en.replace(/[.!?]+$/u, '')}`
+  const threeYearPriority = nextYears.length === 3
+    ? `Start with your ${nextYears[0].date.slice(0, 4)} priority — ${annualPriority(nextYears[0])}. For ${nextYears[1].date.slice(0, 4)}, focus on ${annualPriority(nextYears[1])}. For ${nextYears[2].date.slice(0, 4)}, focus on ${annualPriority(nextYears[2])}. These are practical priorities from the three calculated annual themes, not promised events.`
+    : nextYears.length
+      ? `The available annual chart comparison covers ${nextYears.map(period => period.date.slice(0, 4)).join(', ')}. Start with ${nextYears[0].date.slice(0, 4)}: ${annualPriority(nextYears[0])}. ${nextYears.slice(1).map(period => `For ${period.date.slice(0, 4)}, focus on ${annualPriority(period)}.`).join(' ')} This report does not set priorities beyond that calculated range.`
+      : 'No annual chart comparison is available in the supported range, so this report cannot set a three-year priority.'
   const collectionQuestions = [
     answer(1, DESTINY_COLLECTION_QUESTIONS[0], life, undefined, threeInsights),
     answer(2, DESTINY_COLLECTION_QUESTIONS[1], careerFit, undefined, `Your clearest opportunity is to use your chart's work pattern—${workTheme}—to solve a clear customer problem. Start with one offer you can deliver reliably.`),

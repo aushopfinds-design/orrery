@@ -224,8 +224,10 @@ describe('Bundle and public report navigation', () => {
     expect(answer(6)).toContain('annual theme of')
     expect(answer(6)).toContain('pressure around')
     expect(answer(6)).not.toContain('turning-point year')
-    expect(answer(7)).toContain('Your three-year priorities are:')
-    expect(answer(7)).toContain('The calculated annual themes are')
+    expect(answer(7)).toContain('Start with your 2027 priority —')
+    expect(answer(7)).toContain('For 2028, focus on')
+    expect(answer(7)).toContain('For 2029, focus on')
+    expect(answer(7)).toContain('three calculated annual themes')
     expect(answer(7)).toContain('not promised events.')
     expect(answer(8)).toContain('A strength you may overlook is')
     expect(answer(9)).toContain('Two conditions matter most for you:')
@@ -244,6 +246,14 @@ describe('Bundle and public report navigation', () => {
     expect(tenAnswerFront).not.toContain(bundle.career.chapters.find(chapter => chapter.id === 'money-commitments')!.lead)
     expect(bundle.fullText).toContain('A strength you may overlook is')
     expect(bundle.wordCount).toBeLessThan(50000)
+  })
+
+  it('does not invent a three-year priority beyond the supported annual range', () => {
+    const bundle = buildBundleReading(baseA, baseB, 2100, 2100)
+    const tenAnswerFront = bundle.fullText.slice(bundle.fullText.indexOf('Your Ten Questions'), bundle.fullText.indexOf('Your Included Reports'))
+    const q7 = tenAnswerFront.slice(tenAnswerFront.indexOf('07 ·'), tenAnswerFront.indexOf('08 ·'))
+    expect(q7).toContain('The available annual chart comparison covers 2100.')
+    expect(q7).not.toMatch(/2101|2102/)
   })
   it('routes every category, chapter and bundle without leaking into a personal free result', () => {
     for (const info of FOCUS_CATALOG) {

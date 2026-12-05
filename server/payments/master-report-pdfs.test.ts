@@ -79,6 +79,7 @@ describe('seven purchased report PDF generation', () => {
           if (first.unknownTime) expect(importantYearAnswer).not.toMatch(/ten-year cycle|next ten-year/i)
           const expectedPriorityYears = plans.annual.annual.slice(0, 3).map(period => period.date.slice(0, 4))
           expect([...new Set(priorityAnswer.match(/\b20\d{2}\b/g) ?? [])], `collection three-year priorities for profile ${personIndex + 1}`).toEqual(expectedPriorityYears)
+          if (first.unknownTime) expect(priorityAnswer).not.toMatch(/ten-year cycle|decade/i)
         } else {
         const expectedQuestions = productQuestions(kind)
         expect(report.text.match(/Question: /g)?.length, `${kind} question count`).toBe(expectedQuestions.length)
