@@ -33,10 +33,24 @@ export function deliverCareerAnswer(questionId: string, chapter: ReportChapter, 
     const supportive = years.filter(item => item.direction === supportDirection && !item.workTension)
     const first = supportive[0]
     if (!first) {
+      if (!years.length) {
+        return answer(
+          'There are too few annual chart details to name a year for better work or pay.',
+          undefined,
+          'Compare the pay and weekly hours of any offer with what you have now.',
+        )
+      }
+      const hasSupport = years.some(item => item.direction === supportDirection)
+      const start = years[0]
+      const example = YEAR_THEME[start.stemGod]?.[1]
       return answer(
-        `There is no clear improvement year in ${range}.`,
-        years.length ? 'None of the annual comparisons combined support for work with a clear work-area comparison.' : 'There are no usable annual comparisons for this answer.',
-        'If an opening comes up, use the actual pay, hours and support to judge it.',
+        `Your chart does not single out a year in ${range} for better work or pay.`,
+        hasSupport
+          ? 'Each year with a sign of support also brings pressure in the part of your chart linked to work.'
+          : 'Across these years, the chart comparison finds no clear sign of support for a step up at work.',
+        example
+          ? `The work theme for ${start.year} suggests what to look for in an offer: ${example}. Compare the pay and weekly hours with what you have now.`
+          : 'Compare the pay and weekly hours of any offer with what you have now.',
       )
     }
     return answer(

@@ -39,7 +39,7 @@ describe('My Money & Career customer-first delivery', () => {
       }
       expect(sections[0]).toMatch(/What This Means for You: .*daily tasks|What This Means for You: .*tasks you do every day/)
       expect(sections[0]).toContain('Practical Check: Look for a role that regularly involves')
-      expect(sections[4]).toMatch(/Your Answer: (?:There is no clear improvement year|\d{4} is the first year worth reviewing)/)
+      expect(sections[4]).toMatch(/Your Answer: (?:Your chart does not single out a year|\d{4} is the first year worth reviewing)/)
       expect(sections[5]).toContain('2026–2035')
       expect(sections[5]).toContain('do not establish an income trend')
       for (const year of [2026, 2031, 2035]) expect(sections[5]).toContain(`${year} points to`)
