@@ -218,8 +218,11 @@ export function applyBuyerQuestions(text: string, kind: BuyerOutlineKind, chapte
           .flatMap(line => line.split(/(?<=\.)\s+(?=[A-Z][a-z]+ 20\d{2}:)/u))
           .filter(line => /^[A-Z][a-z]+ 20\d{2}:/u.test(line))
           .slice(0, 3)
-          .map(line => line.split(/(?<=[.!?])\s/u)[0])
-        paragraphs = monthDetails.length ? [monthDetails.join(' ')] : []
+        // Keep each selected month's chart theme inside the answer itself.
+        // A separate “Answer detail” made the customer-facing first answer
+        // list dates without showing why those months differ.
+        if (monthDetails.length) lead = `${lead} ${monthDetails.join(' ')}`
+        paragraphs = []
         chapter.paragraphs.forEach(line => used.add(line))
       } else if (kind === 'business' && question.role === 'partner-fit') {
         paragraphs = chapter.paragraphs.slice(0, 1).map(line => line.split(/(?<=[.!?])\s/u)[0])

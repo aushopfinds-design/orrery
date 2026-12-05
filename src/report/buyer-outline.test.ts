@@ -85,6 +85,22 @@ describe('Buyer questions, not a repeated six-part technical template', () => {
     expect(answer).toContain('This does not mean no opportunities will come up.')
     expect(answer).toContain('do not meet the check for a clear opening')
   })
+  it('puts each selected month’s chart reason in the customer answer, including unknown-time charts', () => {
+    for (const fixture of [CATEGORY_SCENARIOS[0], CATEGORY_SCENARIOS[2]]) {
+      const reading = buildCategoryReading('year', calculateSaju(fixture.first), { year: 2027, periodStart: '2026-11' })
+      const source = reading.chapters.map(chapter => deliveredChapter(chapter).join('\n\n')).join('\n\n')
+      const report = applyBuyerQuestions(source, 'year', reading.chapters)
+      const start = report.indexOf('Question: Which months have more supportive chart relationships?')
+      const answer = report.slice(start, report.indexOf('\n\nQuestion: ', start + 1))
+      const firstMonthDetail = reading.chapters.find(chapter => chapter.id === 'annual-cycle-context')!.paragraphs
+        .flatMap(line => line.split(/(?<=\.)\s+(?=[A-Z][a-z]+ 20\d{2}:)/u))
+        .find(line => /^[A-Z][a-z]+ 20\d{2}:/u.test(line))!
+      expect(answer).toContain('Answer:')
+      expect(answer).toContain(firstMonthDetail.split(/(?<=[.!?])\s/u)[0])
+      expect(answer).toMatch(/\n\nAnswer: [^\n]+/u)
+      expect(answer).not.toContain('Answer detail:')
+    }
+  })
   it('answers work and money questions while keeping career and business topics separate', () => {
     const career = buildCategoryReading('career', a, { year: 2026 }), business = buildCategoryReading('business', a, { year: 2026 })
     for (const [report, id] of [[career, 'feedback-and-boundaries'], [career, 'work-chapters'], [business, 'offer-test'], [business, 'customer-communication']] as const) {
