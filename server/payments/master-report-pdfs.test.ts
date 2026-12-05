@@ -1,5 +1,6 @@
 import { FEATURED_QUESTION } from '../../packages/core/src/report/featured-answer.ts'
 import { bundleInterpretationPlans } from '../../packages/core/src/report/interpretation-plan.ts'
+import { RELATIONSHIP_PROFILES } from '../../packages/core/src/report/reading-profiles.ts'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { PDFDocument } from 'pdf-lib'
 import { answerReportQuestions } from '../../packages/core/src/report-answers.ts'
@@ -42,6 +43,12 @@ describe('seven purchased report PDF generation', () => {
         })
         expect(engineAnswers.map(answer => answer.id)).toEqual(productQuestions(kind).map(question => question.id))
         expect(engineAnswers.every(({ answer }) => /[.!?]/.test(answer) && !/undefined|NaN|\$\{/.test(answer))).toBe(true)
+        if (kind === 'wellbeing') {
+          const closeNeed = RELATIONSHIP_PROFILES[calculateSaju(first).pillars[1].pillar.branch].need
+          const boundary = engineAnswers.find(answer => answer.id === 'q-balance-action')!.answer
+          expect(boundary).toContain(closeNeed)
+          expect(boundary).toContain('If another request would crowd this out')
+        }
         if (kind !== 'love') {
           expect(report.featuredBasis?.questionId).toBe(FEATURED_QUESTION[kind])
           expect(report.featuredBasis?.text).toMatch(/\S+[.!?]$/)

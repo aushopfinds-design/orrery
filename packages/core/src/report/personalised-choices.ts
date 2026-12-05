@@ -2,6 +2,7 @@
 import type { InterpretationPlan } from './interpretation-plan.ts'
 import { pair, WORKING_LANGUAGE as WORDS, type Passage } from './purchase-language.ts'
 import { CARE_NEED } from './relationship-needs.ts'
+import { RELATIONSHIP_PROFILES } from './reading-profiles.ts'
 type Subject=InterpretationPlan['primary']
 const TASKS:Record<string,Passage>={
  比肩:pair('owning a specialist assignment from start to finish','전문 업무를 처음부터 끝까지 맡는 일'),
@@ -74,8 +75,15 @@ const WORK_BOUNDARIES: Record<string, Passage> = {
  正印:pair('Give training and support a fixed time in your week so you still have room for your own tasks. Outside that time, ask people to keep non-urgent questions for the next session.','교육과 지원 시간을 주간 일정에 정해 두고 자신의 업무 시간도 확보하세요. 급하지 않은 질문은 다음 교육 시간에 받으세요.'),
  偏印:pair('Protect uninterrupted time for the problem you need to think through. If someone brings a second question, set a time to return to it before switching.','깊게 생각해야 할 문제에 집중할 시간을 지키세요. 두 번째 질문을 받으면 바로 바꾸기 전에 다시 볼 시간을 정하세요.'),
 }
+const RELATIONSHIP_NEEDS_KO: Record<string, string> = {
+ 子:'어려운 대화 전에 생각할 시간',丑:'작더라도 지켜지는 약속',寅:'두 사람 모두 선택할 수 있는 기회',卯:'친절한 말과 솔직한 답',
+ 辰:'분명한 결정과 함께 나누는 책임',巳:'사생활과 신뢰, 서로를 이해할 만큼의 정보',午:'따뜻한 관심과 자신의 관심사를 위한 시간',未:'해결책을 듣기 전에 내 이야기를 들어 주는 것',
+ 申:'실질적인 도움과 함께 이야기를 들어 주는 것',酉:'각자의 취향에 대한 존중',戌:'꾸준한 일상 행동으로 쌓는 신뢰',亥:'재촉받지 않고 감정을 말할 시간',
+}
 export function personalBoundaryAction(p:Subject):Passage{
- return WORK_BOUNDARIES[p.monthStemGod]
+ const workBoundary=WORK_BOUNDARIES[p.monthStemGod]
+ const relationshipNeed=RELATIONSHIP_PROFILES[p.dayBranch].need
+ return pair(`${workBoundary.en} Your close-relationship chart also points to ${relationshipNeed}. If another request would crowd this out, ask which current task can wait or be shared before you agree.`,`${workBoundary.ko} 가까운 관계에서 필요한 점은 ${RELATIONSHIP_NEEDS_KO[p.dayBranch]}입니다. 새 부탁이 이를 밀어낼 수 있다면 맡기 전에 지금 할 일 중 무엇을 미루거나 나눌 수 있는지 물어보세요.`)
 }
 export function monthlyFit(p:Subject,month:InterpretationPlan['months'][number]):Passage{
  const g=WORDS[month.god],work=WORDS[p.monthStemGod]

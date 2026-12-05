@@ -3,7 +3,8 @@ import { calculateSaju } from '@orrery/core/saju'
 import { CATEGORY_SCENARIOS } from './category-catalog.ts'
 import { buildInterpretationPlan, bundleInterpretationPlans } from './interpretation-plan.ts'
 import { customerNarrative, bundleNarrative } from './purchase-narrative.ts'
-import { roleChoice, businessDivision, relationshipRepair, personalBoundary, monthlyFit } from './personalised-choices.ts'
+import { roleChoice, businessDivision, relationshipRepair, personalBoundary, personalBoundaryAction, monthlyFit } from './personalised-choices.ts'
+import { RELATIONSHIP_PROFILES } from './reading-profiles.ts'
 const a=calculateSaju(CATEGORY_SCENARIOS[0].first),b=calculateSaju(CATEGORY_SCENARIOS[0].second)
 const plan=buildInterpretationPlan('year',a,2026)
 describe('r24 chart-specific customer choices',()=>{
@@ -63,6 +64,17 @@ describe('r24 chart-specific customer choices',()=>{
   const collection=bundleNarrative(bundleInterpretationPlans(a,b,2026,2026))
   expect(collection[0].en).toContain('shared time')
   for(const passage of [...collection,roleChoice(p),businessDivision(p),personalBoundary(p)]){expect(passage.ko).toMatch(/[가-힣]/);expect(passage.en).not.toMatch(/undefined|NaN/)}
+ })
+ it('ties the Product 06 work boundary to the reader’s chart-specific close-life need',()=>{
+  const answers=Object.entries(RELATIONSHIP_PROFILES).map(([dayBranch,profile])=>personalBoundaryAction({...plan.primary,dayBranch}))
+  for(const [index,[dayBranch,profile]] of Object.entries(RELATIONSHIP_PROFILES).entries()){
+   expect(answers[index].en).toContain(profile.need)
+   expect(answers[index].en).toContain('If another request would crowd this out')
+   expect(answers[index].en).toContain('ask which current task can wait or be shared before you agree')
+   expect(answers[index].ko).toMatch(/[가-힣]/)
+   expect(dayBranch).toBeTruthy()
+  }
+  expect(new Set(answers.map(answer=>answer.en)).size).toBe(12)
  })
  it('keeps the new passages usable across four different known and unknown-hour charts',()=>{
   const inputs=[...CATEGORY_SCENARIOS.map(x=>x.first),{year:1980,month:3,day:25,hour:0,minute:0,unknownTime:true,gender:'M' as const,timezone:'Asia/Seoul',latitude:37.5665,longitude:126.978}]
