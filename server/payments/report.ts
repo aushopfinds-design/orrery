@@ -10,7 +10,6 @@ import DestinyCardArtwork from '../../src/components/report/destiny-card-artwork
 import { readFile } from 'node:fs/promises'
 import { PDFDocument, PDFName, PDFNumber, PDFNull, rgb, StandardFonts, pushGraphicsState, popGraphicsState, rectangle, clip, endPath } from 'pdf-lib'
 import fontkit from '@pdf-lib/fontkit'
-import { calculateSaju } from '../../packages/core/src/saju.ts'
 import { buildCompleteReading, REPORT_EDITION } from '../../packages/core/src/report/complete-reading.ts'
 import { buildBundleReading, buildCategoryReading } from '../../packages/core/src/report/category-readings.ts'
 import { buildDestinyCard } from '../../src/report/destiny-card.ts'
@@ -18,12 +17,12 @@ import { plainReadingText, readingTextParts } from '../../src/report/reading-tex
 import { previewProduct } from '../../src/report/personal-products.ts'
 import { careerMoneyChartData } from '../../src/report/career-money-charts.ts'
 import type { OrderInput } from './input.ts'
-import { auditBirthInput } from './independent-audit.ts'
+import { verifiedReportChart } from './independent-audit.ts'
 import { applyBuyerQuestions } from '../../packages/core/src/report/buyer-outline.ts'
 import { productQuestions } from '../../src/report/product-questions.ts'
 import { inspectReport } from '../../src/lib/report-quality-gate.ts'
 import { buildAnswerProvenance, buildCollectionAnswerProvenance, type AnswerProvenance } from '../../src/report/answer-provenance.ts'
-import { summarizeCalculationVerification, type CalculationVerification } from '../../src/report/independent-personalization.ts'
+import type { CalculationVerification } from '../../src/report/independent-personalization.ts'
 
 export interface BuyerReport {
   title: string
@@ -131,16 +130,15 @@ export function reportEmphasis(source: unknown): string[] {
   return [...phrases].filter(x => x.length >= 6 && x.length <= 240)
 }
 /** All report content is calculated from the encrypted order, never from the return URL. */
-export async function issueReport(input: OrderInput, orderId: string, referenceYear: number, mode: 'test' | 'live' = 'test'): Promise<BuyerReport> {
-  const a = calculateSaju(input.first), b = input.second ? calculateSaju(input.second) : undefined
+async function prepareReport(input: OrderInput, orderId: string, referenceYear: number, mode: 'test' | 'live'): Promise<{ report: BuyerReport; source: unknown }> {
+  const [first, second] = await Promise.all([verifiedReportChart(input.first), input.second ? verifiedReportChart(input.second) : undefined])
+  const a = first.chart, b = second?.chart
+  const calculationVerification = first.verification
+  const calculationVerified = calculationVerification.status === 'verified' && (!second || second.verification.status === 'verified')
   let text: string, documents: string[], source: unknown, answerProvenance: AnswerProvenance[] | undefined
-  let calculationVerification: CalculationVerification | undefined
   let careerCharts: ReturnType<typeof careerMoneyChartData> | undefined
-  let careerCalculationVerified = false
   if (input.kind === 'complete') {
-    const independentAudit = await auditBirthInput(input.first, a)
-    calculationVerification = summarizeCalculationVerification(independentAudit, Boolean(input.first.unknownTime))
-    const reading = buildCompleteReading(a, referenceYear, independentAudit)
+    const reading = buildCompleteReading(a, referenceYear, first.audit)
     answerProvenance = buildAnswerProvenance('complete', reading.chapters)
     source = reading; documents = [previewProduct('complete').title]; text = applyBuyerQuestions(reading.fullText.replace('THE FATE KEY · ' + reading.title + '\n\n', 'THE FATE KEY · ' + documents[0] + '\n\n'), 'complete', reading.chapters, reading.periods, 'standalone', [], Object.fromEntries(productQuestions('complete').map(question => [question.id, question.title])))
   } else if (input.kind === 'bundle') {
@@ -172,11 +170,7 @@ export async function issueReport(input: OrderInput, orderId: string, referenceY
     text = reading.fullText.replace('THE FATE KEY · ' + reading.title + '\n\n', 'THE FATE KEY · ' + documents[0] + '\n\n')
   } else {
     const reading = buildCategoryReading(input.kind, a, { second: b, year: Number(input.periodStart?.slice(0, 4) ?? input.year ?? referenceYear), ...(input.periodStart ? { periodStart: input.periodStart } : {}), ...(input.periodTimezone ? { periodTimezone: input.periodTimezone } : {}) })
-    if (input.kind === 'career') {
-      careerCharts = careerMoneyChartData(a, referenceYear)
-      const audit = await auditBirthInput(input.first, a)
-      careerCalculationVerified = Boolean(audit && audit.current.slice(0, 3).every((pillar, index) => pillar && pillar === audit.independent[index]))
-    }
+    if (input.kind === 'career') careerCharts = careerMoneyChartData(a, referenceYear)
     answerProvenance = buildAnswerProvenance(input.kind, reading.chapters)
     source = reading; documents = [previewProduct(input.kind).title]; text = applyBuyerQuestions(reading.fullText.replace('THE FATE KEY · ' + reading.title + '\n\n', 'THE FATE KEY · ' + documents[0] + '\n\n'), input.kind, reading.chapters, [], 'standalone', careerCharts?.years, Object.fromEntries(productQuestions(input.kind).map(question => [question.id, question.title])))
   }
@@ -225,10 +219,10 @@ export async function issueReport(input: OrderInput, orderId: string, referenceY
         ...section,
         questionId: questionDefinitions.find(question => question.title === section.question)?.id ?? section.question,
       })),
-      birthTimeKnown: !input.first.unknownTime && (!input.second || !input.second.unknownTime),
-      usesHourPillar: (Boolean(input.first.unknownTime) || Boolean(input.second?.unknownTime)) && sections.some(section =>
+      birthTimeKnown: !a.input.unknownTime && (!b || !b.input.unknownTime),
+      usesHourPillar: (Boolean(a.input.unknownTime) || Boolean(b?.input.unknownTime)) && sections.some(section =>
         /\b(?:hour pillar|hour stem|hour branch|birth-hour marker|hour sign)\b/i.test(section.answer)),
-      calculationVerified: input.kind === 'complete' ? calculationVerification?.status === 'verified' : input.kind === 'career' ? careerCalculationVerified : false,
+      calculationVerified,
       ...(input.kind === 'complete' ? { calculationVerification: calculationVerification?.status ?? 'unavailable' } : {}),
       provenance: report.answerProvenance,
     })
@@ -248,6 +242,15 @@ export async function issueReport(input: OrderInput, orderId: string, referenceY
     console.warn('report_quality_diagnostic_unavailable', { orderId, kind: input.kind, mode })
     if (mode === 'live') throw new ReportQualityGateError('report_quality_gate_unavailable')
   }
+  return { report, source }
+}
+
+export async function validateLiveReport(input: OrderInput, orderId: string, referenceYear: number) {
+  await prepareReport(input, orderId, referenceYear, 'live')
+}
+
+export async function issueReport(input: OrderInput, orderId: string, referenceYear: number, mode: 'test' | 'live' = 'test'): Promise<BuyerReport> {
+  const { report, source } = await prepareReport(input, orderId, referenceYear, mode)
   const pdf = await reportPdf(report, reportEmphasis(source), mode)
   report.pdf = Buffer.from(pdf).toString('base64')
   return report

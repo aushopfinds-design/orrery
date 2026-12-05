@@ -12,10 +12,10 @@
  * AGPL-licensed — see Swiss Ephemeris license terms.
  */
 
-import { degnorm, DEG_TO_RAD, RAD_TO_DEG } from './math'
-import { calcObliquity } from './obliquity'
-import { calcNutation } from './nutation'
-import { deltaT } from './deltat'
+import { degnorm, DEG_TO_RAD, RAD_TO_DEG } from './math.ts'
+import { calcObliquity } from './obliquity.ts'
+import { calcNutation } from './nutation.ts'
+import { deltaT } from './deltat.ts'
 
 // ---------------------------------------------------------------------------
 // Types

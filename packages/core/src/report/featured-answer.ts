@@ -49,8 +49,8 @@ export function featuredAnswerBasis(kind: FeaturedProduct, chart: SajuResult, ye
       return `The yearly comparison highlights ${work}. It also brings in ${everyday}, which helps describe what that work theme could look like day to day.`
     }
     case 'wellbeing':
-      return `Your birth-month pattern points to ${mainWork} in your public role. The part of your chart used for close relationships points to ${need}.`
+      return `The work comparison considers what others see you take responsibility for and what you do in the daily routine. Your daily-work theme is ${dailyWork}. The relationship reading comes from a separate part of the chart, linked to your birth day.`
     case 'bundle':
-      return `The reading brings together three parts of your chart: ${style.focus} as a personal tendency, ${mainWork} as a work theme, and ${need} as a close-relationship need.`
+      return `The birth-day sign supplies the starting style, while the birth-month pattern describes the role you take on around other people. The relationship need comes from a separate part of the birth-day sign, so someone can value one thing at work and need a different kind of support at home.`
   }
 }

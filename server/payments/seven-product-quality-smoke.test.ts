@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+import * as independent from './independent-audit.ts'
+import { describe, expect, it, vi } from 'vitest'
 import { issueReport } from './report.ts'
 import { ReportQualityGateError } from './report.ts'
 import { CATEGORY_SCENARIOS } from '../../src/report/category-catalog.ts'
@@ -27,22 +28,22 @@ describe('seven-product sandbox fulfillment smoke tests', () => {
       if (input.kind !== 'bundle') {
         expect(BUYER_QUESTIONS[input.kind]).toHaveLength(7)
       }
-      // Product 02 can pass structural QA after its calculation audit succeeds;
-      // an unverified product still fails diagnostics without blocking issuance.
-      if (input.kind === 'career') {
-        expect(report.qualityAudit?.passed).toBe(true)
-        expect(report.answerProvenance).toHaveLength(7)
-      } else if (input.kind === 'complete') {
-        expect(report.answerProvenance).toHaveLength(7)
-        expect(report.calculationVerification?.status).toMatch(/^(verified|partial|mismatch|unavailable)$/)
-      } else {
-        expect(report.qualityAudit?.passed).toBe(false)
-      }
+      expect(report.qualityAudit?.passed).toBe(true)
+      expect(report.qualityAudit?.requiresHumanReview).toBe(false)
+      expect(report.answerProvenance).toHaveLength(input.kind === 'bundle' ? 10 : 7)
     }, 120000)
   }
 
   it('does not create a live PDF when the product fails the quality gate', async () => {
-    await expect(issueReport({ kind: 'compatibility', first, second }, orderId, 2026, 'live'))
-      .rejects.toMatchObject({ name: 'ReportQualityGateError', code: 'report_quality_gate_failed' } satisfies Partial<ReportQualityGateError>)
+    const prepared = await independent.verifiedReportChart(second)
+    const unavailable = { ...prepared, verification: { ...prepared.verification, status: 'unavailable' as const } }
+    const verifiedFirst = await independent.verifiedReportChart(first)
+    const audit = vi.spyOn(independent, 'verifiedReportChart').mockResolvedValueOnce(verifiedFirst).mockResolvedValueOnce(unavailable)
+    try {
+      await expect(issueReport({ kind: 'compatibility', first, second }, orderId, 2026, 'live'))
+        .rejects.toMatchObject({ name: 'ReportQualityGateError', code: 'report_quality_gate_failed' } satisfies Partial<ReportQualityGateError>)
+    } finally {
+      audit.mockRestore()
+    }
   }, 120000)
 })

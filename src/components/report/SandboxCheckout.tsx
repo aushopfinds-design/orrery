@@ -9,7 +9,7 @@ import { rememberOrder, validOrderId } from '../../utils/order-access.ts'
 export { PURCHASES_KEY } from '../../utils/purchase-client.ts'
 export const TEST_ACCESS_KEY = 'fate-sandbox-access-v1'
 export default function SandboxCheckout({ order }: { order: OrderInput }) {
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
   const [recipientName, setRecipientName] = useState('')
   const [busy, setBusy] = useState(false), [message, setMessage] = useState('')
   const [access, setAccess] = useState(() => { try { return sessionStorage.getItem(TEST_ACCESS_KEY) ?? '' } catch { return '' } })
@@ -48,6 +48,12 @@ export default function SandboxCheckout({ order }: { order: OrderInput }) {
       })
       const result = await response.json()
       if (controller.signal.aborted) return
+      if (response.status === 422 && result.error === 'report_verification_required') {
+        setMessage(locale === 'ko'
+          ? '입력한 출생정보로 리포트를 검증하지 못했어요. 출생지와 시간을 확인해 주세요. 결제는 시작되지 않았어요.'
+          : 'We could not verify your report with these birth details. Check the birthplace and time. Checkout has not started.')
+        return
+      }
       if (!response.ok || result.mode !== mode || !validOrderId(result.orderId ?? '') || !/^[A-Za-z0-9_-]{43}$/.test(result.accessToken ?? '') || !/^https:\/\/checkout\.stripe\.com\//.test(result.checkoutUrl ?? '')) throw new Error('Checkout unavailable')
       rememberOrder(result.orderId, { accessToken: result.accessToken, kind: order.kind }, remember)
       recordJourney('checkout_started', order.kind)

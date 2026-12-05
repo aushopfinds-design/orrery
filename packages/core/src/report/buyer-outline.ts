@@ -174,6 +174,9 @@ export function applyBuyerQuestions(text: string, kind: BuyerOutlineKind, chapte
           lead = lead.replace(/^Focus on the chart-linked work theme for this year: /i, 'The chart’s main work theme is ')
           lead = lead.replace(/ Check that duties and standards are clear\.?$/i, '').replace(/ Check that roles define your duties and standards, while leaving time for close relationships\.?$/i, '')
         }
+        if (lead === 'Set the staffing, time and decision-making power before raising the target.') {
+          lead += ' If someone asks for a bigger result, agree on who can make decisions and what help is available first.'
+        }
         const relationshipLine = byId.get('annual-connections')?.paragraphs.find(line => /setting the pace so firmly that the other person has too little room to disagree/i.test(line))
         if (relationshipLine) lead += ' In close relationships, ask the other person what pace feels right before settling plans.'
         paragraphs = []
@@ -567,6 +570,7 @@ export function applyBuyerQuestions(text: string, kind: BuyerOutlineKind, chapte
       ...(set === 'collection' ? [chapter.lead] : firstAnswer),
       ...(kind === 'career' && set === 'standalone' ? [] : chapter.paragraphs.filter(line => !used.has(line) && !(kind === 'complete' && source === 'personality' && chapter.guidance.watchFor.includes(line)))),
     ]
+    if (kind === 'business' && set === 'standalone' && firstLines.length > 3) firstLines.splice(2, firstLines.length - 2, firstLines.slice(2).join(' '))
     const answeredLines = [...firstLines, ...extraAnswers.flatMap(item => item.lines)]
     const practicalOnly = (kind === 'business' && ['partner-fit', 'expansion-timing'].includes(questions[0].role))
       || (kind === 'compatibility' && ['mutual-adjustment', 'overall-fit', 'closeness-vs-routine', 'relationship-timing', 'care-expression'].includes(questions[0].role))
@@ -576,7 +580,8 @@ export function applyBuyerQuestions(text: string, kind: BuyerOutlineKind, chapte
       || kind === 'compatibility' && questions[0].role === 'overall-fit'
     const suppressRepeatedRelationshipAdvice = kind === 'compatibility'
       && questions.some(question => ['care-expression', 'closeness-vs-routine', 'relationship-timing', 'mutual-adjustment'].includes(question.role))
-    const suppressGuidance = kind === 'year' && ['annual-work', 'annual-money', 'annual-connections', 'annual-cycle-context'].includes(source)
+    const suppressGuidance = kind === 'business' && set === 'standalone' && firstLines.length >= 3
+      || kind === 'year' && ['annual-work', 'annual-money', 'annual-connections', 'annual-cycle-context'].includes(source)
       || kind === 'year' && questions.some(question => question.role === 'year-overview')
       || kind === 'year' && source === 'annual-plan' && questions[0].role === 'caution-months'
       || kind === 'business' && questions[0].role === 'financial-risk'

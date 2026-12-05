@@ -116,3 +116,9 @@
 
 - The seven offered products each explain one featured answer in plain English, using the chart features tied to that answer. The PDF places the reason directly below the featured answer. Older report files and the legacy love product retain their existing rendering.
 - Every public sample adds two different answers to the same featured question from fictional profiles. The answers use the paid engine. Readers can expand the associated reasons or reach the examples from the personal preview. Core order questions remain the same.
+
+## 2026-12-05 — Production checkout and report validation
+
+- The Vercel payment function now resolves the explicit ephemeris module paths in native Node ESM. The deployment includes the bundled independent checker.
+- All seven products verify the birth year, month and day before live issuance. Paired products require both charts. An unconfirmed hour can be omitted only when the three confirmed pillars remain identical after omission. The fallback removes the hour-dependent decade cycle. Live checkout runs the report gate before creating a Stripe session.
+- The annual priority answer and business explanations were tightened. The wellbeing and collection reason boxes now distinguish the chart areas behind the conclusion.

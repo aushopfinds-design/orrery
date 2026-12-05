@@ -10,7 +10,7 @@ import { PaymentError } from './config.ts'
 import { fingerprint, hash, openOrder, orderAccessToken, sealOrder } from './crypto.ts'
 import { orderInput, uuid } from './input.ts'
 import { OrderStore } from './store.ts'
-import { issueReport } from './report.ts'
+import { issueReport, validateLiveReport, ReportQualityGateError } from './report.ts'
 import type { BuyerReport } from './report.ts'
 import { LIVE_CATALOG, livePriceMatches, requireLivePrice } from './live-catalog.ts'
 import { nextTwelveMonthWindow } from '../../src/report/calendar-window.ts'
@@ -70,6 +70,13 @@ export class PaymentService {
     const input = { ...submitted, ...(window ? { periodStart: window.start, periodEnd: window.end, periodTimezone: window.timezone } : {}) }
     if (!isActiveProductKind(input.kind)) throw new PaymentError('product_not_available', 409)
     const id = randomUUID(), amount = REPORT_PRICE_CENTS[input.kind]
+    if (this.mode === 'live') {
+      try { await validateLiveReport(input, id, new Date().getUTCFullYear()) }
+      catch (error) {
+        if (error instanceof ReportQualityGateError) throw new PaymentError('report_verification_required', 422)
+        throw error
+      }
+    }
     const inputHash = fingerprint(this.config.dataKey, JSON.stringify({ input, amount, currency: 'usd', integration }))
     const order = await this.store.create({ id, request_key_hash: hash(requestKey.toLowerCase()), input_hash: inputHash,
       kind: input.kind, amount, currency: 'usd', input_encrypted: sealOrder(this.config.dataKey, id, input),

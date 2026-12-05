@@ -489,6 +489,15 @@ describe('launch gates and verified full refunds', () => {
       })
       expect((await handler(request('checkout', 'https://wrong.example'))).status).toBe(403)
       expect((await handler(request('sandbox-test'))).status).toBe(404)
+      const gate = vi.spyOn(reportIssuer, 'validateLiveReport')
+        .mockRejectedValueOnce(new reportIssuer.ReportQualityGateError('report_quality_gate_failed'))
+      try {
+        await expect(liveService.createCheckout({ kind, first: birth }, randomUUID())).rejects.toMatchObject({ code: 'report_verification_required' })
+        expect(provider.createSession).not.toHaveBeenCalled()
+      } finally {
+        gate.mockRestore()
+      }
+
       const response = await handler(request('checkout'))
       expect(response.status).toBe(200)
       const checkout = await response.json()
