@@ -310,8 +310,7 @@ export function applyBuyerQuestions(text: string, kind: BuyerOutlineKind, chapte
         paragraphs = []
         chapter.paragraphs.forEach(line => used.add(line))
       } else if (kind === 'wellbeing' && question.role === 'daily-boundary') {
-        lead = chapter.tryThis.replace(/^Protect time for .*?\. Before accepting a new request, decide which current task will move\.?$/u,
-          'Before accepting anything new, name your limit and ask which current task can move.')
+        lead = chapter.tryThis
         paragraphs = []
         chapter.paragraphs.forEach(line => used.add(line))
       } else if (kind === 'wellbeing' && question.role === 'pressure-trigger') {

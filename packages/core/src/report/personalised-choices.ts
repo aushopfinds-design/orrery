@@ -62,9 +62,20 @@ export function personalBoundary(p:Subject):Passage{
   : pair(`Your work role emphasises ${workRole.en}, while your private-life pattern adds ${privateName.en}. Changing from the work role to the private one may take more than simply leaving the workplace.`,`일에서는 ${workRole.ko}, 사적인 생활에서는 ${privateName.ko}이 나타납니다. 일하는 역할에서 개인적인 역할로 바꾸는 데는 퇴근하는 것 이상의 전환이 필요할 수 있습니다.`)
  return pair(`A revealing moment is being asked to keep ${task.en} after your own day is already full. ${contrast.en} Use this scene to recognise the pattern, rather than assume it happens every day.`,`이미 하루가 꽉 찼는데도 ${task.ko}을 계속 부탁받는 순간을 떠올려 봅니다. ${contrast.ko} 매일 그렇다고 단정하지 않고 특징을 알아보는 예시로 사용합니다.`)
 }
+const WORK_BOUNDARIES: Record<string, Passage> = {
+ 比肩:pair('Keep one block of time for work you own from start to finish. If someone needs you during that time, ask whether their request can wait until the block ends.','처음부터 끝까지 맡은 일을 위한 시간을 확보하세요. 그 시간에 부탁을 받으면 업무를 마친 뒤에 처리할 수 있는지 확인하세요.'),
+ 劫財:pair('Before taking on a shared project, agree which part you own and who handles the rest. Keep any extra work outside that agreement until the team decides who can take it on.','공동 프로젝트를 맡기 전에 자신의 담당과 나머지 담당을 정하세요. 추가 업무는 누가 맡을지 정한 뒤에 받으세요.'),
+ 食神:pair('Set a limit on how many jobs or orders you take at once so you can finish them to your usual standard. If another request comes in, offer the next available slot.','평소 품질을 지킬 수 있도록 한 번에 받을 일이나 주문 수를 정하세요. 추가 요청에는 다음 가능한 시간을 제시하세요.'),
+ 傷官:pair('Agree on what a finished job needs before you start improving the whole process. Set aside changes beyond that agreement for a separate conversation.','방식을 전부 개선하기 전에 이번 일의 완료 기준부터 정하세요. 그 범위를 벗어난 개선은 별도로 이야기하세요.'),
+ 正財:pair('Set a time when you stop taking on extra account, stock or scheduling work. Keep recurring tasks in that window so they leave time for the rest of your day.','고객 관리나 재고, 일정 업무를 추가로 받는 마감 시간을 정하고 반복 업무를 그 범위에 두세요.'),
+ 偏財:pair('Set a time when you stop following up new customers or deals. Unless a buyer and a deadline are confirmed, leave new enquiries for your next work block.','새 고객이나 거래의 후속 연락을 끝내는 시간을 정하세요. 구매자와 기한이 확정되지 않은 문의는 다음 업무 시간에 처리하세요.'),
+ 正官:pair('Accept a new duty after agreeing which decisions are yours and which existing task can move. A clear handover keeps a defined role from turning into responsibility for everything.','새 업무를 맡기 전에 결정할 권한과 미룰 기존 업무를 합의하세요. 담당을 분명히 하면 모든 일을 떠안지 않을 수 있어요.'),
+ 偏官:pair('Decide which urgent problems need you personally before taking another on. If a second deadline lands at the same time, agree which one comes first and who can cover the other.','새 긴급 업무를 받기 전에 자신이 직접 처리할 문제를 정하세요. 기한이 겹치면 우선순위와 대신 맡을 사람을 합의하세요.'),
+ 正印:pair('Give training and support a fixed time in your week so you still have room for your own tasks. Outside that time, ask people to keep non-urgent questions for the next session.','교육과 지원 시간을 주간 일정에 정해 두고 자신의 업무 시간도 확보하세요. 급하지 않은 질문은 다음 교육 시간에 받으세요.'),
+ 偏印:pair('Protect uninterrupted time for the problem you need to think through. If someone brings a second question, set a time to return to it before switching.','깊게 생각해야 할 문제에 집중할 시간을 지키세요. 두 번째 질문을 받으면 바로 바꾸기 전에 다시 볼 시간을 정하세요.'),
+}
 export function personalBoundaryAction(p:Subject):Passage{
- const task=TASKS[p.monthStemGod]
- return pair(`Protect time for ${task.en}. Before accepting a new request, decide which current task will move.`,`${task.ko}에 쓸 시간을 지킵니다. 새 부탁을 받기 전에 현재 업무 중 무엇을 미룰지 정합니다.`)
+ return WORK_BOUNDARIES[p.monthStemGod]
 }
 export function monthlyFit(p:Subject,month:InterpretationPlan['months'][number]):Passage{
  const g=WORDS[month.god],work=WORDS[p.monthStemGod]

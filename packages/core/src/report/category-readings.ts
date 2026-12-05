@@ -13,6 +13,7 @@ import { buildYearAheadReading } from './year-ahead-reading.ts'
 import { buildBalanceReading } from './balance-reading.ts'
 import { plainReadingText } from './reading-text.ts'
 import { PERSONAL_PROFILES, RELATIONSHIP_PROFILES } from './reading-profiles.ts'
+import { PERIOD_VOICE } from './period-voice.ts'
 import { workTask } from './personalised-choices.ts'
 import { WORKING_LANGUAGE as LANGUAGE } from './purchase-language.ts'
 import { DESTINY_COLLECTION_QUESTIONS } from './product-questions.ts'
@@ -110,14 +111,29 @@ export function buildBundleFromPlans(plans: ReturnType<typeof bundleInterpretati
   const repeatingPatternText = plainReadingText(coreProfile.watchFor.at(-1) ?? coreProfile.watchFor[0])
   const repeatingPattern = `A pattern that may repeat is ${repeatingPatternText.charAt(0).toLowerCase()}${repeatingPatternText.slice(1)} This is a habit to notice, not a fixed outcome.`
   const finalMessage = `Use your instinct for ${coreProfile.focus} to build trust, and make room for ${coreProfile.need} when deciding what you can commit to.`
+  const workChanges = plans.complete.annual.filter(period => period.clashes.includes('month'))
+  const privateChanges = plans.complete.annual.filter(period => period.clashes.includes('day'))
+  const timingAnswer = workChanges.length && privateChanges.length
+    ? `The periods most worth reviewing are when ${workTaskText} starts leaving less room for ${privateNeed}. The annual comparisons flag both your work setup and private commitments, without confirming a turning-point year.`
+    : workChanges.length
+      ? `The periods most worth reviewing are when the duties or hours around ${workTaskText} change. The annual comparisons flag your work setup more clearly than your private life, without confirming an event date.`
+      : privateChanges.length
+        ? `The periods most worth reviewing are when you have less room for ${privateNeed}. The annual comparisons flag private commitments more clearly than work changes, without confirming an event date.`
+        : `Your five-year comparison does not flag a clear turning point in work or private life. A change in the time your work leaves for ${privateNeed} is a more useful signal to watch.`
+  const nextYears = plans.annual.annual.slice(0, 3)
+  const startingFocus = nextYears[0]
+  const laterFocus = nextYears.find(period => period.god !== startingFocus.god)
+  const threeYearPriority = `For the next three years, start with this priority: ${PERIOD_VOICE[startingFocus.god].action.en} ${laterFocus
+    ? `As the annual comparison shifts, keep an eye on ${LANGUAGE[laterFocus.god].name.en} as well.`
+    : 'The same theme recurs across the three annual comparisons.'}`
   const collectionQuestions = [
     answer(1, DESTINY_COLLECTION_QUESTIONS[0], life, undefined, threeInsights),
     answer(2, DESTINY_COLLECTION_QUESTIONS[1], careerFit, undefined, `Your clearest opportunity is to use your chart's work pattern—${workTheme}—to solve a clear customer problem. Start with one offer you can deliver reliably.`),
     answer(3, DESTINY_COLLECTION_QUESTIONS[2], challenge, undefined, challengeAnswer),
     answer(4, DESTINY_COLLECTION_QUESTIONS[3], moneyFit, undefined, integratedCollectionAnswer),
     answer(5, DESTINY_COLLECTION_QUESTIONS[4], life, undefined, repeatingPattern),
-    answer(6, DESTINY_COLLECTION_QUESTIONS[5], longTerm, undefined, 'No specific year stands out in the verified timing check. Use actual changes in work, money or relationships to decide when a new direction is worth considering.'),
-    answer(7, DESTINY_COLLECTION_QUESTIONS[6], yearTheme, undefined, `For the next three years, focus on whether work that draws on ${workTheme} pays enough for the time and effort it takes. Your chart offers a work-fit clue here; it does not single out a year for a change.`),
+    answer(6, DESTINY_COLLECTION_QUESTIONS[5], longTerm, undefined, timingAnswer),
+    answer(7, DESTINY_COLLECTION_QUESTIONS[6], yearTheme, undefined, threeYearPriority),
     answer(8, DESTINY_COLLECTION_QUESTIONS[7], strengthsOverview, undefined, `A strength you may overlook is this: ${plainReadingText(coreProfile.strength)} It can help you make a useful contribution even when the situation is uncertain.`),
     answer(9, DESTINY_COLLECTION_QUESTIONS[8], life, undefined, `Two conditions matter most for you: work that draws on ${workTheme} and a private life with room for ${privateNeed}. A work arrangement that consistently crowds out that second need is a poorer fit.`),
     [

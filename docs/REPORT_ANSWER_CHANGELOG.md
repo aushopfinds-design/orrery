@@ -122,3 +122,10 @@
 - The Vercel payment function now resolves the explicit ephemeris module paths in native Node ESM. The deployment includes the bundled independent checker.
 - All seven products verify the birth year, month and day before live issuance. Paired products require both charts. An unconfirmed hour can be omitted only when the three confirmed pillars remain identical after omission. The fallback removes the hour-dependent decade cycle. Live checkout runs the report gate before creating a Stripe session.
 - The annual priority answer and business explanations were tightened. The wellbeing and collection reason boxes now distinguish the chart areas behind the conclusion.
+
+## 2026-12-05 — Hourly quality improvement checkpoint
+
+- Baseline: 35 reports across five profiles, with no PDF at 95/100 on the editorial scale. The baseline scorecard and answer-level review are saved as TFK-35-Report-Scorecard.md and TFK-260-Answer-Scores.csv.
+- Product 06 now gives a boundary chosen for the reader's work pattern. Customer work, repeatable delivery and urgent deadlines get different rules for when to accept another task.
+- Product 07 replaces the stock timing sentence with the natal areas actually flagged by the annual comparison, without asserting a turning-point year. Its three-year answer starts with the calculated annual theme and explains how a later different theme changes the focus.
+- Next editorial priorities include Product 04's annual priority and month choices, Product 05's long-term answer, and Product 07's cross-domain synthesis. Keep the edition and proof of change traceable. Structural pass counts are separate from the editorial 95-point goal.
