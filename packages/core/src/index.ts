@@ -1,5 +1,6 @@
 // 사주 (四柱八字)
-export { calculateSaju } from './saju.ts'
+export { calculateSaju, answerEmploymentOrIndependentWork } from './saju.ts'
+export { answerReportQuestions } from './report-answers.ts'
 
 // 자미두수 (紫微斗數)
 export { createChart, calculateLiunian, getDaxianIndex, getDaxianList } from './ziwei.ts'

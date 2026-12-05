@@ -1,5 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { PDFDocument } from 'pdf-lib'
+import { answerReportQuestions } from '../../packages/core/src/report-answers.ts'
+import { calculateSaju } from '../../packages/core/src/saju.ts'
 import { describe, expect, it } from 'vitest'
 import { CATEGORY_SCENARIOS } from '../../src/report/category-catalog.ts'
 import type { PreviewKind } from '../../src/report/personal-products.ts'
@@ -31,11 +33,18 @@ describe('seven purchased report PDF generation', () => {
       for (const kind of products) {
         const second = kind === 'compatibility' || kind === 'bundle' ? CATEGORY_SCENARIOS[personIndex % CATEGORY_SCENARIOS.length].second : undefined
         const report = await issueReport({ kind, first, ...(second ? { second } : {}), ...(['year', 'bundle'].includes(kind) ? { year: 2026, periodStart: '2026-11', periodEnd: '2027-10', periodTimezone: 'Australia/Sydney' } : {}) }, '12345678-1234-4234-8234-123456789012', 2026, 'test')
+        const engineAnswers = answerReportQuestions(kind, calculateSaju(first), {
+          referenceYear: 2026,
+          ...(second ? { second: calculateSaju(second) } : {}),
+          ...(['year', 'bundle'].includes(kind) ? { periodStart: '2026-11', periodTimezone: 'Australia/Sydney' } : {}),
+        })
+        expect(engineAnswers.map(answer => answer.id)).toEqual(productQuestions(kind).map(question => question.id))
+        expect(engineAnswers.every(({ answer }) => /[.!?]/.test(answer) && !/undefined|NaN|\$\{/.test(answer))).toBe(true)
         const bytes = Buffer.from(report.pdf, 'base64')
         expect(bytes.subarray(0, 5).toString(), `${kind} for profile ${personIndex + 1}`).toBe('%PDF-')
         const pdf = await PDFDocument.load(bytes)
         expect(pdf.getPageCount(), `${kind} for profile ${personIndex + 1}`).toBeGreaterThan(1)
-        expect(report.text).not.toMatch(/undefined|NaN|\[object Object\]/)
+        expect(report.text).not.toMatch(/undefined|NaN|\[object Object\]|\$\{/)
         if (kind === 'bundle') {
           expect(report.documents).toHaveLength(1)
           expect(report.text.match(/Question: /g)?.length, `${kind} question count`).toBe(10)
@@ -49,7 +58,7 @@ describe('seven purchased report PDF generation', () => {
         for (const question of expectedQuestions) expect(report.text).toContain(`Question: ${question.title}`)
         }
         if (kind === 'year') {
-          expect(report.title).toBe('Your Next 12 Months')
+          expect(report.title).toBe('Your 2027 Forecast')
           expect(report.text).toContain('Analysis window: November 2026 through October 2027.')
           expect(report.text).toContain('Australia/Sydney timezone')
         }

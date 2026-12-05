@@ -93,3 +93,10 @@
 - **Before/after:** 10 of 260 answers changed in this round. Final independent recheck: 35/35 reports scored 90 or higher; 0 scored 95 or higher; no fatal issues found.
 - **Evidence:** Regenerated 35 text reports and extracted all 260 answers; `git diff --check` passed. No PDFs were created.
 - **Not changed:** Saju calculations, report questions, PDF layout, payment behavior, or production deployment.
+
+## 2026-12-05 — Product answers run inside Orrery
+
+- The core now owns question-specific answer composition for the seven products. `answerReportQuestions` returns the official questions in catalogue order with a chart-based English answer for each. Paid PDFs use the same core composition rules. The application import paths forward to the core modules.
+- Product 06 puts the blind spot before the strength it qualifies. Product 07 starts with personal conclusions for its three themes, cross-domain answer, three-year priority, fulfilment and final message. The priority uses a natal work theme and gives no specific year. Product 04 normalises the opening after the forecast period and the PDF test expects the current public title.
+- The regression uses five synthetic profiles and checks all 52 engine answers per profile, the corresponding paid-report text and the 35 generated sandbox PDFs. It also rejects unexpanded template expressions. The types and app build passed. Live generation, live payment and independent editorial scores were outside this check.
+- The pre-change and post-change manifests each contained 260 answers. The comparison found 30 revised answers (five in Product 06 and 25 in Product 07), with none added or removed. The focused checks passed 105 tests. The sandbox PDF run still reports unverified calculations for several products, so the result does not establish live readiness.

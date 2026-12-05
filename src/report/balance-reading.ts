@@ -1,6 +1,1 @@
-import type { SajuResult } from '@orrery/core/types'
-import { buildTraditionalCategory } from './traditional-reading.ts'
-
-export function buildBalanceReading(result: SajuResult, referenceYear = new Date().getFullYear()) {
-  return buildTraditionalCategory('wellbeing', result, referenceYear)
-}
+export * from '../../packages/core/src/report/balance-reading.ts'

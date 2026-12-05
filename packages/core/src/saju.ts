@@ -164,3 +164,5 @@ export function calculateSaju(input: BirthInput): SajuResult {
     injongbeop,
   };
 }
+
+export { answerEmploymentOrIndependentWork } from './saju-answers.ts';
