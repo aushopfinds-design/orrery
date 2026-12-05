@@ -117,7 +117,7 @@ describe('My Life direct buyer answers and annual distinctions', () => {
       const section = report.chapters.find(chapter => chapter.id === id)!
       return [section.lead, ...section.paragraphs].join(' ')
     }
-    expect(text('personality')).toContain('Your core style is')
+    expect(text('personality')).toContain('Your birth day points to')
     expect(text('personality')).not.toMatch(/[甲乙丙丁戊己庚辛壬癸]/)
     expect(text('money')).toMatch(/dependable pay|regular pay|repeat fees/i)
     expect(text('money')).toMatch(/project|deal|variable/i)

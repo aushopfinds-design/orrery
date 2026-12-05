@@ -219,7 +219,7 @@ describe('Independent checks do not change the customer-facing reading', () => {
       current: [...current, null],
       independent: [...current, null],
     })
-    expect(report.chapters.find(chapter => chapter.id === 'personality')!.lead).toContain('Your core style is')
+    expect(report.chapters.find(chapter => chapter.id === 'personality')!.lead).toContain('Your birth day points to')
     expect(report.chapters.find(chapter => chapter.id === 'personality')!.lead).not.toMatch(/[甲乙丙丁戊己庚辛壬癸]/)
     expect(report.pillarSummary).toContain('Hour: Unknown')
     expect(report.fullText).toContain('The hour result is not independently confirmed.')

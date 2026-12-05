@@ -27,7 +27,8 @@ describe('Product 01 paid customer question answers', () => {
       expect(report.text).not.toMatch(/\[object Object\]|\bundefined\b|\bNaN\b/)
       for (const question of productQuestions('complete')) expect(report.text).toContain(`Question: ${question.title}`)
       const identity = report.text.split('Question: What kind of person am I?')[1]?.split('\n\nQuestion: ')[0] ?? ''
-      expect(identity).toMatch(/Answer: Your core style is /)
+      expect(identity).toMatch(/Answer: (?:You tend to|When a (?:plan|decision))/)
+      expect(identity).toContain('Your birth month suggests a place to try this out')
       expect(identity).not.toMatch(/One way it may show up|chart-based illustration/i)
       expect(report.text).toContain('What Challenges Keep Returning in Your Life?')
       expect(report.text).toContain('Your most important life insight is that')

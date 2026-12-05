@@ -34,6 +34,19 @@ const CAREER_DAILY_SCENE: Readonly<Record<string, string>> = {
  正印: 'using what you know to coach a new colleague through a task',
  偏印: 'investigating a recurring problem with time to work out its cause',
 }
+// Describe a response the reader can recognise before naming its chart basis.
+const IDENTITY_OPENING: Readonly<Record<string, string>> = {
+  甲: 'You tend to find your footing by choosing a direction and taking the first step.',
+  乙: 'When a plan gets stuck, you tend to look for another way through.',
+  丙: 'You tend to think out loud and bring others into an idea while it is still taking shape.',
+  丁: 'You tend to show care by noticing the small thing someone else needs.',
+  戊: 'You tend to be the person who follows through when someone is counting on you.',
+  己: 'You tend to notice what needs doing and look after it a little at a time.',
+  庚: 'When a decision stalls, you tend to name the issue and choose a next step.',
+  辛: 'You tend to notice the one detail that would make finished work better.',
+  壬: 'You tend to connect ideas and see more than one way forward.',
+  癸: 'You tend to listen first and pick up details that are easy to miss.',
+}
 const PRIVATE_LIFE_PRIORITIES:Record<string,string>={子:'time to think before a difficult conversation',丑:'reliable follow-through',寅:'a say in shared decisions',卯:'kind and honest communication',辰:'shared responsibility',巳:'privacy and trust',午:'time for your own interests',未:'space to be heard before anyone gives advice',申:'emotional understanding alongside practical help',酉:'respect for personal preferences',戌:'consistent everyday actions',亥:'time to express feelings without pressure'}
 const CACHE=new WeakMap<InterpretationPlan,Record<string,CustomerSection>>()
 const clone=(p:Passage)=>pair(plainReadingText(customerEnglish(p.en)),p.ko)
@@ -104,7 +117,7 @@ export function customerNarrative(plan:InterpretationPlan,targetedProduct01=true
  const hiddenRoutineKo=monthHiddenKo.filter(name=>name!==m.name.ko).join('·')||inner.name.ko
  const strengthHabit=personal.balance.replaceAll('**','').split(/(?<=[.!?])\s/)[0].trim().replace(/[.!?]$/,'').replace(/^./,letter=>letter.toLowerCase())
  const dayMasterAnswer=targetedProduct01?pair(
-    `Your core style is ${personal.focus}. Your chart describes this as a tendency, not a fact about your personal history.`,
+    `${IDENTITY_OPENING[p.dayStem]} Your birth day points to ${personal.focus}. Your birth month suggests a place to try this out: ${CAREER_DAILY_SCENE[p.monthBranchGod]}. ${personal.practice}`,
     `중심 성향은 ${pk.strength}입니다. 명식의 경향을 설명하는 말이며 실제 과거를 단정하지 않습니다.`
   ):strength
  const moneyAreas:Record<string,string>={month:'work and daily responsibilities',day:'private commitments',year:'wider contacts',hour:'longer-term plans'}
