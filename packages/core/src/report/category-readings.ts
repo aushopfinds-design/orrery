@@ -121,13 +121,28 @@ export function buildBundleFromPlans(plans: ReturnType<typeof bundleInterpretati
   const workOnly = workChanges.filter(work => !privateChanges.some(home => home.date === work.date))
   const privateOnly = privateChanges.filter(home => !workChanges.some(work => work.date === home.date))
   const flaggedYears = [...new Set([...workChanges, ...privateChanges].map(period => period.date.slice(0, 4)))].sort()
+  const flaggedPeriods = [...new Map([...workChanges, ...privateChanges].map(period => [period.date, period])).values()]
+    .sort((left, right) => left.date.localeCompare(right.date))
+  const affectedArea = (period: typeof flaggedPeriods[number]) => {
+    const workFlag = workChanges.some(item => item.date === period.date)
+    const privateFlag = privateChanges.some(item => item.date === period.date)
+    return workFlag && privateFlag
+      ? 'your work role and private commitments'
+      : workFlag ? 'your work role' : 'your private commitments'
+  }
+  const timingReasons = flaggedPeriods.map(period => {
+    return `In ${period.date.slice(0, 4)}, the comparison pairs the annual theme of ${LANGUAGE[period.god].name.en} with pressure around ${affectedArea(period)}.`
+  })
   const timingDetails = [
-    ...(bothChanges.length ? [`In ${yearText(bothChanges)}, review how ${workTaskText} fits alongside ${privateNeed}.`] : []),
-    ...(workOnly.length ? [`In ${yearText(workOnly)}, review changes to the duties or hours around ${workTaskText}.`] : []),
-    ...(privateOnly.length ? [`In ${yearText(privateOnly)}, review whether you still have room for ${privateNeed}.`] : []),
+    ...(bothChanges.length ? [`Check how ${workTaskText} fits alongside ${privateNeed}.`] : []),
+    ...(workOnly.length ? [`Check whether duties or hours around ${workTaskText} still fit your workload.`] : []),
+    ...(privateOnly.length ? [`Check whether your changing responsibilities leave room for ${privateNeed}.`] : []),
   ]
+  const timingLead = flaggedPeriods.length === 1
+    ? `The clearest year to review is ${flaggedPeriods[0].date.slice(0, 4)}: the comparison pairs the annual theme of ${LANGUAGE[flaggedPeriods[0].god].name.en} with pressure around ${affectedArea(flaggedPeriods[0])}.`
+    : `The clearest years to review are ${yearText([...workChanges, ...privateChanges])}. ${timingReasons.join(' ')}`
   const timingAnswer = flaggedYears.length
-    ? `${flaggedYears.length === 1 ? `The annual comparison flags ${flaggedYears[0]} for review.` : `The annual comparisons flag ${yearText([...workChanges, ...privateChanges])} for review.`} ${timingDetails.join(' ')} This comparison identifies chart themes to review, not predicted events or exact dates.`
+    ? `${timingLead} ${timingDetails.join(' ')} These are chart-based review points, not predicted events or exact dates.`
     : `No year in this five-year comparison stands out for a work or private-life shift. That does not mean nothing will change; use real changes in your duties, time or close relationships to decide when to review your direction.`
   const nextYears = plans.annual.annual.slice(0, 3)
   const threeYearPriority = `Your three-year priorities are: ${nextYears.map(period => `${period.date.slice(0, 4)}: ${PERIOD_VOICE[period.god].action.en.replace(/[.!?]+$/u, '')}`).join('; ')}. The calculated annual themes are ${nextYears.map(period => `${LANGUAGE[period.god].name.en} in ${period.date.slice(0, 4)}`).join(', ')}; they describe chart emphasis, not promised events.`

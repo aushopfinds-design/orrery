@@ -10,6 +10,7 @@ import { CATEGORY_SCENARIOS } from '../../src/report/category-catalog.ts'
 import type { PreviewKind } from '../../src/report/personal-products.ts'
 import { issueReport } from './report.ts'
 import { productQuestions } from '../../src/report/product-questions.ts'
+import { WORKING_LANGUAGE } from '../../packages/core/src/report/purchase-language.ts'
 import { REPORT_ANSWER_STANDARD } from '../../src/report/report-answer-standard.ts'
 
 const samples = [
@@ -71,6 +72,11 @@ describe('seven purchased report PDF generation', () => {
           const expectedImportantYears = [...new Set(plans.complete.annual.filter(period => period.clashes.includes('month') || period.clashes.includes('day')).map(period => period.date.slice(0, 4)))]
           const statedImportantYears = [...new Set(importantYearAnswer.match(/\b20\d{2}\b/g) ?? [])]
           expect(statedImportantYears, `collection important years for profile ${personIndex + 1}`).toEqual(expectedImportantYears)
+          for (const period of plans.complete.annual.filter(period => period.clashes.includes('month') || period.clashes.includes('day'))) {
+            expect(importantYearAnswer, `chart reason for ${period.date.slice(0, 4)} / profile ${personIndex + 1}`).toContain(`annual theme of ${WORKING_LANGUAGE[period.god].name.en}`)
+          }
+          if (expectedImportantYears.length) expect(importantYearAnswer).toContain('pressure around')
+          if (first.unknownTime) expect(importantYearAnswer).not.toMatch(/ten-year cycle|next ten-year/i)
           const expectedPriorityYears = plans.annual.annual.slice(0, 3).map(period => period.date.slice(0, 4))
           expect([...new Set(priorityAnswer.match(/\b20\d{2}\b/g) ?? [])], `collection three-year priorities for profile ${personIndex + 1}`).toEqual(expectedPriorityYears)
         } else {
