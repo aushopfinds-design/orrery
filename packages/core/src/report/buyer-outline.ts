@@ -167,10 +167,15 @@ export function applyBuyerQuestions(text: string, kind: BuyerOutlineKind, chapte
       if (kind === 'complete' && question.id === 'balance') {
         lead = `The most important life insight is that ${chapter.lead.charAt(0).toLowerCase()}${chapter.lead.slice(1)}`
       } else if (kind === 'year' && question.role === 'year-priority') {
-        lead = byId.get('annual-theme')?.tryThis ?? chapter.tryThis
+        const annualTheme = byId.get('annual-theme')
+        lead = annualTheme?.tryThis ?? chapter.tryThis
+        const annualWorkTheme = annualTheme?.lead.match(/(?:the chart points to|clearest work theme is:)\s*(.+?)(?:\s+at work;|\s+In close relationships,)/iu)?.[1]?.trim()
+        if (annualWorkTheme) {
+          lead = `Your main work priority this year is the annual chart theme of ${annualWorkTheme}. ${lead}`
+        }
         // Make the answer a clear, self-contained takeaway rather than
         // repeating the same "focus" wording in the next sentence.
-        if (/^Focus on the chart-linked work theme for this year:/i.test(lead)) {
+        if (!annualWorkTheme && /^Focus on the chart-linked work theme for this year:/i.test(lead)) {
           lead = lead.replace(/^Focus on the chart-linked work theme for this year: /i, 'The chart’s main work theme is ')
           lead = lead.replace(/ Check that duties and standards are clear\.?$/i, '').replace(/ Check that roles define your duties and standards, while leaving time for close relationships\.?$/i, '')
         }

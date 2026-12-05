@@ -306,14 +306,28 @@ describe('Buyer questions, not a repeated six-part technical template', () => {
       guidance: { keepClose: ['Review your priorities.'], watchFor: ['Avoid overcommitting.'] }, icon: 'personality' as const,
     })
     const chapters = [
-      make('annual-theme', 'The year centres on changing demands at home and work.', [], 'Prioritize the chart-linked work theme.'),
+      make('annual-theme', 'For November 2026 through October 2027, the chart points to specialist knowledge and independent thought at work; in close relationships, reassurance matters.', [], 'Give a difficult question a defined scope and a point at which to decide.'),
       make('annual-work', 'Career outlook.'), make('annual-money', 'Money outlook.'),
       make('annual-connections', 'Relationship outlook.'), make('annual-cycle-context', 'Supportive months.'),
       make('annual-plan', 'Months needing care.'),
     ]
     const source = chapters.map(chapter => deliveredChapter(chapter).join('\n\n')).join('\n\n')
     const report = applyBuyerQuestions(source, 'year', chapters)
-    expect(report).toContain('Question: What should I focus on most this year?\n\nAnswer: Prioritize the chart-linked work theme.')
+    expect(report).toContain('Question: What should I focus on most this year?\n\nAnswer: Your main work priority this year is the annual chart theme of specialist knowledge and independent thought. Give a difficult question a defined scope and a point at which to decide.')
+  })
+
+  it('keeps the annual priority chart-grounded when birth time is unknown', () => {
+    const sourceInput = CATEGORY_SCENARIOS[1].first
+    for (const chart of [calculateSaju(sourceInput), calculateSaju({ ...sourceInput, hour: 0, minute: 0, unknownTime: true })]) {
+      const reading = buildCategoryReading('year', chart, { year: 2026, periodStart: '2026-11', periodTimezone: 'Australia/Sydney' })
+      const report = applyBuyerQuestions(reading.fullText, 'year', reading.chapters)
+      const annualWorkTheme = reading.chapters.find(chapter => chapter.id === 'annual-theme')!.lead.match(/(?:the chart points to|clearest work theme is:)\s*(.+?)(?:\s+at work;|\s+In close relationships,)/iu)?.[1]
+      expect(annualWorkTheme).toBeTruthy()
+      expect(report).toContain(`Your main work priority this year is the annual chart theme of ${annualWorkTheme}.`)
+      expect(report).toContain('Give a difficult question a defined scope and a point at which to decide.')
+      const focusAnswer = report.split('Question: What should I focus on most this year?')[1].split('\n\n')[1]
+      expect(focusAnswer).not.toMatch(/hour pillar|hour sign|active decade cycle/i)
+    }
   })
 
   it('avoids echoing the same instruction in the annual focus answer', () => {
