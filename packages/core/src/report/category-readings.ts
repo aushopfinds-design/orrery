@@ -138,11 +138,17 @@ export function buildBundleFromPlans(plans: ReturnType<typeof bundleInterpretati
     ...(workOnly.length ? [`Check whether duties or hours around ${workTaskText} still fit your workload.`] : []),
     ...(privateOnly.length ? [`Check whether your changing responsibilities leave room for ${privateNeed}.`] : []),
   ]
-  const timingLead = flaggedPeriods.length === 1
-    ? `The clearest year to review is ${flaggedPeriods[0].date.slice(0, 4)}: the comparison pairs the annual theme of ${LANGUAGE[flaggedPeriods[0].god].name.en} with pressure around ${affectedArea(flaggedPeriods[0])}.`
-    : `The clearest years to review are ${yearText([...workChanges, ...privateChanges])}. ${timingReasons.join(' ')}`
+  const singlePeriod = flaggedPeriods.length === 1 ? flaggedPeriods[0] : undefined
+  const firstAction = bothChanges.length
+    ? `check which work duties you can share so you have time for ${privateNeed}`
+    : workOnly.length
+      ? `check how much time you can give to ${workTaskText} before you agree to more work`
+      : `set aside time for ${privateNeed} before agreeing to another commitment`
+  const timingLead = singlePeriod
+    ? `In ${singlePeriod.date.slice(0, 4)}, ${firstAction}. Your chart links the annual theme of ${LANGUAGE[singlePeriod.god].name.en} to pressure around ${affectedArea(singlePeriod)}.`
+    : `The clearest years to review are ${yearText([...workChanges, ...privateChanges])}. ${timingReasons.join(' ')} ${timingDetails.join(' ')}`
   const timingAnswer = flaggedYears.length
-    ? `${timingLead} ${timingDetails.join(' ')} These are chart-based review points, not predicted events or exact dates.`
+    ? `${timingLead} These are chart-based review points, not predicted events or exact dates.`
     : `No year in this five-year comparison stands out for a work or private-life shift. That does not mean nothing will change; use real changes in your duties, time or close relationships to decide when to review your direction.`
   const nextYears = plans.annual.annual.slice(0, 3)
   const annualPriority = (period: typeof nextYears[number]) => `${LANGUAGE[period.god].name.en}: ${PERIOD_VOICE[period.god].action.en.replace(/[.!?]+$/u, '')}`

@@ -220,7 +220,7 @@ describe('Bundle and public report navigation', () => {
     expect(answer(5)).toMatch('This is a habit to notice, not a fixed outcome.')
     expect(answer(5)).not.toMatch(/-centred work style/i)
     expect(answer(5)).not.toContain('main cross-life challenge')
-    expect(answer(6)).toMatch(/The clearest (year|years) to review|No year in this five-year comparison stands out/)
+    expect(answer(6)).toMatch(/In \d{4}, (?:check|set aside) [^.]+\.|The clearest years to review|No year in this five-year comparison stands out/)
     expect(answer(6)).toContain('annual theme of')
     expect(answer(6)).toContain('pressure around')
     expect(answer(6)).not.toContain('turning-point year')
