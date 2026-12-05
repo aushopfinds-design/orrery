@@ -113,19 +113,24 @@ export function buildBundleFromPlans(plans: ReturnType<typeof bundleInterpretati
   const finalMessage = `Use your instinct for ${coreProfile.focus} to build trust, and make room for ${coreProfile.need} when deciding what you can commit to.`
   const workChanges = plans.complete.annual.filter(period => period.clashes.includes('month'))
   const privateChanges = plans.complete.annual.filter(period => period.clashes.includes('day'))
-  const timingAnswer = workChanges.length && privateChanges.length
-    ? `The periods most worth reviewing are when ${workTaskText} starts leaving less room for ${privateNeed}. The annual comparisons flag both your work setup and private commitments, without confirming a turning-point year.`
-    : workChanges.length
-      ? `The periods most worth reviewing are when the duties or hours around ${workTaskText} change. The annual comparisons flag your work setup more clearly than your private life, without confirming an event date.`
-      : privateChanges.length
-        ? `The periods most worth reviewing are when you have less room for ${privateNeed}. The annual comparisons flag private commitments more clearly than work changes, without confirming an event date.`
-        : `Your five-year comparison does not flag a clear turning point in work or private life. A change in the time your work leaves for ${privateNeed} is a more useful signal to watch.`
+  const yearText = (periods: typeof plans.complete.annual) => {
+    const years = [...new Set(periods.map(period => period.date.slice(0, 4)))].sort()
+    return years.length > 1 ? `${years.slice(0, -1).join(', ')} and ${years.at(-1)}` : years[0]
+  }
+  const bothChanges = workChanges.filter(work => privateChanges.some(home => home.date === work.date))
+  const workOnly = workChanges.filter(work => !privateChanges.some(home => home.date === work.date))
+  const privateOnly = privateChanges.filter(home => !workChanges.some(work => work.date === home.date))
+  const flaggedYears = [...new Set([...workChanges, ...privateChanges].map(period => period.date.slice(0, 4)))].sort()
+  const timingDetails = [
+    ...(bothChanges.length ? [`In ${yearText(bothChanges)}, review how ${workTaskText} fits alongside ${privateNeed}.`] : []),
+    ...(workOnly.length ? [`In ${yearText(workOnly)}, review changes to the duties or hours around ${workTaskText}.`] : []),
+    ...(privateOnly.length ? [`In ${yearText(privateOnly)}, review whether you still have room for ${privateNeed}.`] : []),
+  ]
+  const timingAnswer = flaggedYears.length
+    ? `${flaggedYears.length === 1 ? `The annual comparison flags ${flaggedYears[0]} for review.` : `The annual comparisons flag ${yearText([...workChanges, ...privateChanges])} for review.`} ${timingDetails.join(' ')} This comparison identifies chart themes to review, not predicted events or exact dates.`
+    : `No year in this five-year comparison stands out for a work or private-life shift. That does not mean nothing will change; use real changes in your duties, time or close relationships to decide when to review your direction.`
   const nextYears = plans.annual.annual.slice(0, 3)
-  const startingFocus = nextYears[0]
-  const laterFocus = nextYears.find(period => period.god !== startingFocus.god)
-  const threeYearPriority = `For the next three years, start with this priority: ${PERIOD_VOICE[startingFocus.god].action.en} ${laterFocus
-    ? `As the annual comparison shifts, keep an eye on ${LANGUAGE[laterFocus.god].name.en} as well.`
-    : 'The same theme recurs across the three annual comparisons.'}`
+  const threeYearPriority = `Your three-year priorities are: ${nextYears.map(period => `${period.date.slice(0, 4)}: ${PERIOD_VOICE[period.god].action.en.replace(/[.!?]+$/u, '')}`).join('; ')}. The calculated annual themes are ${nextYears.map(period => `${LANGUAGE[period.god].name.en} in ${period.date.slice(0, 4)}`).join(', ')}; they describe chart emphasis, not promised events.`
   const collectionQuestions = [
     answer(1, DESTINY_COLLECTION_QUESTIONS[0], life, undefined, threeInsights),
     answer(2, DESTINY_COLLECTION_QUESTIONS[1], careerFit, undefined, `Your clearest opportunity is to use your chart's work pattern—${workTheme}—to solve a clear customer problem. Start with one offer you can deliver reliably.`),

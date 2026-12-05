@@ -1,4 +1,5 @@
 import { FEATURED_QUESTION } from '../../packages/core/src/report/featured-answer.ts'
+import { bundleInterpretationPlans } from '../../packages/core/src/report/interpretation-plan.ts'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { PDFDocument } from 'pdf-lib'
 import { answerReportQuestions } from '../../packages/core/src/report-answers.ts'
@@ -56,6 +57,15 @@ describe('seven purchased report PDF generation', () => {
           expect(report.text.match(/Answer: /g)?.length, `${kind} answer count`).toBe(10)
           expect(report.text).toContain(`Question: ${productQuestions('bundle')[0].title}`)
           expect(report.text).not.toContain('Question: How do you and your partner fit together?')
+          if (first.unknownTime) expect(report.text).toContain('Hour: Unknown')
+          const plans = bundleInterpretationPlans(calculateSaju(first), calculateSaju(second!), 2026, 2026, '2026-11', 'Australia/Sydney')
+          const importantYearAnswer = engineAnswers.find(answer => answer.id === 'collection-q6')!.answer
+          const priorityAnswer = engineAnswers.find(answer => answer.id === 'collection-q7')!.answer
+          const expectedImportantYears = [...new Set(plans.complete.annual.filter(period => period.clashes.includes('month') || period.clashes.includes('day')).map(period => period.date.slice(0, 4)))]
+          const statedImportantYears = [...new Set(importantYearAnswer.match(/\b20\d{2}\b/g) ?? [])]
+          expect(statedImportantYears, `collection important years for profile ${personIndex + 1}`).toEqual(expectedImportantYears)
+          const expectedPriorityYears = plans.annual.annual.slice(0, 3).map(period => period.date.slice(0, 4))
+          expect([...new Set(priorityAnswer.match(/\b20\d{2}\b/g) ?? [])], `collection three-year priorities for profile ${personIndex + 1}`).toEqual(expectedPriorityYears)
         } else {
         const expectedQuestions = productQuestions(kind)
         expect(report.text.match(/Question: /g)?.length, `${kind} question count`).toBe(expectedQuestions.length)

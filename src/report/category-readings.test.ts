@@ -181,6 +181,7 @@ describe('Work, money, cycles and daily balance', () => {
     for (const kind of ['career', 'business', 'year', 'wellbeing'] as const) {
       expect(buildCategoryReading(kind, first, { year: 2027 }).fullText).toBe(buildCategoryReading(kind, second, { year: 2027 }).fullText)
     }
+    expect(buildBundleReading(first, baseB, 2027, 2026).fullText).toBe(buildBundleReading(second, baseB, 2027, 2026).fullText)
   })
   it('shows a real limit when the requested year is beyond the calculated cycles', () => {
     const oldChart = charts[0]
@@ -211,7 +212,7 @@ describe('Bundle and public report navigation', () => {
       const next = tenAnswerFront.indexOf(`${String(number + 1).padStart(2, '0')} ·`, start + 1)
       return tenAnswerFront.slice(start, next > -1 ? next : undefined)
     }
-    expect(answer(1)).toContain('Your chart brings together three distinct themes:')
+    expect(answer(1)).toContain('Three themes stand out:')
     expect(answer(2)).toContain('Your clearest opportunity is')
     expect(answer(3)).toContain('A major challenge is balancing')
     expect(answer(5)).toContain('A pattern that may repeat is')
@@ -219,16 +220,17 @@ describe('Bundle and public report navigation', () => {
     expect(answer(5)).toMatch('This is a habit to notice, not a fixed outcome.')
     expect(answer(5)).not.toMatch(/-centred work style/i)
     expect(answer(5)).not.toContain('main cross-life challenge')
-    expect(answer(6)).toContain('No specific year stands out in the verified timing check.')
-    expect(answer(6)).toContain('Use actual changes in work, money or relationships')
-    expect(answer(7)).toContain('For the next three years, keep one simple record')
-    expect(answer(7)).toContain('This is a practical check, not a prediction.')
+    expect(answer(6)).toMatch(/The annual comparisons? flag|No year in this five-year comparison stands out/)
+    expect(answer(6)).not.toContain('turning-point year')
+    expect(answer(7)).toContain('Your three-year priorities are:')
+    expect(answer(7)).toContain('The calculated annual themes are')
+    expect(answer(7)).toContain('not promised events.')
     expect(answer(8)).toContain('A strength you may overlook is')
-    expect(answer(9)).toContain('A more fulfilling life gives you room')
-    expect(answer(9)).toContain('Choose a weekly limit for extra duties')
+    expect(answer(9)).toContain('Two conditions matter most for you:')
+    expect(answer(9)).toContain('A work arrangement that consistently crowds out that second need is a poorer fit.')
     expect(answer(9)).not.toMatch(/your .+-centred work leaves room/)
-    expect(answer(10)).toContain('Let the chart be a prompt to notice your choices, not a rule that decides for you.')
-    expect(answer(10)).toContain('choose the next step that fits your real circumstances.')
+    expect(answer(10)).toContain('Use your instinct for')
+    expect(answer(10)).toContain('when deciding what you can commit to.')
     expect(bundle.fullText).not.toMatch(/^Why This Fits You:|^What You May Experience:/m)
     expect(bundle.fullText).toContain('Chart evidence for these answers')
     expect(bundle.fullText).toContain('Which years may be most important for me?')
