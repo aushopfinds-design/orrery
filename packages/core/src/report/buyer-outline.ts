@@ -451,15 +451,19 @@ export function applyBuyerQuestions(text: string, kind: BuyerOutlineKind, chapte
       } else if (kind === 'wellbeing' && question.role === 'pressure-response') {
         // Keep this answer about the response as pressure builds, separate
         // from Q3's trigger and Q1's general personality description.
-        const warning = chapter.paragraphs.find(line => /^A distinct daily pressure response is /i.test(line))
+        const personalResponse = chapter.paragraphs.find(line => /^Under pressure, your personal chart links /i.test(line))
+        const warning = personalResponse
+          ?? chapter.paragraphs.find(line => /^A distinct daily pressure response is /i.test(line))
           ?? chapter.paragraphs.find(line => /^(?:The pressure to watch is|Under pressure, watch for|As demands build|Under pressure, you may)/i.test(line))
           ?? chapter.guidance.watchFor.find(line => line !== chapter.lead && !chapter.paragraphs.includes(line))
           ?? chapter.guidance.watchFor[0]
           ?? chapter.paragraphs[0]
           ?? chapter.lead
-        lead = warning.replace(/^The pressure to watch is that\s*/i, 'As pressure builds, ').replace(/^The pressure to watch is\s*/i, 'As pressure builds, ').replace(/^Under pressure, watch for\s*/i, 'As pressure builds, ').replace(/\s+This theme appears in both parts of your birth-month reading, so it may keep coming up in your routine\./i, '. This can recur in your routine because the same theme appears in both parts of your birth-month reading.')
-          .replace(/^A distinct daily pressure response is /i, 'As pressure builds, ')
-        lead = lead.split(/(?<=[.!?])\s/u)[0]
+        lead = personalResponse
+          ? warning
+          : warning.replace(/^The pressure to watch is that\s*/i, 'As pressure builds, ').replace(/^The pressure to watch is\s*/i, 'As pressure builds, ').replace(/^Under pressure, watch for\s*/i, 'As pressure builds, ').replace(/\s+This theme appears in both parts of your birth-month reading, so it may keep coming up in your routine\./i, '. This can recur in your routine because the same theme appears in both parts of your birth-month reading.')
+            .replace(/^A distinct daily pressure response is /i, 'As pressure builds, ')
+        if (!personalResponse) lead = lead.split(/(?<=[.!?])\s/u)[0]
         paragraphs = []
         chapter.paragraphs.forEach(line => used.add(line))
       } else if (kind === 'wellbeing' && question.role === 'strength-blindspot') {

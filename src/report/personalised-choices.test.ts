@@ -1,5 +1,8 @@
 import { describe,it,expect } from 'vitest'
 import { calculateSaju } from '@orrery/core/saju'
+import { answerReportQuestions } from '../../packages/core/src/report-answers.ts'
+import { PERSONAL_PROFILES } from '../../packages/core/src/report/reading-profiles.ts'
+import { plainReadingText } from '../../packages/core/src/report/reading-text.ts'
 import { CATEGORY_SCENARIOS } from './category-catalog.ts'
 import { buildInterpretationPlan, bundleInterpretationPlans } from './interpretation-plan.ts'
 import { customerNarrative, bundleNarrative } from './purchase-narrative.ts'
@@ -75,6 +78,20 @@ describe('r24 chart-specific customer choices',()=>{
    expect(dayBranch).toBeTruthy()
   }
   expect(new Set(answers.map(answer=>answer.en)).size).toBe(12)
+ })
+ it('answers the pressure-response question with the reader’s personal chart tendency and a practical adjustment',()=>{
+  const inputs=[...CATEGORY_SCENARIOS.map(s=>s.first),{year:1980,month:3,day:25,hour:0,minute:0,unknownTime:true,gender:'M' as const,timezone:'Asia/Seoul',latitude:37.5665,longitude:126.978}]
+  const answers=inputs.map(input=>{
+   const chart=calculateSaju(input),profile=PERSONAL_PROFILES[buildInterpretationPlan('wellbeing',chart,2026).primary.dayStem]
+   const answer=answerReportQuestions('wellbeing',chart,{referenceYear:2026}).find(item=>item.id==='q-pressure')!.answer
+   const pressure=profile.pressure.replace(/^./u,letter=>letter.toLowerCase())
+   expect(answer).toContain(`Under pressure, your personal chart links ${profile.focus} with this tendency: ${pressure}`)
+   expect(answer).toContain(plainReadingText(profile.balance))
+   expect(answer).not.toContain('variety can be energising while too many open commitments')
+   return answer
+  })
+  expect(new Set(answers).size).toBeGreaterThan(2)
+  expect(answers.at(-1)).not.toMatch(/ten-year cycle|decade/i)
  })
  it('keeps the new passages usable across four different known and unknown-hour charts',()=>{
   const inputs=[...CATEGORY_SCENARIOS.map(x=>x.first),{year:1980,month:3,day:25,hour:0,minute:0,unknownTime:true,gender:'M' as const,timezone:'Asia/Seoul',latitude:37.5665,longitude:126.978}]
