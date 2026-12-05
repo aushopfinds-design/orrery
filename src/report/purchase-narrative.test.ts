@@ -234,7 +234,7 @@ describe('Customer conclusions before planning advice',()=>{
  })
  it('answers recognition and income questions before listing timing windows',()=>{
   const plan=buildInterpretationPlan('career',a,2026),sections=customerNarrative(plan)
-  expect(sections['proof-of-skill'].lines[0].en).toMatch(/Structured employment|Independent work|staged hybrid|stronger answer about the kind of work/)
+  expect(sections['proof-of-skill'].lines[0].en).toMatch(/structured job|Independent work|kind of work/)
   expect(sections['money-commitments'].lines[0].en).not.toMatch(/^For paid projects|^Keep a steady income/)
   expect(sections['work-chapters'].lines.map(x=>x.en).join(' ')).toContain('2035')
  })

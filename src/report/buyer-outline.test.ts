@@ -64,7 +64,8 @@ describe('Buyer questions, not a repeated six-part technical template', () => {
     const answer = report.split('Question: What tends to block my financial progress?')[1].split('\n\nQuestion:')[0]
     expect(answer).toContain('The main pressure to check is whether training or support is taking time or money away from paid work')
     expect(answer).toContain('Compare training costs and hours with income-producing work')
-    expect(answer).not.toMatch(/What This Means for You:|Bottom Line:/)
+    expect(answer).toContain('What This Means for You: Your chart links these themes')
+    expect(answer).toContain('Practical Check: Compare training costs and hours')
     expect(answer).not.toContain('Practical point:')
     expect(answer).not.toContain('This is a possible chart pressure')
   })

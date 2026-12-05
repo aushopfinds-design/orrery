@@ -37,15 +37,22 @@ export function answerReportQuestions(kind: PaidQuestionProduct, chart: SajuResu
   })()
 
   const blocks = delivered.split('\n\n')
-  const answers = new Map<string, string>()
+  const answers = new Map<string, { answer: string; explanation?: string; practicalCheck?: string }>()
   for (const [index, block] of blocks.entries()) {
     if (!block.startsWith('Question: ')) continue
     const match = /^(?:Your Answer|Answer):\s*(\S[\s\S]*)$/.exec(blocks[index + 1] ?? '')
-    if (match) answers.set(block.slice('Question: '.length), match[1])
+    if (!match) continue
+    const explanation = /^What This Means for You:\s*(\S[\s\S]*)$/.exec(blocks[index + 2] ?? '')?.[1]
+    const practicalCheck = /^Practical Check:\s*(\S[\s\S]*)$/.exec(blocks[index + (explanation ? 3 : 2)] ?? '')?.[1]
+    answers.set(block.slice('Question: '.length), {
+      answer: match[1],
+      ...(explanation ? { explanation } : {}),
+      ...(practicalCheck ? { practicalCheck } : {}),
+    })
   }
   return questions.map(question => {
     const answer = answers.get(question.title)
     if (!answer) throw new Error(`Missing direct answer: ${kind}/${question.id}`)
-    return { id: question.id, question: question.title, answer }
+    return { id: question.id, question: question.title, ...answer }
   })
 }

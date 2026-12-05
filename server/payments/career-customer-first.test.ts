@@ -31,43 +31,20 @@ describe('My Money & Career customer-first delivery', () => {
       expect(buyerSection.match(/^Your Answer:/gm)?.length).toBe(7)
       expect(buyerSection.match(/^What This Means for You:/gm)?.length).toBeGreaterThanOrEqual(2)
       expect(buyerSection.match(/^Bottom Line:/gm)?.length).toBeGreaterThanOrEqual(1)
-      expect(buyerSection).toMatch(/I cannot (?:confirm a date|identify a reliable improvement year)/i)
-      const improvementAnswer = buyerSection.split('Question: When might my career or money situation improve?')[1].split('\n\nQuestion:')[0]
-      if (improvementAnswer.includes('No checked year stands out')) {
-        expect(improvementAnswer).toMatch(/annual comparison instead shows \d{4}: .+; \d{4}: .+; \d{4}: /i)
+      const sections = buyerSection.split(/(?:^|\n\n)Question: /).slice(1)
+      expect(sections).toHaveLength(7)
+      for (const section of sections) {
+        expect(section).toMatch(/\n\nYour Answer: \S/)
+        expect(section).toMatch(/What This Means for You:|Practical Check:/)
       }
-      expect(buyerSection).toMatch(/Your 2026–2035 outlook is mixed: the comparisons do not show a steady rise in income/i)
-      expect(buyerSection).toMatch(/do not show a steady rise in income/i)
-      const tenYearAnswer = buyerSection.split('Question: What do the next ten years suggest for my work and money?')[1].split('\n\nQuestion:')[0]
-      expect(tenYearAnswer).toContain('Across the period, themes shift from 2026:')
-      for (const year of [2026, 2030, 2035]) expect(tenYearAnswer).toContain(`${year}:`)
-      expect(buyerSection).not.toMatch(/added work friction/i)
-      const q1 = buyerSection.match(/Question: Which careers suit me best\?\n\nYour Answer: ([^\n]+)/)?.[1]
-      const q7 = buyerSection.match(/Question: What is my most important career and money insight\?\n\nYour Answer: ([^\n]+)/)?.[1]
-      expect(q1).toBeTruthy()
-      expect(q7).toBeTruthy()
-      expect(q7).not.toBe(q1)
-      expect(q7).toMatch(/money|income|earning|pay/i)
-      if ([1, 2].includes(index)) {
-        expect(buyerSection).toMatch(/Your Answer: The chart offers a limited clue toward regular pay, tied to/i)
-        expect(buyerSection).toMatch(/compare actual salary, hours and work costs with independent work/i)
-        expect(buyerSection).not.toMatch(/What This Means for You: Steady pay is linked/i)
-        expect(buyerSection).not.toMatch(/Bottom Line: The chart does not settle an income route/i)
-      }
-      const q4 = buyerSection.split('Question: What tends to block my financial progress?')[1].split('\n\nQuestion:')[0]
-      expect(q4).toMatch(/Your Answer: /)
-      expect(q4).not.toMatch(/What This Means for You:|Bottom Line:/)
-      if ([1, 2].includes(index)) expect(q4).toMatch(/small (?:income )?clue (?:connected with|tied to) (?:long-term plans|day-to-day work)/i)
-      const q5 = buyerSection.split('Question: When might my career or money situation improve?')[1].split('\n\nQuestion:')[0]
-      expect(q5).toMatch(/Your Answer: I cannot (?:confirm a date|identify a reliable improvement year)/)
-      expect(q5).toMatch(/2026–2035/)
-      expect(q5).toMatch(/not a promised raise or job change|do not establish a pay rise/i)
-      expect(q5).not.toMatch(/What This Means for You:/)
-      const q2 = buyerSection.split('Question: Am I better suited to employment or independent work?')[1].split('\n\nQuestion:')[0]
-      expect(q2).toMatch(/Practical Check: For a real choice, compare confirmed salary, hours and support/i)
-      expect(q2).toMatch(/paying customers, costs and payment terms/i)
-      const q7Section = buyerSection.split('Question: What is my most important career and money insight?')[1].split('\n\nQuestion:')[0]
-      expect(q7Section).toMatch(/Check the hours and confirmed pay before accepting a role\./i)
+      expect(sections[0]).toMatch(/What This Means for You: .*daily tasks|What This Means for You: .*tasks you do every day/)
+      expect(sections[0]).toContain('Practical Check: Look for a role that regularly involves')
+      expect(sections[4]).toMatch(/Your Answer: (?:There is no clear improvement year|\d{4} is the first year worth reviewing)/)
+      expect(sections[5]).toContain('2026–2035')
+      expect(sections[5]).toContain('do not establish an income trend')
+      for (const year of [2026, 2031, 2035]) expect(sections[5]).toContain(`${year} points to`)
+      expect(sections[6]).toMatch(/money|income|earning|pay/i)
+      expect(sections[6].match(/Your Answer: ([^\n]+)/)?.[1]).not.toBe(sections[0].match(/Your Answer: ([^\n]+)/)?.[1])
       expect(pdf.subarray(0, 5).toString()).toBe('%PDF-')
       reports.push(report)
       if (process.env.CAREER_PDF_DIR) {

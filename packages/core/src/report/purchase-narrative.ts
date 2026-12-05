@@ -21,6 +21,19 @@ export interface CustomerSection { lines:Passage[]; action:Passage; caution:Pass
 const NEED:Record<string,string>={子:'어려운 대화 전에 생각할 시간',丑:'작더라도 지켜지는 약속',寅:'두 사람 모두 선택할 수 있는 기회',卯:'친절한 말과 솔직한 답',辰:'분명한 결정과 함께 나누는 책임',巳:'사생활과 신뢰, 서로를 이해할 만큼의 정보',午:'따뜻한 관심과 자신의 관심사를 위한 시간',未:'해결책을 듣기 전에 내 이야기를 들어 주는 것',申:'실질적인 도움과 함께 이야기를 들어 주는 것',酉:'각자의 취향에 대한 존중',戌:'꾸준한 일상 행동으로 쌓는 신뢰',亥:'재촉받지 않고 감정을 말할 시간'}
 const ELEMENT:Record<string,string>={Wood:'나무',Fire:'불',Earth:'흙',Metal:'금속',Water:'물'}
 const CAREER_THEME_LABEL:Record<string,string>={比肩:'independent specialist work',劫財:'negotiation and shared work',食神:'reliable products and repeatable service',傷官:'creative improvement and problem-solving',正財:'operations and resource management',偏財:'customer growth and business development',正官:'defined responsibility and standards',偏官:'technical problem-solving under pressure',正印:'training, research and knowledge-sharing',偏印:'specialist research and independent problem-solving'}
+// Examples are hypothetical job tasks, selected by the chart's day-to-day work theme.
+const CAREER_DAILY_SCENE: Readonly<Record<string, string>> = {
+ 比肩: 'owning a technical task from start to finish, with freedom to pick the method',
+ 劫財: 'negotiating a shared project where each person’s contribution is clear',
+ 食神: 'teaching a repeatable process or delivering a service to a consistent standard',
+ 傷官: 'testing a better way to do a task that keeps causing delays',
+ 正財: 'tracking stock, schedules or costs so work stays on budget',
+ 偏財: 'following up new customers and turning interest into a paid order',
+ 正官: 'running a shift with clear standards and the authority to enforce them',
+ 偏官: 'handling an urgent fault with clear responsibility for the decision',
+ 正印: 'using what you know to coach a new colleague through a task',
+ 偏印: 'investigating a recurring problem with time to work out its cause',
+}
 const PRIVATE_LIFE_PRIORITIES:Record<string,string>={子:'time to think before a difficult conversation',丑:'reliable follow-through',寅:'a say in shared decisions',卯:'kind and honest communication',辰:'shared responsibility',巳:'privacy and trust',午:'time for your own interests',未:'space to be heard before anyone gives advice',申:'emotional understanding alongside practical help',酉:'respect for personal preferences',戌:'consistent everyday actions',亥:'time to express feelings without pressure'}
 const CACHE=new WeakMap<InterpretationPlan,Record<string,CustomerSection>>()
 const clone=(p:Passage)=>pair(plainReadingText(customerEnglish(p.en)),p.ko)
@@ -278,7 +291,7 @@ export function customerNarrative(plan:InterpretationPlan,targetedProduct01=true
    食神: pair('A career built on dependable products, teaching or repeatable service fits your stronger work style.','믿을 수 있는 상품과 교육, 반복 가능한 서비스를 만드는 일이 강한 업무 방식에 맞습니다.'),
    傷官: pair('Product improvement, creative problem-solving or explaining new ideas gives your strongest work style room to contribute.','상품 개선과 창의적인 문제 해결, 새로운 생각을 설명하는 일이 강점을 발휘할 여지를 줍니다.'),
    正財: pair('Operations, account management or resource coordination fits the value your chart places on reliable delivery.','운영과 고객 관리, 자원 조정 업무가 명식에서 강조하는 믿을 수 있는 결과와 맞습니다.'),
-   偏財: pair('Business development, sales or account growth matches your chart’s emphasis on finding customers and openings.','사업 개발과 영업, 고객 확대가 고객과 기회를 찾는다는 명식의 특징에 맞습니다.'),
+   偏財: pair('Roles in business development, sales or account growth fit your ability to find customers and spot openings.','사업 개발과 영업, 고객 확대가 고객과 기회를 찾는다는 명식의 특징에 맞습니다.'),
    正官: pair('Roles with defined responsibility, standards or team leadership fit your chart’s structured work style.','책임과 기준이 분명한 자리나 팀을 이끄는 일이 체계적인 업무 방식에 맞습니다.'),
    偏官: pair('Technical problem-solving or response work with clear authority fits your ability to act under pressure.','권한이 분명한 기술 문제 해결이나 대응 업무가 압박 속에서 움직이는 강점에 맞습니다.'),
    正印: pair('Training, research or knowledge-based service fits your chart’s emphasis on learning and guidance.','교육과 연구, 지식 기반 서비스가 배움과 안내를 중시하는 명식에 맞습니다.'),
@@ -286,7 +299,15 @@ export function customerNarrative(plan:InterpretationPlan,targetedProduct01=true
   }
   const careerVerdict=careerFitLead[p.monthStemGod]?.en ?? BUYER_ANSWERS[p.monthStemGod].career.en.split(/(?<=\.)\s/)[0]
   const careerVerdictKo=careerFitLead[p.monthStemGod]?.ko ?? BUYER_ANSWERS[p.monthStemGod].career.ko.split(/(?<=\.)\s/)[0]
-  put('two-work-layers',[pair(careerVerdict,careerVerdictKo),answer.workplace,roleChoice(p),p.monthStemGod===p.monthBranchGod?pair('The outward role and the everyday work repeat the same theme. A title that promises one kind of work but delivers another is therefore an important mismatch to notice.','겉으로 보이는 역할과 매일 하는 일이 같은 주제를 반복합니다. 직함이 약속한 일과 실제 업무가 다르면 특히 맞지 않는 부분이 될 수 있습니다.'):pair(`Your public role points to ${m.name.en}, but daily tasks add ${inner.name.en}. A suitable job needs room for both.`,`겉으로 보이는 역할은 ${m.name.ko}이고 매일의 업무에는 ${inner.name.ko}이 더해집니다. 맞는 직장은 두 요구를 함께 담을 수 있어야 합니다.`),...(p.monthStemGod!==p.monthBranchGod?[dailyAnswer.workplace]:[])],pair('Compare the advertised role with the tasks you would actually do each week.','채용 공고의 역할과 매주 실제로 할 일을 비교합니다.'),inner.pressure)
+  const dailyScene=CAREER_DAILY_SCENE[p.monthBranchGod]
+  const careerBasis=pair(
+   p.monthStemGod===p.monthBranchGod
+    ? `The same pattern shows up in both your main responsibilities and daily tasks: ${m.name.en}.`
+    : `Your main responsibilities point to ${m.name.en}, while the tasks you do every day point to ${inner.name.en}.`,
+   `겉으로 보이는 업무는 ${m.name.ko}, 매일 하는 업무는 ${inner.name.ko}와 연결됩니다.`,
+  )
+  const careerScene=pair(`Look for a role that regularly involves ${dailyScene}.`, dailyAnswer.workplace.ko)
+  put('two-work-layers',[pair(careerVerdict,careerVerdictKo),careerBasis,careerScene,answer.workplace,roleChoice(p),p.monthStemGod===p.monthBranchGod?pair('The outward role and the everyday work repeat the same theme. A title that promises one kind of work but delivers another is therefore an important mismatch to notice.','겉으로 보이는 역할과 매일 하는 일이 같은 주제를 반복합니다. 직함이 약속한 일과 실제 업무가 다르면 특히 맞지 않는 부분이 될 수 있습니다.'):pair(`Your public role points to ${m.name.en}, but daily tasks add ${inner.name.en}. A suitable job needs room for both.`,`겉으로 보이는 역할은 ${m.name.ko}이고 매일의 업무에는 ${inner.name.ko}이 더해집니다. 맞는 직장은 두 요구를 함께 담을 수 있어야 합니다.`),...(p.monthStemGod!==p.monthBranchGod?[dailyAnswer.workplace]:[])],pair('Compare the advertised role with the tasks you would actually do each week.','채용 공고의 역할과 매주 실제로 할 일을 비교합니다.'),inner.pressure)
   const chartGods=p.positions.flatMap(position=>[position.stemGod,position.principalGod]).filter((god):god is string=>!!god)
   const employeeGods=[...new Set(chartGods.filter(god=>['正官','偏官','正印','偏印'].includes(god)))]
   const employmentBasis=[...(chartGods.some(god=>['正官','偏官'].includes(god))?['clear responsibility']:[]),...(chartGods.some(god=>['正印','偏印'].includes(god))?['training or specialist support']:[])]
@@ -315,15 +336,31 @@ export function customerNarrative(plan:InterpretationPlan,targetedProduct01=true
      ? 'For independent work, a customer-income marker appears, but the chart does not show a complete link from useful work to paid customers.'
      : 'The chart shows few direct signs of independent work or a complete route to paid customers.'
   const workVerdict=hasOutputToMoneyRoute&&hasAuthoritySupport
-   ? pair('Your chart supports both employment and independent work; it does not show a clear winner.','명식에는 조직 업무와 독립 업무의 근거가 모두 있지만, 어느 한쪽이 더 낫다고 뚜렷하게 나타나지는 않습니다.')
+   ? pair('Both a structured job and paid independent work could fit you. A role combining clear responsibilities with room to develop your own work brings both sides together.','명식에는 조직 업무와 독립 업무의 근거가 모두 있지만, 어느 한쪽이 더 낫다고 뚜렷하게 나타나지는 않습니다.')
    : hasOutputToMoneyRoute
-    ? pair('Independent work is better supported by the chart.','명식에서는 독립 업무 쪽에 더 직접적인 근거가 있습니다.')
+    ? pair('Independent work fits better when you can turn what you make or do into something customers will pay for.','명식에서는 독립 업무 쪽에 더 직접적인 근거가 있습니다.')
     : hasAuthoritySupport
-     ? pair('Structured employment is better supported by the chart.','명식에서는 조직 업무 쪽에 더 직접적인 근거가 있습니다.')
+     ? pair(hasIndependentAutonomy ? 'A structured job with freedom over how you do the work looks like the better fit.' : 'A structured job looks like the better fit, especially when duties and support are clear.','명식에서는 조직 업무 쪽에 더 직접적인 근거가 있습니다.')
      : pair('Your chart gives a clearer answer about the kind of work than about employment versus business. The setting itself remains an open question.','명식은 직장과 사업 중 하나를 고르기보다 어떤 업무가 맞는지를 더 분명히 보여줍니다. 일하는 환경은 아직 판단하기 어렵습니다.')
-  put('proof-of-skill',[workVerdict,pair(`${employmentComparison} ${independentComparison}`,`${hasAuthoritySupport?`조직 업무에는 ${employmentSignalsTextKo}의 근거가 있습니다.`:'확인한 위치에는 조직 업무를 뒷받침하는 신호가 적습니다.'} ${hasOutputToMoneyRoute?`유용한 결과물이 대가로 이어지는 흐름이 확인됩니다${independentBasisKo.includes('독립 업무나 협업')?'과 독립 업무나 협업 신호도 나타납니다.':'.'}`:`독립 업무 관련 근거는 ${independentSignalsTextKo}이며, 유용한 업무가 유료 고객으로 이어지는 전체 흐름은 확인되지 않습니다.`}`)],pair('The actual duties and payment terms decide which route fits a real offer.','실제 제안의 업무 내용과 대금 조건을 살펴 어느 쪽이 맞는지 판단해야 합니다.'),m.pressure)
+  put('proof-of-skill',[workVerdict,pair(`${employmentComparison} ${independentComparison}`,`${hasAuthoritySupport?`조직 업무에는 ${employmentSignalsTextKo}의 근거가 있습니다.`:'확인한 위치에는 조직 업무를 뒷받침하는 신호가 적습니다.'} ${hasOutputToMoneyRoute?`유용한 결과물이 대가로 이어지는 흐름이 확인됩니다${independentBasisKo.includes('독립 업무나 협업')?'과 독립 업무나 협업 신호도 나타납니다.':'.'}`:`독립 업무 관련 근거는 ${independentSignalsTextKo}이며, 유용한 업무가 유료 고객으로 이어지는 전체 흐름은 확인되지 않습니다.`}`)],pair(
+   hasOutputToMoneyRoute ? 'For example, compare a salaried role with a project that already has a buyer, an agreed fee and a clear deadline.'
+    : hasAuthoritySupport && hasIndependentAutonomy ? 'Look for a job with a named person to turn to and clear decisions you can make on your own.'
+    : hasAuthoritySupport ? 'Ask who will train you or help when work gets difficult, and which responsibilities you will own from the first week.'
+    : 'Compare two roles that involve the same kind of daily work before treating the employment setup as the deciding factor.',
+   '실제 제안의 업무 내용과 대금 조건을 살펴 어느 쪽이 맞는지 판단해야 합니다.',
+  ),m.pressure)
   put('feedback-and-boundaries',[m.pressure,m.balance],keepWork,m.pressure)
-  put('money-commitments',[moneyPassage(p,'career'),careerMoneyAnswer,moneyDepth(p,'career'),capacityBasis(p),pair('For an actual role, compare confirmed pay and expected hours with variable fees, necessary costs and extra duties. A larger role is not necessarily better paid.','실제 자리에서는 확정 급여와 예상 근무 시간을 변동 수수료와 필요한 비용, 추가 업무와 함께 비교합니다. 역할이 커진다고 보상이 반드시 좋아지는 것은 아닙니다.')],practicalMoney,moneyWatch)
+  const earningCheck=pair(
+   p.visibleMoney.some(item=>item.god==='正財') && p.visibleMoney.some(item=>item.god==='偏財')
+    ? 'When comparing offers, separate dependable pay from the income that only arrives when a project or sale closes.'
+    : p.visibleMoney.some(item=>item.god==='正財')
+      ? 'Check which hours, ongoing work or repeat orders the quoted pay actually covers.'
+      : p.visibleMoney.some(item=>item.god==='偏財')
+        ? 'If a role pays by project, ask when the buyer pays and who covers revisions or extra hours.'
+        : 'Compare the confirmed pay per hour after any unpaid preparation or project costs.',
+   practicalMoney.ko,
+  )
+  put('money-commitments',[moneyPassage(p,'career'),careerMoneyAnswer,moneyDepth(p,'career'),capacityBasis(p),pair('For an actual role, compare confirmed pay and expected hours with variable fees, necessary costs and extra duties. A larger role is not necessarily better paid.','실제 자리에서는 확정 급여와 예상 근무 시간을 변동 수수료와 필요한 비용, 추가 업무와 함께 비교합니다. 역할이 커진다고 보상이 반드시 좋아지는 것은 아닙니다.')],earningCheck,moneyWatch)
   put('work-chapters',[],pair('Compare a real opportunity with the specific year and the longer period it falls within.','실제 기회를 해당 연도와 그때의 긴 흐름에 함께 대조합니다.'),moneyWatch)
   const careerThemeLabel=CAREER_THEME_LABEL[p.monthStemGod]??publicRoleLabel(p.monthStemGod).en
   const chartMoneyMarkers=[...p.visibleMoney,...p.hiddenMoney]
@@ -337,11 +374,6 @@ export function customerNarrative(plan:InterpretationPlan,targetedProduct01=true
    : chartMoneyMarkers.length
     ? `Your work strength is ${careerThemeLabel}, while your chart's income clues connect more with ${otherMoneyAreaText}. A job that suits you does not automatically pay more.`
     : `Your chart gives a clearer work direction than an income route. Use work fit to shortlist roles, then compare the actual pay and costs.`
-  const capacityInsight=workAreaMoney.length
-   ? 'The chart links your work and income signs, but it cannot estimate a real role’s pay. Compare added hours and duties with the confirmed compensation.'
-   : chartMoneyMarkers.length
-    ? 'Your work-fit clue and income clue point to different parts of life. Do not assume the best-fitting work will pay more; compare real duties and confirmed pay.'
-    : 'Your chart describes work fit, not a pay level. Use it to shortlist roles, then compare real offers by duties, hours and confirmed compensation.'
   const integratedMoneyInsightKo=workAreaMoney.length
    ? `명식에서 ${workAreaMoneyKinds.length===1?(workAreaMoneyKinds[0]==='regular-pay'?'정기 수입':'고객·프로젝트 수입'):'정기 수입과 고객·프로젝트 수입'} 단서가 ${publicRoleLabel(p.monthStemGod).ko} 업무 방식과 함께 나타납니다. 업무와 수입 주제가 연결되지만 실제 보수까지 예측하지는 않습니다.`
    : chartMoneyMarkers.length
@@ -352,9 +384,17 @@ export function customerNarrative(plan:InterpretationPlan,targetedProduct01=true
    : p.strength.tendency==='supported'
     ? '일을 맡아 수행할 기반은 보이지만, 실제 자리의 급여나 사업의 수익까지 계산해 주는 것은 아닙니다.'
     : '추가 업무를 얼마나 감당할 수 있는지는 명식만으로 정해지지 않으므로, 일이 커진다고 보수가 좋아진다고 단정할 수 없습니다.'
-  const futureInsight=pair(integratedMoneyInsight,integratedMoneyInsightKo)
-  const futureInsightDetail=pair(capacityInsight,capacityInsightKo)
-  put('career-plan',[futureInsight,futureInsightDetail],pair('The key is to judge the work and its payment route together; one does not prove the other.','업무 적합성과 보수 방식을 함께 살펴야 하며, 한쪽이 맞는다고 다른 쪽까지 보장되는 것은 아닙니다.'),moneyWatch)
+  const futureInsight=pair(
+   workAreaMoney.length
+    ? `Look for work built around ${careerThemeLabel} that pays through ${workAreaMoneyKinds.length===2?'a regular base plus customer or project fees':workAreaMoneyKinds[0]==='regular-pay'?'a regular salary or repeat paid work':'customer sales or project fees'}.`
+    : `Use ${careerThemeLabel} to choose the work, then check separately how that role pays you.`,
+   integratedMoneyInsightKo,
+  )
+  const futureInsightDetail=pair(integratedMoneyInsight,capacityInsightKo)
+  put('career-plan',[futureInsight,futureInsightDetail],
+   pair(p.strength.tendency==='support-needed'
+    ? 'If an offer expands your role, ask which existing duties will be taken off your plate and what support comes with the change.'
+    : 'If a new title looks attractive, ask which tasks are actually paid and which would be extra.',capacityInsightKo),moneyWatch)
  }
  if(plan.kind==='love'){
   const theme=LANGUAGE[p.dayBranchGod].love
