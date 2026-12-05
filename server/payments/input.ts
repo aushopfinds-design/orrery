@@ -1,3 +1,4 @@
+import { isCareerFocus, type CareerFocus } from '../../src/report/career-focus.ts'
 import { normalizePreviewBirth } from '../../src/utils/preview-draft.ts'
 import { isPreviewKind } from '../../src/report/personal-products.ts'
 import type { PreviewKind } from '../../src/report/personal-products.ts'
@@ -6,12 +7,14 @@ import { PaymentError } from './config.ts'
 import { endTwelveMonthWindow, parseCalendarMonth } from '../../src/report/calendar-window.ts'
 
 export const uuid = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v)
-export interface OrderInput { kind: PreviewKind; first: BirthInput; second?: BirthInput; year?: number; periodStart?: string; periodEnd?: string; periodTimezone?: string; customerTimezone?: string; recipientName?: string; marketingConsent?: boolean }
+export interface OrderInput { kind: PreviewKind; first: BirthInput; second?: BirthInput; year?: number; periodStart?: string; periodEnd?: string; periodTimezone?: string; customerTimezone?: string; recipientName?: string; marketingConsent?: boolean; careerFocus?: CareerFocus }
 export function orderInput(value: unknown): OrderInput {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new PaymentError('invalid_order')
   const v = value as Record<string, unknown>
-  if (Object.keys(v).some(k => !['kind', 'first', 'second', 'year', 'periodStart', 'periodEnd', 'periodTimezone', 'customerTimezone', 'recipientName', 'marketingConsent'].includes(k)) || typeof v.kind !== 'string' || !isPreviewKind(v.kind)) throw new PaymentError('invalid_order')
+  if (Object.keys(v).some(k => !['kind', 'first', 'second', 'year', 'periodStart', 'periodEnd', 'periodTimezone', 'customerTimezone', 'recipientName', 'marketingConsent', 'careerFocus'].includes(k)) || typeof v.kind !== 'string' || !isPreviewKind(v.kind)) throw new PaymentError('invalid_order')
   if (v.marketingConsent !== undefined && typeof v.marketingConsent !== 'boolean') throw new PaymentError('invalid_order')
+  const careerFocus = isCareerFocus(v.careerFocus) ? v.careerFocus : undefined
+  if (v.careerFocus !== undefined && (!careerFocus || v.kind !== 'career')) throw new PaymentError('invalid_order')
   const recipientName = typeof v.recipientName === 'string' ? v.recipientName.trim().normalize('NFC') : undefined
   if (v.recipientName !== undefined && (typeof v.recipientName !== 'string' || (recipientName && (recipientName.length > 40 || !/^[\p{L}\p{M} .’'-]+$/u.test(recipientName))))) throw new PaymentError('invalid_order')
   const first = normalizePreviewBirth(v.first), second = normalizePreviewBirth(v.second)
@@ -35,5 +38,5 @@ export function orderInput(value: unknown): OrderInput {
     try { return new Intl.DateTimeFormat('en', { timeZone: value }).resolvedOptions().timeZone }
     catch { throw new PaymentError('invalid_report_period') }
   }
-  return { kind: v.kind, first, ...(v.marketingConsent !== undefined ? { marketingConsent: v.marketingConsent as boolean } : {}), ...(recipientName ? { recipientName } : {}), ...(paired ? { second: second! } : {}), ...(annual ? { year: v.year as number } : {}), ...(periodStart ? { periodStart } : {}), ...(v.periodEnd ? { periodEnd: v.periodEnd as string } : {}), ...(v.periodTimezone ? { periodTimezone: safeTimezone(v.periodTimezone) } : {}), ...(v.customerTimezone ? { customerTimezone: safeTimezone(v.customerTimezone) } : {}) }
+  return { kind: v.kind, first, ...(careerFocus ? { careerFocus } : {}), ...(v.marketingConsent !== undefined ? { marketingConsent: v.marketingConsent as boolean } : {}), ...(recipientName ? { recipientName } : {}), ...(paired ? { second: second! } : {}), ...(annual ? { year: v.year as number } : {}), ...(periodStart ? { periodStart } : {}), ...(v.periodEnd ? { periodEnd: v.periodEnd as string } : {}), ...(v.periodTimezone ? { periodTimezone: safeTimezone(v.periodTimezone) } : {}), ...(v.customerTimezone ? { customerTimezone: safeTimezone(v.customerTimezone) } : {}) }
 }

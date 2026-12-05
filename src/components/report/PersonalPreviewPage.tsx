@@ -1,3 +1,4 @@
+import { CAREER_FOCUS, isCareerFocus } from '../../report/career-focus.ts'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { BirthInput } from '@orrery/core/types'
 import { buildDestinyCard } from '../../report/destiny-card.ts'
@@ -27,6 +28,7 @@ function focusSection(id: string) {
 export default function PersonalPreviewPage({ kind, input, onFirstBirth }: { kind: PreviewKind; input: BirthInput | null; onFirstBirth: (input: BirthInput) => void }) {
   const { t, locale } = useLocale()
   const [draft] = useState(readPreviewDraft)
+  const [careerFocus, setCareerFocus] = useState(draft.careerFocus)
   const [second, setSecond] = useState(draft.second)
   const currentYear = new Date().getFullYear()
   const year = draft.year && draft.year >= currentYear && draft.year <= currentYear + 10 ? draft.year : currentYear + 1
@@ -34,7 +36,7 @@ export default function PersonalPreviewPage({ kind, input, onFirstBirth }: { kin
   const focusAfterSubmit = useRef(false)
   const checkoutIntent = window.location.hash.endsWith('-checkout')
   const product = localizedPreviewProduct(kind, locale, t)
-  const preview = useMemo(() => input ? buildPersonalPreview(kind, { first: input, second, year }) : null, [kind, input, second, year])
+  const preview = useMemo(() => input ? buildPersonalPreview(kind, { first: input, second, year, careerFocus }) : null, [kind, input, second, year, careerFocus])
   const paired = kind === 'compatibility' || kind === 'bundle'
   const destinyCards = useMemo(() => input ? [buildDestinyCard(input), ...(paired && second ? [buildDestinyCard(second)] : [])] : [], [input, second, paired])
   const needsPartner = Boolean(preview?.needsPartner)
@@ -70,6 +72,20 @@ export default function PersonalPreviewPage({ kind, input, onFirstBirth }: { kin
     requestAnimationFrame(() => focusSection(person === 'first' ? 'personal-first-heading' : 'personal-partner-heading'))
   }
 
+  const careerFocusPicker = kind === 'career' && ready && <fieldset className="fate-career-focus">
+    <legend>{locale === 'ko' ? '지금 가장 궁금한 건 뭔가요?' : 'What are you most curious about right now?'}</legend>
+    <p>{locale === 'ko' ? '선택한 고민의 답변을 리포트 앞부분에 먼저 보여드려요.' : 'Your report opens with the answer to the topic you pick.'}</p>
+    <div>{[...Object.keys(CAREER_FOCUS), 'skip'].map(value => {
+      const option = isCareerFocus(value) ? value : undefined
+      const label = option ? CAREER_FOCUS[option][locale === 'ko' ? 'ko' : 'en'] : locale === 'ko' ? '건너뛰기' : 'Skip'
+      return <button key={value} type="button" className="fate-outline-button" aria-pressed={careerFocus === option}
+        onClick={() => {
+          setCareerFocus(option)
+          updatePreviewDraft({ careerFocus: option })
+        }}>{label}</button>
+    })}</div>
+  </fieldset>
+
   return <article id="my-report" className="fate-personal-preview" lang="en" aria-labelledby="personal-preview-title">
     <nav className="fate-preview-steps" aria-label={t(checkoutIntent ? 'purchase.checkout' : 'buyer.flow.label')}><ol>
       <li><a href="#reports"><b>1</b>{t('buyer.flow.choose')}</a></li>
@@ -81,7 +97,7 @@ export default function PersonalPreviewPage({ kind, input, onFirstBirth }: { kin
     <div className="fate-personal-preview-controls"><div><label htmlFor="personal-report-kind">{t('buyer.preview.kind')}</label><select id="personal-report-kind" value={kind} onChange={event => window.location.assign(checkoutIntent ? checkoutHash(event.target.value as PreviewKind) : previewHash(event.target.value as PreviewKind))}>{PREVIEW_KINDS.map(value => <option key={value} value={value}>{localizedPreviewProduct(value, locale, t).title}</option>)}</select></div></div>
     {(!input || checkoutIntent) && <section id="personal-checkout" className="fate-checkout-summary" tabIndex={-1} aria-labelledby="personal-checkout-title">
       <div><p className="fate-eyebrow">{t('purchase.heading')}</p><h2 id="personal-checkout-title">{product.title}</h2><ReportPrice kind={kind} /></div>
-      {checkoutIntent ? ready && input ? <SandboxCheckout order={{ kind, first: input, ...(paired ? { second } : {}), ...((kind === 'year' || kind === 'bundle') ? { year } : {}) }} /> : <p role="status">{t('purchase.needDetails')}</p> : <BuyReportLink kind={kind} />}
+      {checkoutIntent ? ready && input ? <>{careerFocusPicker}<SandboxCheckout order={{ kind, first: input, ...(kind === 'career' && careerFocus ? { careerFocus } : {}), ...(paired ? { second } : {}), ...((kind === 'year' || kind === 'bundle') ? { year } : {}) }} /></> : <p role="status">{t('purchase.needDetails')}</p> : <BuyReportLink kind={kind} />}
     </section>}
     {checkoutIntent ? <details className="fate-checkout-contents"><summary>{t('buyer.preview.contents')}</summary><ReportChoiceDetails kind={kind} /></details> : !input ? <ReportChoiceDetails kind={kind} /> : null}
 
@@ -109,6 +125,7 @@ export default function PersonalPreviewPage({ kind, input, onFirstBirth }: { kin
             <div className="fate-personal-card-meaning"><p className="fate-eyebrow">{locale === 'ko' ? '내 운명 카드' : 'YOUR DESTINY CARD'}</p><h2>{card.title}</h2><p>{card.sentence}</p><p className="fate-reading-small-note">{locale === 'ko' ? '이 카드는 구매 후 잠금 표시 없는 SNS용 4:5 이미지로 제공돼요.' : 'Your purchased report includes this card without the preview mark, ready to share in 4:5 format.'}</p></div>
           </article>)}
         </section>
+        {!checkoutIntent && careerFocusPicker}
         <section className="fate-preview-access" aria-labelledby="preview-access-title"><div><p className="fate-eyebrow">{locale === 'ko' ? '내 리포트 미리보기' : 'YOUR REPORT PREVIEW'}</p><h2 id="preview-access-title">{locale === 'ko' ? '내 답변을 먼저 확인해 보세요' : 'Preview your personal answers'}</h2><p>{locale === 'ko' ? '내 운명 카드와 리포트 답변 일부를 먼저 보고, 전체 내용은 구매 후 확인할 수 있어요.' : 'See your Destiny Card and selected answers first. The complete report is available after purchase.'}</p></div><span>{locale === 'ko' ? '무료 미리보기' : 'FREE PREVIEW'}</span></section>
         <nav className="fate-preview-tools" aria-label={t('buyer.preview.tools')}>
           <button type="button" onClick={() => focusSection('personal-preview-excerpts')} aria-controls="personal-preview-excerpts">{locale === 'ko' ? '내 답변 읽기' : 'Read your answers'}</button>

@@ -34,3 +34,32 @@
     max-width: none;
   }
 }
+
+.fate-career-focus {
+  border: 1px solid #b5925e;
+  border-radius: 12px;
+  margin: 1rem 0;
+  min-width: 0;
+  padding: 1rem;
+}
+
+.fate-career-focus legend {
+  font-weight: 700;
+  padding-inline: .35rem;
+}
+
+.fate-career-focus > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.fate-career-focus button {
+  min-height: 44px;
+}
+
+.fate-career-focus button[aria-pressed="true"] {
+  background: #e6c992;
+  border-color: #e6c992;
+  color: #1a1722;
+}

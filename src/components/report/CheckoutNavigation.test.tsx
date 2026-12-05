@@ -1,14 +1,18 @@
 // @vitest-environment jsdom
 // @vitest-environment-options {"url":"https://saju-english-report-preview-qa.vercel.app"}
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it, vi } from 'vitest'
-import { PREVIEW_KINDS, checkoutHash } from '../../report/personal-products.ts'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { PREVIEW_KINDS, checkoutHash, previewHash } from '../../report/personal-products.ts'
 import BuyReportLink from './BuyReportLink.tsx'
+import { CATEGORY_SCENARIOS } from '../../report/category-catalog.ts'
 import PersonalPreviewPage from './PersonalPreviewPage.tsx'
 vi.mock('../../i18n/index.ts', async importOriginal => {
   const actual = await importOriginal<typeof import('../../i18n/index.ts')>()
   return { ...actual, useLocale: () => ({locale:'en',t:(key:string)=>actual.t('en',key)}) }
 })
+beforeEach(() => vi.stubGlobal('matchMedia', () => ({ matches: false })))
+afterEach(() => vi.unstubAllGlobals())
+
 describe('visible purchase entry points', () => {
   it.each(PREVIEW_KINDS)('opens the checkout flow for %s without granting payment access', kind => {
     const html=renderToStaticMarkup(<BuyReportLink kind={kind} />)
@@ -35,4 +39,16 @@ describe('visible purchase entry points', () => {
     expect(html.indexOf('Buy test report')).toBeLessThan(html.indexOf('id="personal-preview-excerpts"'))
     expect(html).toMatch(/disabled=""[^>]*aria-describedby="checkout-access-help"/)
   })
+})
+
+it('shows the optional priority before the career preview and on direct career checkout', () => {
+  const birth = CATEGORY_SCENARIOS[0].first
+  for (const hash of [previewHash('career'), checkoutHash('career')]) {
+    window.history.replaceState(null, '', hash)
+    const html = renderToStaticMarkup(<PersonalPreviewPage kind="career" input={birth} onFirstBirth={()=>{}} />)
+    for (const label of ['Changing jobs', 'Earning more', 'Working for myself', 'Skip']) expect(html).toContain(label)
+    expect(html.indexOf('What are you most curious about')).toBeLessThan(html.indexOf('id="personal-preview-excerpts"'))
+  }
+  const html = renderToStaticMarkup(<PersonalPreviewPage kind="complete" input={birth} onFirstBirth={()=>{}} />)
+  expect(html).not.toContain('What are you most curious about')
 })

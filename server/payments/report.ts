@@ -1,3 +1,4 @@
+import { CAREER_FOCUS, type CareerFocus } from '../../src/report/career-focus.ts'
 import { customerDeliveryText } from '../../src/report/customer-delivery.ts'
 import { reportReference } from '../../src/report/report-reference.ts'
 import type { ReportCertificate } from '../../src/report/report-reference.ts'
@@ -36,6 +37,7 @@ export interface BuyerReport {
   documents: string[]
   cards: ReturnType<typeof buildDestinyCard>[]
   pdf: string
+  careerFocus?: CareerFocus
   careerCharts?: ReturnType<typeof careerMoneyChartData>
   /** Internal delivery audit only; never presented as an objective accuracy guarantee. */
   qualityAudit?: ReturnType<typeof inspectReport>
@@ -58,7 +60,7 @@ export class ReportQualityGateError extends Error {
   }
 }
 
-type PdfAnswerSummary = { id: string; title: string; answer: string }
+type PdfAnswerSummary = { id: string; title: string; answer: string; practicalCheck?: string }
 
 /** Extract only first-answer text that already exists in the paid report. */
 function pdfAnswerSummaries(report: BuyerReport): PdfAnswerSummary[] {
@@ -79,7 +81,11 @@ function pdfAnswerSummaries(report: BuyerReport): PdfAnswerSummary[] {
       if (!answer) continue
       const text = block.slice(answer[0].length).replace(/\*\*/g, '').trim()
       const sentence = text.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? text
-      if (sentence) found.set(definition.id, { id: definition.id, title: definition.title, answer: sentence })
+      if (sentence) {
+        const checkIndex = /^What This Means for You:/i.test(blocks[next + 1] ?? '') ? next + 2 : next + 1
+        const practicalCheck = /^Practical Check:\s*(\S.*)$/i.exec(blocks[checkIndex] ?? '')?.[1]
+        found.set(definition.id, { id: definition.id, title: definition.title, answer: sentence, ...(practicalCheck ? { practicalCheck } : {}) })
+      }
       break
     }
   }
@@ -184,6 +190,7 @@ export async function issueReport(input: OrderInput, orderId: string, referenceY
     ...(input.recipientName ? { recipientName: input.recipientName } : {}),
     issuedAt: new Date().toISOString(), text: customerDeliveryText(plainReadingText(text).replaceAll('Person A', 'You').replaceAll('Person B', 'Your partner'), input.kind !== 'career' && input.kind !== 'bundle'), emphasis: reportEmphasis(source), documents,
     cards: [buildDestinyCard(input.first, input.recipientName ?? ''), ...(input.second ? [buildDestinyCard(input.second, 'Your partner')] : [])], pdf: '',
+    ...(input.kind === 'career' && input.careerFocus ? { careerFocus: input.careerFocus } : {}),
     ...(careerCharts ? { careerCharts } : {}),
     ...(answerProvenance ? { answerProvenance } : {}),
     ...(calculationVerification ? { calculationVerification } : {}),
@@ -407,9 +414,19 @@ async function reportPdf(report: BuyerReport, emphasis: string[], mode: 'test' |
   const greeting = report.recipientName ? clean(`Dear ${report.recipientName},`) : 'Dear reader,'
   const greetingSize = Math.min(27, (W - 108) / font.widthOfTextAtSize(greeting, 1))
   centre(greeting, 620, greetingSize, ink, report.recipientName ? font : italic); y = 568
-  paragraph('Some parts of your story may feel familiar. Others may give you a new way to look at a choice, a relationship or the work you do every day.', 12)
-  paragraph('This letter follows the patterns in your Saju chart. Read slowly, notice what feels relevant, and leave room for the life you know better than any report can.', 12)
-  paragraph('The chart notes explain where each interpretation begins. You can return to them whenever you want to look more closely.', 12)
+  const answerSummaries = pdfAnswerSummaries(report)
+  const careerFocus = report.kind === 'career' && report.careerFocus ? CAREER_FOCUS[report.careerFocus] : undefined
+  const focusedAnswer = careerFocus ? answerSummaries.find(answer => answer.id === careerFocus.questionId) : undefined
+  if (focusedAnswer && careerFocus) {
+    paragraph(`Your focus · ${careerFocus.en}`, 13, gold, false, true)
+    paragraph(focusedAnswer.title, 12, ink, true, true)
+    paragraph(focusedAnswer.answer, 12, ink, true)
+    if (focusedAnswer.practicalCheck) paragraph(focusedAnswer.practicalCheck, 11, ink)
+  } else {
+    paragraph('Some parts of your story may feel familiar. Others may give you a new way to look at a choice, a relationship or the work you do every day.', 12)
+    paragraph('This letter follows the patterns in your Saju chart. Read slowly, notice what feels relevant, and leave room for the life you know better than any report can.', 12)
+    paragraph('The chart notes explain where each interpretation begins. You can return to them whenever you want to look more closely.', 12)
+  }
   y -= 25; paragraph('With care,', 13); paragraph('THE FATE KEY', 16, gold)
   y -= 25; paragraph('Your reading follows on the next page.', 10, muted)
   addPage()
@@ -562,13 +579,13 @@ async function reportPdf(report: BuyerReport, emphasis: string[], mode: 'test' |
     paragraph('A personal keepsake. Symbolic colours and numbers are cultural associations.', 9, muted)
   }
   addPage()
-  const answerSummaries = pdfAnswerSummaries(report)
   if (answerSummaries.length !== questionDefinitions.length) {
     throw new Error(`PDF summary needs an answer for every official question: ${report.kind} ${answerSummaries.length}/${questionDefinitions.length}`)
   }
   const answerById = new Map(answerSummaries.map(answer => [answer.id, answer]))
   const summaryRoles = SUMMARY_ROLES[report.kind]
-  const glanceAnswers = summaryRoles.glance.flatMap(id => answerById.has(id) ? [answerById.get(id)!] : []).slice(0, 3)
+  const glanceIds = focusedAnswer ? [focusedAnswer.id, ...summaryRoles.glance.filter(id => id !== focusedAnswer.id)] : summaryRoles.glance
+  const glanceAnswers = glanceIds.flatMap(id => answerById.has(id) ? [answerById.get(id)!] : []).slice(0, 3)
   if (glanceAnswers.length < 3) throw new Error(`PDF summary needs at least three distinct answers: ${report.kind}`)
   centre(report.kind === 'bundle' ? 'Your Life in One View' : 'Your Personal Summary', 615, 23, ink, display)
   y = 578

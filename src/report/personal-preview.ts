@@ -1,3 +1,5 @@
+import { answerReportQuestions } from '../../packages/core/src/report-answers.ts'
+import { CAREER_FOCUS } from './career-focus.ts'
 import type { PreviewKind } from './personal-products.ts'
 import { previewProduct, buyerQuestionTitles } from './personal-products.ts'
 import { productQuestions } from './product-questions.ts'
@@ -65,7 +67,12 @@ function selectedExcerpts(kind: PreviewKind, draft: PreviewDraft, year: number) 
   const firstChart = calculateSaju(first)
   let passages: AnswerPassage[] = []
 
-  if (kind === 'bundle') {
+  if (kind === 'career' && draft.careerFocus) {
+    const focusId = CAREER_FOCUS[draft.careerFocus].questionId
+    const answers = answerReportQuestions(kind, firstChart, { referenceYear: new Date().getFullYear() })
+    passages = [...answers.filter(item => item.id === focusId), ...answers.filter(item => item.id !== focusId)]
+      .map(item => ({ id: item.id, title: item.question, text: [item.answer, item.explanation, item.practicalCheck].filter(Boolean).join('\n\n') }))
+  } else if (kind === 'bundle') {
     const second = normalizePreviewBirth(draft.second)
     if (!second) return []
     const reading = buildBundleReading(firstChart, calculateSaju(second), year)

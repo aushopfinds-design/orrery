@@ -1,3 +1,4 @@
+import { CAREER_FOCUS, type CareerFocus } from './career-focus.ts'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CATEGORY_SCENARIOS } from './category-catalog.ts'
 import { buildPersonalPreview } from './personal-preview.ts'
@@ -126,5 +127,23 @@ describe('Preview navigation', () => {
       expect(resolveReportRoute(previewProduct(kind).sample)).not.toBe('personal-preview')
     }
     for (const hash of ['#my-report-made-up', '#my-report-', '#my-report-career-extra', '#reports']) expect(resolvePreviewKind(hash)).toBeUndefined()
+  })
+})
+
+describe('Career priority selection', () => {
+  it('preserves supported choices in the draft and opens the matching answer', () => {
+    const original = buildPersonalPreview('career', { first: a })
+    for (const focus of Object.keys(CAREER_FOCUS) as CareerFocus[]) {
+      const draft = parsePreviewDraft(JSON.stringify({ first: a, careerFocus: focus }))
+      expect(draft.careerFocus).toBe(focus)
+      const preview = buildPersonalPreview('career', draft)
+      expect(preview.excerpts[0].id).toBe(CAREER_FOCUS[focus].questionId)
+      expect(preview.contents).toEqual(original.contents)
+      expect(preview.contents).toHaveLength(7)
+      expect(preview.excerpts[0].lead).not.toMatch(/Direct answer:|undefined/i)
+    }
+    const skipped = parsePreviewDraft(JSON.stringify({ first: a, careerFocus: 'skip' }))
+    expect(skipped.careerFocus).toBeUndefined()
+    expect(buildPersonalPreview('career', skipped)).toEqual(original)
   })
 })

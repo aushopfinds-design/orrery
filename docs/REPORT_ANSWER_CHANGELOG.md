@@ -106,3 +106,8 @@
 - Product 02 now separates the conclusion, supporting chart pattern, and a practical example. It uses the outward work role and the daily work theme together for the career-fit answer. Employment, earning, financial pressure, and the closing insight each use a separate decision rule. The timing answers distinguish annual work signals from claims about future earnings.
 - The public career sample now uses seven results from the paid reading engine with fixed fictional birth details. It displays the answer, explanation, and practical check when supplied. Research sources included the BaZi Lab published sample, the House of Four Pillars career and wealth report page, and the BaZi Insight career product page.
 - The regression compares five profiles across seven products, including 35 career answers within 260 question/answer pairs. A separate pair with the same outward work theme and different daily themes produced different examples. The preview build and 58 targeted tests passed. No independent editorial score or live paid-delivery result was assigned by these checks.
+
+## 2026-12-05 — Optional career priority
+
+- Product 02 lets the reader choose changing jobs, earning more, or working independently. The preview opens with the selected question within its existing excerpt budget. The order saves the choice privately, and the purchased PDF places that answer and its practical check immediately after the cover. The closing summary puts the same question first.
+- All seven questions and their underlying paid answers are preserved. Orders without a priority stay compatible with the existing report layout. The focused checkout test confirms the field is validated and saved in the encrypted order without adding it to Stripe metadata.

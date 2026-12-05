@@ -1,8 +1,9 @@
+import { isCareerFocus, type CareerFocus } from '../report/career-focus.ts'
 import type { BirthInput } from '@orrery/core/types'
 import { isPreviewKind } from '../report/personal-products.ts'
 import type { PreviewKind } from '../report/personal-products.ts'
 
-export interface PreviewDraft { first?: BirthInput; second?: BirthInput; year?: number; kind?: PreviewKind; periodStart?: string; periodTimezone?: string }
+export interface PreviewDraft { first?: BirthInput; second?: BirthInput; year?: number; kind?: PreviewKind; periodStart?: string; periodTimezone?: string; careerFocus?: CareerFocus }
 export const PREVIEW_STORAGE_KEY = 'fate-key-preview-v1'
 
 /** Browser storage is untrusted. Only recognised birth fields are retained. */
@@ -31,7 +32,7 @@ export function parsePreviewDraft(raw: string | null): PreviewDraft {
     const second = normalizePreviewBirth(value.second)
     const year = Number.isInteger(value.year) && value.year >= Math.max(1900, first.year, second?.year ?? 1900) && value.year <= 2100 ? value.year : undefined
     const kind = typeof value.kind === 'string' && isPreviewKind(value.kind) ? value.kind : undefined
-    return { first, second, year, ...(kind ? { kind } : {}) }
+    return { first, second, year, ...(kind ? { kind } : {}), ...(isCareerFocus(value.careerFocus) ? { careerFocus: value.careerFocus } : {}) }
   } catch { return {} }
 }
 export function readPreviewDraft(): PreviewDraft {

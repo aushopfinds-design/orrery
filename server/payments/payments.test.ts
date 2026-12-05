@@ -2,7 +2,7 @@ import { readReportReference } from '../../src/report/report-reference.ts'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PGlite } from '@electric-sql/pglite'
 import { randomUUID } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import Stripe from 'stripe'
 import { paymentConfig, PaymentError } from './config.ts'
 import type { PaymentConfig } from './config.ts'
@@ -119,6 +119,23 @@ describe('Verified payment owns customer-record creation',()=>{
 })
 
 describe('checkout retry and price ownership', () => {
+  it('carries a career priority through an encrypted checkout and issued report', async () => {
+    const provider = gateway(), service = new PaymentService(config, store, provider)
+    const orderData = { kind: 'career', first: birth, careerFocus: 'workingForMyself' }
+    expect(orderInput({ kind: 'career', first: birth }).careerFocus).toBeUndefined()
+    expect(() => orderInput({ ...orderData, careerFocus: 'unknown' })).toThrow()
+    expect(() => orderInput({ ...orderData, kind: 'complete' })).toThrow()
+    const checkout = await service.createCheckout(orderData, randomUUID())
+    const order = (await store.get(checkout.orderId))!
+    const saved = orderInput(openOrder(config.dataKey, order.id, order.input_encrypted))
+    expect(saved.careerFocus).toBe('workingForMyself')
+    expect(JSON.stringify(provider.createSession.mock.calls[0][0])).not.toContain('workingForMyself')
+    const report = await reportIssuer.issueReport(saved, order.id, 2026, 'test')
+    expect(report.careerFocus).toBe('workingForMyself')
+    expect(report.text.match(/^Question:/gm)).toHaveLength(7)
+    if (process.env.CAREER_FOCUS_PDF) writeFileSync(process.env.CAREER_FOCUS_PDF, Buffer.from(report.pdf, 'base64'))
+  }, 120000)
+
   it('freezes the rolling twelve-month period into the encrypted order at checkout', async () => {
     const provider = gateway(), service = new PaymentService(config, store, provider)
     const now = new Date(), expected = nextTwelveMonthWindow(now, 'Australia/Sydney')
