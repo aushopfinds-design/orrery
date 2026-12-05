@@ -14,7 +14,7 @@ import { buildBalanceReading } from './balance-reading.ts'
 import { plainReadingText } from './reading-text.ts'
 import { PERSONAL_PROFILES, RELATIONSHIP_PROFILES } from './reading-profiles.ts'
 import { PERIOD_VOICE } from './period-voice.ts'
-import { workTask } from './personalised-choices.ts'
+import { workBoundary, workTask } from './personalised-choices.ts'
 import { WORKING_LANGUAGE as LANGUAGE } from './purchase-language.ts'
 import { DESTINY_COLLECTION_QUESTIONS } from './product-questions.ts'
 import { zodiacContext } from './zodiac-context.ts'
@@ -149,7 +149,9 @@ export function buildBundleFromPlans(plans: ReturnType<typeof bundleInterpretati
     : `The clearest years to review are ${yearText([...workChanges, ...privateChanges])}. ${timingReasons.join(' ')} ${timingDetails.join(' ')}`
   const timingAnswer = flaggedYears.length
     ? `${timingLead} These are chart-based review points, not predicted events or exact dates.`
-    : `No year in this five-year comparison stands out for a work or private-life shift. That does not mean nothing will change; use real changes in your duties, time or close relationships to decide when to review your direction.`
+    : plans.complete.annual.length
+      ? `Your chart does not single out a turning-point year in the period checked. None of the annual signs clashes with the part of your chart tied to work or the part tied to close relationships. Your birth month points to ${workTheme}, so use a new request at work as your cue to reassess. ${workBoundary(plans.complete.primary).en}`
+      : 'There are no annual comparisons available to identify a turning-point year.'
   const nextYears = plans.annual.annual.slice(0, 3)
   const annualPriority = (period: typeof nextYears[number]) => `${LANGUAGE[period.god].name.en}: ${PERIOD_VOICE[period.god].action.en.replace(/[.!?]+$/u, '')}`
   const threeYearPriority = nextYears.length === 3

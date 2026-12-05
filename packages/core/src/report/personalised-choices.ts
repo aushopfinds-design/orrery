@@ -80,10 +80,13 @@ const RELATIONSHIP_NEEDS_KO: Record<string, string> = {
  辰:'분명한 결정과 함께 나누는 책임',巳:'사생활과 신뢰, 서로를 이해할 만큼의 정보',午:'따뜻한 관심과 자신의 관심사를 위한 시간',未:'해결책을 듣기 전에 내 이야기를 들어 주는 것',
  申:'실질적인 도움과 함께 이야기를 들어 주는 것',酉:'각자의 취향에 대한 존중',戌:'꾸준한 일상 행동으로 쌓는 신뢰',亥:'재촉받지 않고 감정을 말할 시간',
 }
+export function workBoundary(p: Subject): Passage {
+ return WORK_BOUNDARIES[p.monthStemGod]
+}
 export function personalBoundaryAction(p:Subject):Passage{
- const workBoundary=WORK_BOUNDARIES[p.monthStemGod]
+ const boundary=workBoundary(p)
  const relationshipNeed=RELATIONSHIP_PROFILES[p.dayBranch].need
- return pair(`${workBoundary.en} Your close-relationship chart also points to ${relationshipNeed}. If another request would crowd this out, ask which current task can wait or be shared before you agree.`,`${workBoundary.ko} 가까운 관계에서 필요한 점은 ${RELATIONSHIP_NEEDS_KO[p.dayBranch]}입니다. 새 부탁이 이를 밀어낼 수 있다면 맡기 전에 지금 할 일 중 무엇을 미루거나 나눌 수 있는지 물어보세요.`)
+ return pair(`${boundary.en} Your close-relationship chart also points to ${relationshipNeed}. If another request would crowd this out, ask which current task can wait or be shared before you agree.`,`${boundary.ko} 가까운 관계에서 필요한 점은 ${RELATIONSHIP_NEEDS_KO[p.dayBranch]}입니다. 새 부탁이 이를 밀어낼 수 있다면 맡기 전에 지금 할 일 중 무엇을 미루거나 나눌 수 있는지 물어보세요.`)
 }
 export function monthlyFit(p:Subject,month:InterpretationPlan['months'][number]):Passage{
  const g=WORDS[month.god],work=WORDS[p.monthStemGod]

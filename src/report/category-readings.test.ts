@@ -220,7 +220,7 @@ describe('Bundle and public report navigation', () => {
     expect(answer(5)).toMatch('This is a habit to notice, not a fixed outcome.')
     expect(answer(5)).not.toMatch(/-centred work style/i)
     expect(answer(5)).not.toContain('main cross-life challenge')
-    expect(answer(6)).toMatch(/In \d{4}, (?:check|set aside) [^.]+\.|The clearest years to review|No year in this five-year comparison stands out/)
+    expect(answer(6)).toMatch(/In \d{4}, (?:check|set aside) [^.]+\.|The clearest years to review|Your chart does not single out a turning-point year/)
     expect(answer(6)).toContain('annual theme of')
     expect(answer(6)).toContain('pressure around')
     expect(answer(6)).not.toContain('turning-point year')
@@ -246,6 +246,18 @@ describe('Bundle and public report navigation', () => {
     expect(tenAnswerFront).not.toContain(bundle.career.chapters.find(chapter => chapter.id === 'money-commitments')!.lead)
     expect(bundle.fullText).toContain('A strength you may overlook is')
     expect(bundle.wordCount).toBeLessThan(50000)
+  })
+
+  it('gives a personal decision cue when the annual comparisons identify no turning point', () => {
+    const pair = CATEGORY_SCENARIOS[1]
+    for (const unknownTime of [false, true]) {
+      const reading = buildBundleReading(calculateSaju({ ...pair.first, unknownTime }), calculateSaju(pair.second), 2026, 2026)
+      const q6 = reading.fullText.split('Question: Which years may be most important for me?')[1].split('Question:')[0]
+      expect(q6).toContain('Your chart does not single out a turning-point year')
+      expect(q6).toContain('Set a limit on how many jobs or orders you take at once')
+      expect(q6).toContain('offer the next available slot')
+      expect(q6).not.toMatch(/20\d\d|ten-year cycle|hour pillar/i)
+    }
   })
 
   it('does not invent a three-year priority beyond the supported annual range', () => {
