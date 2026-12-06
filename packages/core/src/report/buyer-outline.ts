@@ -510,14 +510,14 @@ export function applyBuyerQuestions(text: string, kind: BuyerOutlineKind, chapte
         })
         chapter.paragraphs.forEach(line => used.add(line))
       } else if (kind === 'business' && question.id === 'business-chapters') {
-        const cycles = chapter.paragraphs.filter(line => /^From the calculated start |^No current or upcoming ten-year cycle/.test(line))
+        const cycles = chapter.paragraphs.filter(line => /^From the calculated start /.test(line))
         const years = chapter.paragraphs.filter(line => /^\d{4} yearly comparison:/.test(line))
         const annualYears = [...new Set(years.map(line => Number(/^(\d{4}) yearly comparison:/.exec(line)?.[1])).filter(year => Number.isInteger(year) && year >= 1900))].sort((a, b) => a - b)
         const annualRange = annualYears.length
           ? annualYears[0] === annualYears.at(-1) ? String(annualYears[0]) : `${annualYears[0]}–${annualYears.at(-1)}`
           : 'the checked annual range'
         const uncertainCycle = chapter.evidence.some(line => /approximate calculated start \(birth hour unknown\)/iu.test(line))
-        const cycleUnavailable = chapter.evidence.some(line => /No current or upcoming ten-year cycle is available/iu.test(line))
+        const cycleUnavailable = [...chapter.evidence, ...chapter.paragraphs].some(line => /No current or upcoming ten-year cycle is available/iu.test(line))
         const firstAnnualTheme = years[0]?.match(/^(\d{4}) yearly comparison:[^—]*—\s*(.+?)(?:\.|$)/u)
         const longTermThemes: Array<{ year: string; annual: string; cycle: string }> = []
         let comparisonYear = ''
@@ -528,7 +528,7 @@ export function applyBuyerQuestions(text: string, kind: BuyerOutlineKind, chapte
             longTermThemes.push({ year: comparisonYear, annual: themes[1], cycle: themes[2] })
           }
         }
-        lead = cycles.length
+        lead = cycles.length && !uncertainCycle && !cycleUnavailable
           ? `The calculated business-cycle emphasis is: ${cycles.slice(0, 2).join(' ')}`
           : uncertainCycle
               ? `Your birth time is unknown, so the ten-year cycle start dates are approximate and I cannot confirm a long-term business phase. ${longTermThemes.length
@@ -540,9 +540,11 @@ export function applyBuyerQuestions(text: string, kind: BuyerOutlineKind, chapte
               ? `A ten-year business-cycle theme is not available in ${annualRange}. ${firstAnnualTheme
                 ? `The yearly comparison highlights this short-term work theme for ${firstAnnualTheme[1]}: ${firstAnnualTheme[2].replace(/\.$/u, '')}. Use it as a planning prompt.`
                 : `The yearly comparisons for ${annualRange} remain shorter-term themes.`} Check actual staffing, delivery time and paid demand before increasing orders; this reading does not set a launch date.`
-            : `I cannot identify a clear new long-term business phase in ${annualRange}. ${longTermThemes.length > 1
-              ? `In ${longTermThemes[0].year}, the annual work theme of ${longTermThemes[0].annual} sits alongside the longer-term chart theme of ${longTermThemes[0].cycle}. By ${longTermThemes[1].year}, the longer-term theme shifts to ${longTermThemes[1].cycle}.`
-              : longTermThemes.length === 1
+            : longTermThemes.length > 1
+              ? `Your longer-term business focus shifts from ${longTermThemes[0].cycle} to ${longTermThemes[1].cycle}. The ${longTermThemes[0].year} comparison shows the first theme alongside ${longTermThemes[0].annual}. The ${longTermThemes[1].year} comparison is the first one checked here that shows the second theme. ${longTermThemes[0].cycle === 'training and dependable support' && longTermThemes[1].cycle === 'specialist knowledge and independent thought'
+                ? 'For example, teach someone else to handle a routine order so you can spend your time on jobs that need your expertise.'
+                : 'Before changing what you offer, try the new approach on one paid job and check what it takes to deliver.'}`
+              : `I cannot identify a clear new long-term business phase in ${annualRange}. ${longTermThemes.length === 1
                 ? `In ${longTermThemes[0].year}, the annual work theme of ${longTermThemes[0].annual} sits alongside the longer-term chart theme of ${longTermThemes[0].cycle}.`
                 : `The yearly comparisons for ${annualRange} still offer shorter-term themes to review.`} Before increasing orders, check actual staffing, delivery time and paid demand against these needs. This comparison does not set a launch date.`
         paragraphs = years.filter(line => /Opening|extra pressure|extra-care|caution/i.test(line)).slice(0, 3).map(line => line.replace(/^(\d{4}) yearly comparison:/, '$1:').replace(/An adjustment pattern links this period with your work side\./i, 'The comparison points to changes in work arrangements; clarify roles and deadlines.').replace(/A direct clash links this period with your work side\./i, 'The comparison puts pressure on the work setup; check capacity, deadlines and payment terms.').split(/(?<=[.!?])\s/).slice(0, 2).join(' '))

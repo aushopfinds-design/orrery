@@ -462,7 +462,9 @@ describe('Buyer questions, not a repeated six-part technical template', () => {
       : make(source))
     const source = chapters.map(chapter => deliveredChapter(chapter).join('\n\n')).join('\n\n')
     const report = applyBuyerQuestions(source, 'business', chapters)
-    expect(report).toContain('I cannot identify a clear new long-term business phase in 2026–2032. In 2026, the annual work theme of recognised responsibility and clear standards sits alongside the longer-term chart theme of training and dependable support. By 2032, the longer-term theme shifts to specialist knowledge and independent thought. Before increasing orders, check actual staffing, delivery time and paid demand against these needs. This comparison does not set a launch date.')
+    expect(report).toContain('Answer: Your longer-term business focus shifts from training and dependable support to specialist knowledge and independent thought.')
+    expect(report).toContain('The 2032 comparison is the first one checked here that shows the second theme.')
+    expect(report).toContain('teach someone else to handle a routine order')
     expect(report).toContain('2026: Opening signals appear in the annual comparison.')
     expect(report).toContain('2032: Extra pressure calls for a closer review.')
   })
@@ -470,10 +472,15 @@ describe('Buyer questions, not a repeated six-part technical template', () => {
   it('does not use approximate ten-year themes in the business-cycle answer when birth time is unknown', () => {
     const input = { ...CATEGORY_SCENARIOS[0].first, hour: 0, minute: 0, unknownTime: true }
     const reading = buildCategoryReading('business', calculateSaju(input), { year: 2026 })
-    const report = applyBuyerQuestions(reading.fullText, 'business', reading.chapters)
+    const chapters = reading.chapters.map(chapter => chapter.id === 'business-chapters'
+      ? { ...chapter, paragraphs: ['From the calculated start 2026-01-01: unverified cycle detail.', ...chapter.paragraphs] }
+      : chapter)
+    const source = chapters.map(chapter => deliveredChapter(chapter).join('\n\n')).join('\n\n')
+    const report = applyBuyerQuestions(source, 'business', chapters)
     const answer = report.split('Question: What do my upcoming cycles suggest about business activity?')[1].split('\n\n')[1]
     expect(answer).toContain('Your birth time is unknown, so the ten-year cycle start dates are approximate')
     expect(answer).toContain('Treat it as a planning prompt')
+    expect(answer).not.toContain('unverified cycle detail')
     expect(answer).not.toContain('ten-year theme of training and dependable support')
     expect(answer).not.toContain('ten-year theme of specialist knowledge and independent thought')
   })
