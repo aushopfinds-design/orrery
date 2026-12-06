@@ -1,4 +1,4 @@
-import { roleChoice, businessDivision, relationshipRepair, personalBoundary, personalBoundaryAction, monthlyFit, workTask } from './personalised-choices.ts'
+import { roleChoice, businessDivision, relationshipRepair, personalBoundary, personalBoundaryAction, monthlyFit, workBoundary, workTask } from './personalised-choices.ts'
 import { sharedCareNeed } from './relationship-needs.ts'
 import { TEMPERAMENT_KO } from './temperament-ko.ts'
 import { temperamentDetail } from './report-extras.ts'
@@ -423,8 +423,8 @@ export function customerNarrative(plan:InterpretationPlan,targetedProduct01=true
  if(plan.kind==='business'){
   put('founder-style',[...business,capacityBasis(p)],pair('Compare the business model with who will buy, what they receive and what you can reliably deliver.','누가 구매하고 무엇을 받는지, 꾸준히 제공할 수 있는 것이 무엇인지와 사업 방식을 비교합니다.'),m.pressure)
   const offerBasis=pair(p.monthStemGod===p.monthBranchGod
-    ?`Your chart repeats ${m.name.en} across the public work role and daily routine. That points to a consistent customer-facing work style. ${answer.launch.en}`
-    :`Your chart points to ${m.name.en} in the public work role and ${inner.name.en} in daily delivery. That gives you two distinct demands to plan for. ${answer.launch.en}`,
+    ?`${answer.launch.en} Your birth month points to ${m.name.en} both in the work you take on and in how you deliver it.`
+    :`${answer.launch.en} Your birth month links the work you take on with ${m.name.en} and the way you deliver it with ${inner.name.en}.`,
     p.monthStemGod===p.monthBranchGod
     ?`사주에서 겉 업무 역할과 일상 업무 모두 ${m.name.ko}이 반복됩니다. 고객과 만나는 업무 방식이 일관되게 나타납니다. ${answer.launch.ko}`
     :`겉 업무 역할은 ${m.name.ko}, 일상적인 제공 방식은 ${inner.name.ko}에 가깝습니다. 서로 다른 두 요구를 계획에 반영해야 합니다. ${answer.launch.ko}`)
@@ -432,8 +432,15 @@ export function customerNarrative(plan:InterpretationPlan,targetedProduct01=true
   put('team-decisions',[partnerVerdict(p),businessDivision(p),LANGUAGE[p.yearStemGod].business,pair(`This brings your wider social connections together with your working style. It describes your side of a partnership; the other person needs a separate reading.`,`사주에서 주변 사람들과 연결해 읽는 부분을 자신의 ${m.name.ko} 사업 방식과 함께 본 풀이입니다. 자신이 동업에 가져가는 특징이며 상대방은 별도 풀이가 필요합니다.`)],pair('Separate ownership, decision rights, income and the work each partner actually carries.','소유권과 결정권, 수입, 각 동업자가 실제로 맡는 일을 나누어 정합니다.'),LANGUAGE[p.yearStemGod].pressure)
   put('delivery-capacity',[moneyPassage(p,'business'),moneyBasis(p),moneyDepth(p,'business'),capacityBasis(p)],practicalMoney,moneyWatch)
   put('customer-communication',[answer.grow,dailyAnswer.launch],pair('Before expanding, agree with the customer on the deadline, revision limits, payment terms and who handles follow-up.','확장하기 전에 고객과 기한과 수정 범위, 대금 조건, 후속 업무의 담당자를 정합니다.'),m.pressure)
-  put('business-chapters',[],pair('Read each commercial opening alongside the actual capacity, costs and longer-period background named for that year.','거래 기회를 그해에 설명한 역량과 비용, 긴 흐름의 배경과 함께 읽습니다.'),moneyWatch)
-  put('business-plan',[m.pressure,inner.pressure],pair('Before a larger commitment, identify which deadline, payment term or shared duty could make the named pressure harder to manage.','더 큰 약속을 하기 전에 어떤 기한과 대금 조건, 공동 의무가 설명한 부담을 키울 수 있는지 살핍니다.'),moneyWatch)
+  const cycleCheck = p.monthStemGod === '食神'
+    ? 'For your repeatable work, time one paid order from start to finish before offering more slots.'
+    : p.monthStemGod === '偏官'
+      ? 'For deadline-driven work, try one job with a named backup. Check whether it still finishes on time when you step away.'
+      : p.monthStemGod === '偏財'
+        ? 'For customer work, follow one sale through payment and delivery before committing to a new sales channel.'
+        : `Test the workload of ${workTask(p)} on one paid order before you increase capacity.`
+  put('business-chapters',[],pair(cycleCheck,'거래 기회를 그해에 설명한 역량과 비용, 긴 흐름의 배경과 함께 읽습니다.'),moneyWatch)
+  put('business-plan',[m.pressure,inner.pressure],pair(`${workBoundary(p).en} Your birth month points to ${m.name.en} at work.`,'더 큰 약속을 하기 전에 어떤 기한과 대금 조건, 공동 의무가 설명한 부담을 키울 수 있는지 살핍니다.'),moneyWatch)
  }
  if(plan.kind==='complete'||plan.kind==='wellbeing'){
   const elements=pair(`The visible chart contains ${p.elements.map(x=>`${x.count} ${x.element}`).join(', ')}. These are counts of signs, not strength, ability or health scores.`,`겉으로 드러난 글자의 개수는 ${p.elements.map(x=>`${ELEMENT[x.element]} ${x.count}`).join(', ')}입니다. 기운의 세기나 능력, 건강의 점수가 아닙니다.`)
@@ -453,7 +460,7 @@ export function customerNarrative(plan:InterpretationPlan,targetedProduct01=true
  if(plan.kind==='wellbeing'){
   put('workload-rhythm',[personalBoundary(p),pressure,pair(`Under pressure, your personal chart links ${personal.focus} with this tendency: ${personal.pressure[0].toLowerCase()+personal.pressure.slice(1)} ${plainReadingText(customerEnglish(personal.balance))} This is a tendency, not a fixed reaction.`,`부담이 커질 때 개인 차트는 ${pk.strength}의 성향과 ${pk.pressure}의 반응을 연결해 보여줍니다. ${PERSONAL_SCENE_KO[p.dayStem].balance} 이는 하나의 경향이지 반드시 같은 반응을 한다는 뜻은 아닙니다.`),pair(`The birth-month pattern emphasises ${m.name.en}${p.monthStemGod===p.monthBranchGod?' in both its outward and inner roles':`, and its daily role adds ${inner.name.en}`}. This is the setting in which the pressure is read, rather than a claim that you always behave this way.`,`태어난 달의 특징은 ${m.name.ko}${p.monthStemGod===p.monthBranchGod?'이 겉과 안에 반복됩니다':`이고 안쪽에는 ${inner.name.ko}이 더해집니다`}. 언제나 이렇게 행동한다는 뜻보다 부담이 드러나는 상황의 배경으로 읽습니다.`),...(p.monthStemGod!==p.monthBranchGod?[inner.balance]:[]),ownNeed],pair(`When asked to take on more, name the task already using your time: ${m.name.en}. Agree what moves before accepting the new duty.`,`추가 업무를 부탁받으면 이미 시간을 쓰는 ${m.name.ko}의 일을 구체적으로 말합니다. 새 책임을 받기 전에 무엇을 미룰지 정합니다.`),noHealth)
   put('support-and-space',[closeNeed,day.love,closeFriction,pair(`The support that suits this side of you is specific: ${detail.people[0].toLowerCase()+detail.people.slice(1)} The setting matters too: ${detail.space[0].toLowerCase()+detail.space.slice(1)}`,`이 성향에 맞는 도움: ${dk[2]} 환경도 중요합니다. ${dk[3]}`)],pair('Name the kind of support you want and the choices you want to keep for yourself.','어떤 도움을 원하는지, 어떤 선택은 스스로 하고 싶은지 말합니다.'),relationshipWatch)
-  put('balance-week',[pair(`A strength others can rely on: ${detail.gift} The possible misunderstanding: ${detail.misread}`,`다른 사람이 의지할 강점: ${dk[0]} 오해받을 수 있는 모습: ${dk[1]}`),pair(`A strength becomes a blind spot when it crowds out your own needs. For you, that means leaving room for ${personal.need}.`,`강점 때문에 자신의 필요가 밀릴 때 약점으로 바뀝니다. 본인에게는 ${pk.need}을 지킬 여유가 중요합니다.`),pair(personal.balance,PERSONAL_SCENE_KO[p.dayStem].balance),pair(`The distinction is between choosing to make room for ${personal.need} and feeling unable to respond any other way. The first is a strength you can direct; the second narrows your choices.`,`${pk.need}을 스스로 선택하는 것과 다른 방식으로는 대응할 수 없다고 느끼는 것을 구분합니다. 전자는 스스로 방향을 정하는 강점이고 후자는 선택의 폭을 좁히는 모습입니다.`)],personalBoundaryAction(p),noHealth)
+  put('balance-week',[pair(`A strength others can rely on: ${detail.gift} The possible misunderstanding: ${detail.misread}`,`다른 사람이 의지할 강점: ${dk[0]} 오해받을 수 있는 모습: ${dk[1]}`),pair(`${detail.misread} Your birth day points to ${personal.focus}. ${detail.habit}`,`강점 때문에 자신의 필요가 밀릴 때 약점으로 바뀝니다. 본인에게는 ${pk.need}을 지킬 여유가 중요합니다.`),pair(personal.balance,PERSONAL_SCENE_KO[p.dayStem].balance),pair(`The distinction is between choosing to make room for ${personal.need} and feeling unable to respond any other way. The first is a strength you can direct; the second narrows your choices.`,`${pk.need}을 스스로 선택하는 것과 다른 방식으로는 대응할 수 없다고 느끼는 것을 구분합니다. 전자는 스스로 방향을 정하는 강점이고 후자는 선택의 폭을 좁히는 모습입니다.`)],personalBoundaryAction(p),noHealth)
  }
  if(plan.kind==='year'){
   const y=plan.annual[0],yg=LANGUAGE[y.god],yi=LANGUAGE[y.innerGod]

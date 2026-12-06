@@ -82,8 +82,8 @@ describe('Buyer questions, not a repeated six-part technical template', () => {
     const answer = report.chapters.find(chapter => chapter.id === 'annual-cycle-context')!.lead
     expect(answer).toContain('No month stands out as especially supportive in this reading.')
     expect(answer).not.toMatch(/conditional activity openings|combined conditions/)
-    expect(answer).toContain('This does not mean no opportunities will come up.')
-    expect(answer).toContain('do not meet the check for a clear opening')
+    expect(answer).toContain('none shows a clear opening')
+    expect(answer).not.toMatch(/(?:January|February|March|April|May|June|July|August|September|October|November|December) 20\d\d/)
   })
   it('puts each selected month’s chart reason in the customer answer, including unknown-time charts', () => {
     for (const fixture of [CATEGORY_SCENARIOS[0], CATEGORY_SCENARIOS[2]]) {
@@ -96,7 +96,8 @@ describe('Buyer questions, not a repeated six-part technical template', () => {
         .flatMap(line => line.split(/(?<=\.)\s+(?=[A-Z][a-z]+ 20\d{2}:)/u))
         .find(line => /^[A-Z][a-z]+ 20\d{2}:/u.test(line))!
       expect(answer).toContain('Answer:')
-      expect(answer).toContain(firstMonthDetail.split(/(?<=[.!?])\s/u)[0])
+      if (answer.includes('No month stands out')) expect(answer).not.toContain(firstMonthDetail)
+      else expect(answer).toContain(firstMonthDetail.split(/(?<=[.!?])\s/u)[0])
       expect(answer).toMatch(/\n\nAnswer: [^\n]+/u)
       expect(answer).not.toContain('Answer detail:')
     }

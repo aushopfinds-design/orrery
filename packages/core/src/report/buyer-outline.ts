@@ -216,7 +216,7 @@ export function applyBuyerQuestions(text: string, kind: BuyerOutlineKind, chapte
         // Keep each selected month's chart theme inside the answer itself.
         // A separate “Answer detail” made the customer-facing first answer
         // list dates without showing why those months differ.
-        if (monthDetails.length) lead = `${lead} ${monthDetails.join(' ')}`
+        if (monthDetails.length && !lead.startsWith('No month stands out')) lead = `${lead} ${monthDetails.join(' ')}`
         paragraphs = []
         chapter.paragraphs.forEach(line => used.add(line))
       } else if (kind === 'business' && question.role === 'partner-fit') {
@@ -332,15 +332,15 @@ export function applyBuyerQuestions(text: string, kind: BuyerOutlineKind, chapte
       } else if (kind === 'business' && question.role === 'financial-risk') {
         const moneyPattern = chapter.lead.toLowerCase()
         lead = moneyPattern.includes('combines repeat customers with new deals')
-          ? 'Your main financial risk is relying on new-deal income to cover ongoing delivery for repeat customers before payment is secure.'
+          ? 'The risk is spending money from a new deal before it arrives. Your chart links new sales with repeat orders. If both need supplies this week, check that the cash you already have covers both deliveries.'
           : moneyPattern.includes('repeat sales and clearly priced ongoing work')
             ? 'Your main financial risk is underpricing ongoing service: repeat sales can still require costs after payment.'
             : moneyPattern.includes('finding buyers and making deals')
               ? 'Your main financial risk is uneven cash flow: income depends on new buyers, so fees can vary between deals.'
             : moneyPattern.includes('small income clue connected with')
-              ? 'Your main financial risk is paying business costs before customer demand and paid sales are clear.'
+              ? 'Watch how much you spend before a customer pays. Your chart gives only a limited clue about business income. Try a small paid order before buying supplies for a full run.'
               : moneyPattern.includes('does not give a clear direct business money route')
-                ? 'Your main financial risk is taking on fixed costs before a direct business income route is clear.'
+                ? 'Be careful about taking on a monthly bill before you know how you will pay it. Your chart gives no clear income route for the business. Before signing a lease, compare the bill with what customers have actually paid.'
                 : 'Your main financial risk is counting a promising deal as income before payment arrives.'
         paragraphs = chapter.paragraphs.filter(line => line !== chapter.lead).slice(0, 2)
       } else if (kind === 'business' && question.role === 'business-fit') {
@@ -474,7 +474,7 @@ export function applyBuyerQuestions(text: string, kind: BuyerOutlineKind, chapte
         paragraphs = []
         chapter.paragraphs.forEach(line => used.add(line))
       } else if (kind === 'wellbeing' && question.role === 'strength-blindspot') {
-        const blindSpot = chapter.paragraphs.find(line => line.startsWith('A strength becomes a blind spot'))
+        const blindSpot = chapter.paragraphs.find(line => line.includes('Your birth day points to') || line.startsWith('A strength becomes a blind spot'))
         lead = blindSpot ?? chapter.lead
         paragraphs = lead === chapter.lead ? [] : [chapter.lead]
         chapter.paragraphs.forEach(line => used.add(line))
@@ -494,9 +494,8 @@ export function applyBuyerQuestions(text: string, kind: BuyerOutlineKind, chapte
       } else if (kind === 'business' && question.id === 'business-plan') {
         const timingLines = chapter.paragraphs.filter(line => /^Why \d{4} is highlighted here/.test(line))
         const years = [...new Set(timingLines.map(line => /^Why (\d{4})/.exec(line)?.[1]).filter((year): year is string => Boolean(year)))]
-        lead = years.length
-          ? `Review ${years.join(', ')} before taking on larger business commitments; the checked annual comparison flags added demands in those years, not a forecast of failure.`
-          : chapter.paragraphs.find(line => /^Give commitments in|^No period stands out/.test(line)) ?? chapter.guidance.watchFor[0] ?? chapter.lead
+        lead = chapter.tryThis || chapter.lead
+        if (years.length) lead += ` Review that limit in ${new Intl.ListFormat('en').format(years)}, when your annual comparisons flag competing demands.`
         paragraphs = timingLines.slice(0, 3).map((line, index) => {
           const year = /^Why (\d{4})/.exec(line)?.[1] ?? 'This year'
           const plain = line.replace(/^Why \d{4} is highlighted here: /, `${year}: `)
@@ -535,18 +534,18 @@ export function applyBuyerQuestions(text: string, kind: BuyerOutlineKind, chapte
               ? `The yearly comparison highlights this short-term work theme for ${longTermThemes[0].year}: ${longTermThemes[0].annual}. Treat it as a planning prompt.`
               : firstAnnualTheme
                 ? `The yearly comparison highlights this short-term work theme for ${firstAnnualTheme[1]}: ${firstAnnualTheme[2].replace(/\.$/u, '')}. Treat it as a planning prompt.`
-                : `The yearly comparisons for ${annualRange} remain shorter-term prompts.`} Check actual staffing, delivery time and paid demand before increasing orders; this reading does not set a launch date.`
+                : `The yearly comparisons for ${annualRange} remain shorter-term prompts.`} ${chapter.tryThis} This reading does not set a launch date.`
             : cycleUnavailable
               ? `A ten-year business-cycle theme is not available in ${annualRange}. ${firstAnnualTheme
                 ? `The yearly comparison highlights this short-term work theme for ${firstAnnualTheme[1]}: ${firstAnnualTheme[2].replace(/\.$/u, '')}. Use it as a planning prompt.`
-                : `The yearly comparisons for ${annualRange} remain shorter-term themes.`} Check actual staffing, delivery time and paid demand before increasing orders; this reading does not set a launch date.`
+                : `The yearly comparisons for ${annualRange} remain shorter-term themes.`} ${chapter.tryThis} This reading does not set a launch date.`
             : longTermThemes.length > 1
               ? `Your longer-term business focus shifts from ${longTermThemes[0].cycle} to ${longTermThemes[1].cycle}. The ${longTermThemes[0].year} comparison shows the first theme alongside ${longTermThemes[0].annual}. The ${longTermThemes[1].year} comparison is the first one checked here that shows the second theme. ${longTermThemes[0].cycle === 'training and dependable support' && longTermThemes[1].cycle === 'specialist knowledge and independent thought'
                 ? 'For example, teach someone else to handle a routine order so you can spend your time on jobs that need your expertise.'
                 : 'Before changing what you offer, try the new approach on one paid job and check what it takes to deliver.'}`
               : `I cannot identify a clear new long-term business phase in ${annualRange}. ${longTermThemes.length === 1
                 ? `In ${longTermThemes[0].year}, the annual work theme of ${longTermThemes[0].annual} sits alongside the longer-term chart theme of ${longTermThemes[0].cycle}.`
-                : `The yearly comparisons for ${annualRange} still offer shorter-term themes to review.`} Before increasing orders, check actual staffing, delivery time and paid demand against these needs. This comparison does not set a launch date.`
+                : `The yearly comparisons for ${annualRange} still offer shorter-term themes to review.`} ${chapter.tryThis} This comparison does not set a launch date.`
         paragraphs = years.filter(line => /Opening|extra pressure|extra-care|caution/i.test(line)).slice(0, 3).map(line => line.replace(/^(\d{4}) yearly comparison:/, '$1:').replace(/An adjustment pattern links this period with your work side\./i, 'The comparison points to changes in work arrangements; clarify roles and deadlines.').replace(/A direct clash links this period with your work side\./i, 'The comparison puts pressure on the work setup; check capacity, deadlines and payment terms.').split(/(?<=[.!?])\s/).slice(0, 2).join(' '))
         chapter.paragraphs.forEach(line => used.add(line))
       } else if (question.part === 'lead-with-caution') {
