@@ -72,8 +72,11 @@ describe('r24 chart-specific customer choices',()=>{
   const answers=Object.entries(RELATIONSHIP_PROFILES).map(([dayBranch,profile])=>personalBoundaryAction({...plan.primary,dayBranch}))
   for(const [index,[dayBranch,profile]] of Object.entries(RELATIONSHIP_PROFILES).entries()){
    expect(answers[index].en).toContain(profile.need)
-   expect(answers[index].en).toContain('If another request would crowd this out')
-   expect(answers[index].en).toContain('ask which current task can wait or be shared before you agree')
+   expect(answers[index].en).toContain('With someone close, you could say, "')
+   if (dayBranch === '未') expect(answers[index].en).toContain('Could you hear me out')
+   else if (dayBranch === '申') expect(answers[index].en).toContain('Can I tell you what happened first?')
+   else if (dayBranch === '午') expect(answers[index].en).toContain('leave one evening for my own plans')
+   else expect(answers[index].en).toContain(profile.words)
    expect(answers[index].ko).toMatch(/[가-힣]/)
    expect(dayBranch).toBeTruthy()
   }

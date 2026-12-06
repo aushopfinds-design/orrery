@@ -48,7 +48,7 @@ describe('seven purchased report PDF generation', () => {
           const closeNeed = RELATIONSHIP_PROFILES[calculateSaju(first).pillars[1].pillar.branch].need
           const boundary = engineAnswers.find(answer => answer.id === 'q-balance-action')!.answer
           expect(boundary).toContain(closeNeed)
-          expect(boundary).toContain('If another request would crowd this out')
+          expect(boundary).toContain('With someone close, you could say')
         }
         if (kind !== 'love') {
           expect(report.featuredBasis?.questionId).toBe(FEATURED_QUESTION[kind])

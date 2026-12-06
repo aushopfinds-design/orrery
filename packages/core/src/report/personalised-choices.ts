@@ -83,10 +83,17 @@ const RELATIONSHIP_NEEDS_KO: Record<string, string> = {
 export function workBoundary(p: Subject): Passage {
  return WORK_BOUNDARIES[p.monthStemGod]
 }
+// First-person boundary requests where the relationship script offers help or leaves the limit implicit.
+const BOUNDARY_REQUESTS: Partial<Record<string, string>> = {
+ 未: 'Could you hear me out before we look for a solution?',
+ 申: 'Can I tell you what happened first? Then we can work out what to do.',
+ 午: 'I want to spend time with you. Can we pick a time together and leave one evening for my own plans?',
+}
 export function personalBoundaryAction(p:Subject):Passage{
  const boundary=workBoundary(p)
- const relationshipNeed=RELATIONSHIP_PROFILES[p.dayBranch].need
- return pair(`${boundary.en} Your close-relationship chart also points to ${relationshipNeed}. If another request would crowd this out, ask which current task can wait or be shared before you agree.`,`${boundary.ko} 가까운 관계에서 필요한 점은 ${RELATIONSHIP_NEEDS_KO[p.dayBranch]}입니다. 새 부탁이 이를 밀어낼 수 있다면 맡기 전에 지금 할 일 중 무엇을 미루거나 나눌 수 있는지 물어보세요.`)
+ const relationship = RELATIONSHIP_PROFILES[p.dayBranch]
+ const request = BOUNDARY_REQUESTS[p.dayBranch] ?? relationship.words
+ return pair(`${boundary.en} Your birth day points to ${relationship.need}. With someone close, you could say, "${request}"`,`${boundary.ko} 가까운 관계에서 필요한 점은 ${RELATIONSHIP_NEEDS_KO[p.dayBranch]}입니다. 새 부탁이 이를 밀어낼 수 있다면 맡기 전에 지금 할 일 중 무엇을 미루거나 나눌 수 있는지 물어보세요.`)
 }
 export function monthlyFit(p:Subject,month:InterpretationPlan['months'][number]):Passage{
  const g=WORDS[month.god],work=WORDS[p.monthStemGod]
