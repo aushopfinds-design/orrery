@@ -1,4 +1,4 @@
-import { roleChoice, businessDivision, relationshipRepair, personalBoundary, personalBoundaryAction, monthlyFit } from './personalised-choices.ts'
+import { roleChoice, businessDivision, relationshipRepair, personalBoundary, personalBoundaryAction, monthlyFit, workTask } from './personalised-choices.ts'
 import { sharedCareNeed } from './relationship-needs.ts'
 import { TEMPERAMENT_KO } from './temperament-ko.ts'
 import { temperamentDetail } from './report-extras.ts'
@@ -462,7 +462,18 @@ export function customerNarrative(plan:InterpretationPlan,targetedProduct01=true
   const relationshipThemeText=yi.love.en.split(/(?<=[.!?])\s/)[0]
   const relationshipTheme=(relationshipThemeText.charAt(0).toLowerCase()+relationshipThemeText.slice(1)).replace(/[.!?]+$/u,'')
   const annualTheme=pair(`For ${windowLabel}, the chart points to ${annualWorkFocus} at work; in close relationships, ${relationshipTheme}. Compared with your usual pattern of ${m.name.en}, this work direction ${y.god===p.monthStemGod?'repeats a familiar demand':'adds a different demand'}. These are chart themes to consider, not promised events.`,`앞으로 12개월(${windowLabel})의 중심 주제는 업무에서 ${yg.work.ko}, 가까운 관계에서 ${yi.love.ko}입니다. 업무 방향은 타고난 ${m.name.ko} 특징과 비교해 ${y.god===p.monthStemGod?'익숙한 요구가 반복되거나':'다른 요구가 더해집니다'}. 일어날 일을 약속하는 예측이 아니라 살펴볼 사주 주제입니다.`)
-  put('annual-theme',[annualTheme],PERIOD_VOICE[y.god].action,yg.pressure)
+  const firstStep = y.god === '偏印'
+    ? 'Choose one work problem to solve and decide what you need to know before you act.'
+    : y.god === '正官'
+      ? 'Before you accept more responsibility, ask what you can decide and what the role pays.'
+      : PERIOD_VOICE[y.god].action.en
+  let example = `Your birth month suggests trying this when ${workTask(p)}.`
+  if (y.god === '偏印' && p.monthStemGod === '食神') {
+    example = 'Your birth month points to consistent quality. If a job keeps coming back for fixes, check where the mistake starts before taking another order.'
+  } else if (y.god === '偏印' && p.monthStemGod === '偏官') {
+    example = 'Your birth month points to handling urgent problems. If two deadlines compete, find out which delay would cause more trouble before promising both.'
+  }
+  put('annual-theme',[annualTheme],pair(`${firstStep} ${example}`,PERIOD_VOICE[y.god].action.ko),yg.pressure)
   out['annual-theme'].showGuidance=false
   put('annual-work',[pair(`The main work theme for ${windowLabel} is this: ${BUYER_ANSWERS[y.god].career.en.charAt(0).toLowerCase()}${BUYER_ANSWERS[y.god].career.en.slice(1)}`,`${windowLabel}의 주요 업무 주제는 ${BUYER_ANSWERS[y.god].career.ko}`),yi.work,publicRole,answer.workplace,yg.pressure],keepWork,yi.pressure)
   const moneyMonths=plan.months.filter(x=>[x.god,x.innerGod].some(g=>['正財','偏財'].includes(g)))

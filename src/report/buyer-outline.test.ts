@@ -341,7 +341,7 @@ describe('Buyer questions, not a repeated six-part technical template', () => {
     ]
     const source = chapters.map(chapter => deliveredChapter(chapter).join('\n\n')).join('\n\n')
     const report = applyBuyerQuestions(source, 'year', chapters)
-    expect(report).toContain('Question: What should I focus on most this year?\n\nAnswer: Your main work priority this year is the annual chart theme of specialist knowledge and independent thought. Give a difficult question a defined scope and a point at which to decide.')
+    expect(report).toContain('Question: What should I focus on most this year?\n\nAnswer: Give a difficult question a defined scope and a point at which to decide. The annual chart points to specialist knowledge and independent thought.')
   })
 
   it('keeps the annual priority chart-grounded when birth time is unknown', () => {
@@ -351,8 +351,9 @@ describe('Buyer questions, not a repeated six-part technical template', () => {
       const report = applyBuyerQuestions(reading.fullText, 'year', reading.chapters)
       const annualWorkTheme = reading.chapters.find(chapter => chapter.id === 'annual-theme')!.lead.match(/(?:the chart points to|clearest work theme is:)\s*(.+?)(?:\s+at work;|\s+In close relationships,)/iu)?.[1]
       expect(annualWorkTheme).toBeTruthy()
-      expect(report).toContain(`Your main work priority this year is the annual chart theme of ${annualWorkTheme}.`)
-      expect(report).toContain('Give a difficult question a defined scope and a point at which to decide.')
+      expect(report).toContain(`The annual chart points to ${annualWorkTheme}.`)
+      expect(report).toContain('Choose one work problem to solve and decide what you need to know before you act.')
+      expect(report).toContain('check where the mistake starts before taking another order')
       const focusAnswer = report.split('Question: What should I focus on most this year?')[1].split('\n\n')[1]
       expect(focusAnswer).not.toMatch(/hour pillar|hour sign|active decade cycle/i)
     }

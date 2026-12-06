@@ -171,7 +171,7 @@ export function applyBuyerQuestions(text: string, kind: BuyerOutlineKind, chapte
         lead = annualTheme?.tryThis ?? chapter.tryThis
         const annualWorkTheme = annualTheme?.lead.match(/(?:the chart points to|clearest work theme is:)\s*(.+?)(?:\s+at work;|\s+In close relationships,)/iu)?.[1]?.trim()
         if (annualWorkTheme) {
-          lead = `Your main work priority this year is the annual chart theme of ${annualWorkTheme}. ${lead}`
+          lead = `${lead} The annual chart points to ${annualWorkTheme}.`
         }
         // Make the answer a clear, self-contained takeaway rather than
         // repeating the same "focus" wording in the next sentence.
@@ -179,11 +179,6 @@ export function applyBuyerQuestions(text: string, kind: BuyerOutlineKind, chapte
           lead = lead.replace(/^Focus on the chart-linked work theme for this year: /i, 'The chart’s main work theme is ')
           lead = lead.replace(/ Check that duties and standards are clear\.?$/i, '').replace(/ Check that roles define your duties and standards, while leaving time for close relationships\.?$/i, '')
         }
-        if (lead === 'Set the staffing, time and decision-making power before raising the target.') {
-          lead += ' If someone asks for a bigger result, agree on who can make decisions and what help is available first.'
-        }
-        const relationshipLine = byId.get('annual-connections')?.paragraphs.find(line => /setting the pace so firmly that the other person has too little room to disagree/i.test(line))
-        if (relationshipLine) lead += ' In close relationships, ask the other person what pace feels right before settling plans.'
         paragraphs = []
       } else if (kind === 'year' && question.role === 'career-theme') {
         // Keep the annual work reason; the natal work-fit detail is answered
