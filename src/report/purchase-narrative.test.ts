@@ -132,7 +132,7 @@ describe('Buyer review r14: direct answers without repeated warnings or lost dat
   const answer=customerNarrative(buildInterpretationPlan('complete',a,2026)).patterns.lines[0].en
   expect(answer).toContain('The strongest chart signal for reconsidering your direction appears in')
   expect(answer).toMatch(/20\d\d: .+ connects with work and close relationships/)
-  expect(answer).toContain('not as a promise of a major event')
+  expect(answer).toContain('not a prediction that it will happen')
   expect(customerNarrative(buildInterpretationPlan('complete',a,2026)).patterns.action.en).toContain('List the work change and relationship choice separately')
  })
  it('tailors the Product 01 timing action when the calculated highlight concerns relationships only',()=>{

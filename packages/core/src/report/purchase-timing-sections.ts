@@ -101,8 +101,14 @@ function buildSections(plan:InterpretationPlan,targetedProduct01=true,rootCauseF
    ].filter((area):area is string=>Boolean(area))
    return locale==='en'?`${year}: a theme of ${theme} connects with ${areas.join(' and ')}`:`${year}년: ${theme} — ${areas.join('·')}`
   }).join(locale==='en'?'. ':'; ')
+  const workChange = highlights[0]?.lines.some(line => line.id.endsWith('.change-month'))
+  const relationshipChange = highlights[0]?.lines.some(line => line.id.endsWith('.change-day'))
+  const reviewStep = workChange && relationshipChange
+    ? 'If your duties change, check which hours would move and who else relies on that time.'
+    : workChange ? 'If a new role comes up, compare its weekly duties with the work you want to keep.'
+      : 'If a new commitment would change time you share with someone, talk through what each of you can move.'
   const turningPointAnswer=highlights.length&&targetedProduct01&&rootCauseFix&&plan.kind==='complete'
-   ?[`The strongest chart signal for reconsidering your direction appears in ${turningPointSummary('en')}. Use that year to review options in those areas, not as a promise of a major event.`,`방향을 다시 생각해 볼 가장 뚜렷한 차트상 시기는 ${turningPointSummary('ko')}입니다. 여기에 적힌 영역을 살펴볼 때로 보며, 큰 사건이 생긴다는 약속은 아닙니다.`]
+   ?[`The strongest chart signal for reconsidering your direction appears in ${turningPointSummary('en')}. ${reviewStep} The year is a prompt to review that choice, not a prediction that it will happen.`,`방향을 다시 생각해 볼 가장 뚜렷한 차트상 시기는 ${turningPointSummary('ko')}입니다. 여기에 적힌 영역을 살펴볼 때로 보며, 큰 사건이 생긴다는 약속은 아닙니다.`]
    :highlights.length&&targetedProduct01
     ?[`The clearest periods to review a major change are ${turningPointSummary('en')}. These years mark chart contacts with work or close relationships; they do not guarantee an event.`,`큰 변화를 살펴볼 시기는 ${turningPointSummary('ko')}입니다. 일이나 가까운 관계에 닿는 명식의 시기이며, 특정 사건을 보장하지 않습니다.`]
    :highlights.length

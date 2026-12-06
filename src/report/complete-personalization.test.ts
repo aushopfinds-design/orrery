@@ -125,7 +125,7 @@ describe('My Life direct buyer answers and annual distinctions', () => {
     expect(text('career')).toMatch(/clear duties|ownership/i)
     expect(text('love')).toMatch(/most likely to feel secure|need for/i)
     expect(text('patterns')).toMatch(/The strongest chart signal for reconsidering your direction appears in 20\d\d/)
-    expect(text('patterns')).toContain('Use that year to review options')
+    expect(text('patterns')).toContain('not a prediction that it will happen')
     expect(report.chapters.every(chapter => chapter.evidence.length > 0)).toBe(true)
   })
 
@@ -147,7 +147,7 @@ describe('My Life direct buyer answers and annual distinctions', () => {
     expect(turningPoints).toContain('2026')
     expect(turningPoints).toContain('2029')
     expect(turningPoints).toContain('2031')
-    expect(turningPoints).toMatch(/review options in those areas/i)
+    expect(turningPoints).toMatch(/check which hours would move and who else relies on that time/i)
     expect(turningPoints).toMatch(/July 2034/i)
     expect(turningPoints).toMatch(/money|work|relationship/i)
   })

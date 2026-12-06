@@ -110,7 +110,7 @@ export function buildBundleFromPlans(plans: ReturnType<typeof bundleInterpretati
   const integratedCollectionAnswer = `Your personal style centres on ${coreProfile.focus}, which you can bring to work that draws on ${workTheme}. For money, ${incomeSummary}. In close relationships, ${privateNeed} matters alongside the time and attention your work needs.`
   const threeInsights = `Three themes stand out: your personal style centres on ${coreProfile.focus}, your work around ${workTheme}, and your close relationships around ${privateNeed}.`
   const repeatingPatternText = plainReadingText(coreProfile.watchFor.at(-1) ?? coreProfile.watchFor[0])
-  const repeatingPattern = `A pattern that may repeat is ${repeatingPatternText.charAt(0).toLowerCase()}${repeatingPatternText.slice(1)} This is a habit to notice, not a fixed outcome.`
+  const repeatingPattern = `A pattern that may repeat is ${repeatingPatternText.charAt(0).toLowerCase()}${repeatingPatternText.slice(1)} Your birth day connects that habit with ${coreProfile.focus}. ${coreProfile.practice}`
   const finalMessage = `Use your instinct for ${coreProfile.focus} to build trust, and make room for ${coreProfile.need} when deciding what you can commit to.`
   const workChanges = plans.complete.annual.filter(period => period.clashes.includes('month'))
   const privateChanges = plans.complete.annual.filter(period => period.clashes.includes('day'))
@@ -162,7 +162,7 @@ export function buildBundleFromPlans(plans: ReturnType<typeof bundleInterpretati
         ? 'Before taking on more work, ask what you can decide and what the role pays.'
         : PERIOD_VOICE[period.god].action.en
     const step = `In ${year}, ${action[0].toLowerCase()}${action.slice(1)}`
-    if (index > 0) return step
+    if (index > 0) return `In ${year}, the theme is ${LANGUAGE[period.god].name.en}. ${action}`
     return `${step} Your chart links ${year} to ${LANGUAGE[period.god].name.en}. Your birth month suggests where to try this: ${workTaskText}.`
   })
   const threeYearPriority = priorities.length
