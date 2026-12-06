@@ -68,6 +68,15 @@ describe('r24 chart-specific customer choices',()=>{
   expect(collection[0].en).toContain('shared time')
   for(const passage of [...collection,roleChoice(p),businessDivision(p),personalBoundary(p)]){expect(passage.ko).toMatch(/[가-힣]/);expect(passage.en).not.toMatch(/undefined|NaN/)}
  })
+ it('keeps the pressure clue and the reader’s own listening request in the delivered answers',()=>{
+  const answers=answerReportQuestions('wellbeing',a,{referenceYear:2026})
+  const trigger=answers.find(item=>item.id==='workload-rhythm')!.answer
+  expect(trigger).toContain('an existing buyer is still waiting for a reply')
+  expect(trigger).toContain('Your birth month points to finding new customers.')
+  const need=answers.find(item=>item.id==='support-and-space')!.answer
+  expect(need).toContain('being heard before someone offers a solution')
+  expect(need).toContain('ask the other person to listen before suggesting a fix.')
+ })
  it('ties the Product 06 work boundary to the reader’s chart-specific close-life need',()=>{
   const answers=Object.entries(RELATIONSHIP_PROFILES).map(([dayBranch,profile])=>personalBoundaryAction({...plan.primary,dayBranch}))
   for(const [index,[dayBranch,profile]] of Object.entries(RELATIONSHIP_PROFILES).entries()){

@@ -54,6 +54,18 @@ export function relationshipRepair(a:Subject,b:Subject):Passage{
  const response=shared?pair(`For either of you, a useful first response is to ${ar.en}.`,`두 사람에게 공통으로 도움이 될 첫 대응은 ${ar.ko}입니다.`):pair(`To reach you, your partner could ${ar.en}; to reach your partner, you could ${br.en}.`,`본인에게는 상대가 ${ar.ko}, 상대방에게는 본인이 ${br.ko}로 시작할 수 있습니다.`)
  return pair(`${response.en} For example, imagine a difficult conversation after a long day. ${shared?'The first response can be similar, but each person still needs a turn receiving it.':'Starting with the same response for both of you could miss one person’s need.'} This is an illustration of your compared private-life needs, not an event the chart predicts.`,`먼저 ${response.ko}을 살핍니다. 예를 들어 긴 하루 뒤 어려운 대화를 한다고 생각해 봅니다. ${shared?'첫 대응이 비슷할 수 있지만 두 사람 모두 배려를 받을 차례가 필요합니다.':'두 사람에게 같은 방식으로만 대응하면 한 사람의 필요를 놓칠 수 있습니다.'} 사적인 필요를 비교한 예시이며 일어날 사건을 예측한 것이 아닙니다.`)
 }
+const PRESSURE_TRIGGER: Record<string,string> = {
+ 比肩:'Interruptions can put you under pressure when you are responsible for finishing a job on your own.',
+ 劫財:'A shared project can put you under pressure when two people expect you to deliver different things.',
+ 食神:'One more order can put you under pressure when the only way to finish on time is to rush the work already promised.',
+ 傷官:'Being asked to fix the whole process can put you under pressure when you only have time to solve the immediate problem.',
+ 正財:'A last-minute change can put you under pressure when customers are already relying on the schedule you set.',
+ 偏財:'A new sales enquiry can put you under pressure when an existing buyer is still waiting for a reply.',
+ 正官:'Being held responsible for a result can put you under pressure when someone else controls the decision.',
+ 偏官:'A second urgent deadline can put you under pressure when two people are counting on you to step in first.',
+ 正印:'Repeated requests for help can put you under pressure when they leave no time to finish your own work.',
+ 偏印:'Being pressed for an immediate answer can put you under pressure before you have had time to check the cause.',
+}
 export function personalBoundary(p:Subject):Passage{
  const task=TASKS[p.monthStemGod],privateRole=WORDS[p.dayBranchGod]
  const workRole=WORDS[p.monthStemGod].name,privateName=privateRole.name
@@ -61,7 +73,7 @@ export function personalBoundary(p:Subject):Passage{
  const contrast=shared
   ? pair(`The same pattern appears in your work and private life: ${workRole.en}. The role others rely on may be the very thing you need a break from.`,`일과 사적인 생활에서 모두 ${workRole.ko}이 나타납니다. 남들이 의지하는 역할이 자신에게는 쉬고 싶은 일이 될 수 있습니다.`)
   : pair(`Your work role emphasises ${workRole.en}, while your private-life pattern adds ${privateName.en}. Changing from the work role to the private one may take more than simply leaving the workplace.`,`일에서는 ${workRole.ko}, 사적인 생활에서는 ${privateName.ko}이 나타납니다. 일하는 역할에서 개인적인 역할로 바꾸는 데는 퇴근하는 것 이상의 전환이 필요할 수 있습니다.`)
- return pair(`A revealing moment is being asked to keep ${task.en} after your own day is already full. ${contrast.en} Use this scene to recognise the pattern, rather than assume it happens every day.`,`이미 하루가 꽉 찼는데도 ${task.ko}을 계속 부탁받는 순간을 떠올려 봅니다. ${contrast.ko} 매일 그렇다고 단정하지 않고 특징을 알아보는 예시로 사용합니다.`)
+ return pair(`${PRESSURE_TRIGGER[p.monthStemGod]} Your birth month points to ${workRole.en}. ${contrast.en}`,`이미 하루가 꽉 찼는데도 ${task.ko}을 계속 부탁받는 순간을 떠올려 봅니다. ${contrast.ko} 매일 그렇다고 단정하지 않고 특징을 알아보는 예시로 사용합니다.`)
 }
 const WORK_BOUNDARIES: Record<string, Passage> = {
  比肩:pair('Keep one block of time for work you own from start to finish. If someone needs you during that time, ask whether their request can wait until the block ends.','처음부터 끝까지 맡은 일을 위한 시간을 확보하세요. 그 시간에 부탁을 받으면 업무를 마친 뒤에 처리할 수 있는지 확인하세요.'),

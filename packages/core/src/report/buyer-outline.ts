@@ -326,7 +326,7 @@ export function applyBuyerQuestions(text: string, kind: BuyerOutlineKind, chapte
         paragraphs = []
         chapter.paragraphs.forEach(line => used.add(line))
       } else if (kind === 'wellbeing' && question.role === 'pressure-trigger') {
-        lead = chapter.lead.split(/(?<=[.!?])\s/u)[0]
+        lead = chapter.lead.split(/(?<=[.!?])\s/u).slice(0, 2).join(' ')
         paragraphs = []
         chapter.paragraphs.forEach(line => used.add(line))
       } else if (kind === 'business' && question.role === 'financial-risk') {

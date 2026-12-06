@@ -229,9 +229,9 @@ describe('Bundle and public report navigation', () => {
     expect(answer(7)).toContain('Your birth month suggests where to try this:')
     expect(answer(7)).toContain('In 2028,')
     expect(answer(7)).toContain('In 2029,')
-    expect(answer(8)).toContain('A strength you may overlook is')
+    expect(answer(8)).toContain('Your birth day points to')
     expect(answer(9)).toContain('Two conditions matter most for you:')
-    expect(answer(9)).toContain('A work arrangement that consistently crowds out that second need is a poorer fit.')
+    expect(answer(9)).toContain('Before taking on a longer shift')
     expect(answer(9)).not.toMatch(/your .+-centred work leaves room/)
     expect(answer(10)).toContain('Use your instinct for')
     expect(answer(10)).toContain('when deciding what you can commit to.')
@@ -244,7 +244,7 @@ describe('Bundle and public report navigation', () => {
       expect(tenAnswerFront).not.toContain(copiedLead)
     }
     expect(tenAnswerFront).not.toContain(bundle.career.chapters.find(chapter => chapter.id === 'money-commitments')!.lead)
-    expect(bundle.fullText).toContain('A strength you may overlook is')
+    expect(bundle.fullText).toContain('Your birth day points to')
     expect(bundle.wordCount).toBeLessThan(50000)
   })
 

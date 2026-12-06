@@ -13,6 +13,7 @@ import { buildYearAheadReading } from './year-ahead-reading.ts'
 import { buildBalanceReading } from './balance-reading.ts'
 import { plainReadingText } from './reading-text.ts'
 import { PERSONAL_PROFILES, RELATIONSHIP_PROFILES } from './reading-profiles.ts'
+import { temperamentDetail } from './report-extras.ts'
 import { PERIOD_VOICE } from './period-voice.ts'
 import { workBoundary, workTask } from './personalised-choices.ts'
 import { WORKING_LANGUAGE as LANGUAGE } from './purchase-language.ts'
@@ -169,14 +170,14 @@ export function buildBundleFromPlans(plans: ReturnType<typeof bundleInterpretati
     : 'No annual chart comparison is available in the supported range, so this report cannot set a three-year priority.'
   const collectionQuestions = [
     answer(1, DESTINY_COLLECTION_QUESTIONS[0], life, undefined, threeInsights),
-    answer(2, DESTINY_COLLECTION_QUESTIONS[1], careerFit, undefined, `Your clearest opportunity is to use your chart's work pattern—${workTheme}—to solve a clear customer problem. Start with one offer you can deliver reliably.`),
+    answer(2, DESTINY_COLLECTION_QUESTIONS[1], careerFit, undefined, `Your clearest opportunity is work that involves ${workTaskText}. Your birth month points to ${workTheme}. Try one assignment where someone can tell you whether the result helped them.`),
     answer(3, DESTINY_COLLECTION_QUESTIONS[2], challenge, undefined, challengeAnswer),
     answer(4, DESTINY_COLLECTION_QUESTIONS[3], moneyFit, undefined, integratedCollectionAnswer),
     answer(5, DESTINY_COLLECTION_QUESTIONS[4], life, undefined, repeatingPattern),
     answer(6, DESTINY_COLLECTION_QUESTIONS[5], longTerm, undefined, timingAnswer),
     answer(7, DESTINY_COLLECTION_QUESTIONS[6], yearTheme, undefined, threeYearPriority),
-    answer(8, DESTINY_COLLECTION_QUESTIONS[7], strengthsOverview, undefined, `A strength you may overlook is this: ${plainReadingText(coreProfile.strength)} It can help you make a useful contribution even when the situation is uncertain.`),
-    answer(9, DESTINY_COLLECTION_QUESTIONS[8], life, undefined, `Two conditions matter most for you: work that draws on ${workTheme} and a private life with room for ${privateNeed}. A work arrangement that consistently crowds out that second need is a poorer fit.`),
+    answer(8, DESTINY_COLLECTION_QUESTIONS[7], strengthsOverview, undefined, `${temperamentDetail(plans.complete.primary.dayStem).gift} Your birth day points to ${coreProfile.focus}. ${temperamentDetail(plans.complete.primary.dayStem).habit}`),
+    answer(9, DESTINY_COLLECTION_QUESTIONS[8], life, undefined, `Two conditions matter most for you: work that draws on ${workTheme} and a private life with room for ${privateNeed}. Your birth month points to the work, and your birth day to the personal need. Before taking on a longer shift, decide which commitment at home you would have to move.`),
     [
       `10 · ${DESTINY_COLLECTION_QUESTIONS[9]}`,
       `Question: ${DESTINY_COLLECTION_QUESTIONS[9]}`,
