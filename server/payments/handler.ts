@@ -1,3 +1,4 @@
+import { currentStorePrice, FORECAST_EVENT_START, FORECAST_EVENT_END } from '../../src/report/forecast-event.ts'
 import { CustomerRecords, customerConsentToken } from './customers.ts'
 import { randomUUID } from 'node:crypto'
 import { PaymentError } from './config.ts'
@@ -44,7 +45,7 @@ export function paymentHandler(getService: () => PaymentService) {
         return new Response('<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Email preference | THE FATE KEY</title><body><main><h1>THE FATE KEY</h1><p>'+(purpose==='confirm'?'Confirm that you want occasional new-report and product updates.':'Stop product updates. This does not affect access to your purchased reports.')+'</p><form method="post"><button type="submit">'+(purpose==='confirm'?'Confirm product updates':'Unsubscribe')+'</button></form></main></body></html>',{headers})
       }
       if (request.method === 'GET' && action === 'availability') {
-        try { const service = getService(); const available = await service.available(); return json({ available, mode: available ? service.mode : 'closed', customerRecordsReady: await service.customerRecordsReady(),emailDeliveryReady:service.emailDeliveryReady }) }
+        try { const service = getService(); const available = await service.available(); return json({ available, mode: available ? service.mode : 'closed', customerRecordsReady: await service.customerRecordsReady(),emailDeliveryReady:service.emailDeliveryReady, ...(available && service.mode === 'live' ? { yearPriceCents: currentStorePrice('year', true, Date.now()), forecastEventStartsAt: FORECAST_EVENT_START, forecastEventEndsAt: FORECAST_EVENT_END } : {}) }) }
         catch { return json({ available: false, mode: 'closed' }) }
       }
       if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405)
@@ -69,7 +70,7 @@ export function paymentHandler(getService: () => PaymentService) {
           const bucket = fingerprint(service.config.accessKey, ip + ':' + Math.floor(Date.now() / 3600000))
           if (!await service.store.checkoutQuota(bucket)) throw new PaymentError('checkout_rate_limited', 429)
         }
-        return json(await service.createCheckout(input, request.headers.get('idempotency-key')))
+        return json(await service.createCheckout(input, request.headers.get('idempotency-key'), request.headers.get('x-fate-quoted-price-cents')))
       }
       if (action === 'webhook-setup') {
         const url = service.config.origin + '/api/payments?action=webhook'

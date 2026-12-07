@@ -1,8 +1,9 @@
+import { useStorePrice } from './useStorePrice.ts'
 import { useEffect, useRef, useState } from 'react'
 import type { OrderInput } from '../../../server/payments/input.ts'
 import { useLocale } from '../../i18n/index.ts'
 import { recordJourney } from '../../utils/journey-events.ts'
-import { reportPrice } from '../../report/pricing.ts'
+import { formatUSD } from '../../report/pricing.ts'
 
 import { isSandboxHost, isPurchaseHost } from '../../utils/purchase-client.ts'
 import { rememberOrder, validOrderId } from '../../utils/order-access.ts'
@@ -10,6 +11,7 @@ export { PURCHASES_KEY } from '../../utils/purchase-client.ts'
 export const TEST_ACCESS_KEY = 'fate-sandbox-access-v1'
 export default function SandboxCheckout({ order }: { order: OrderInput }) {
   const { t, locale } = useLocale()
+  const priceCents = useStorePrice(order.kind)
   const [recipientName, setRecipientName] = useState('')
   const [busy, setBusy] = useState(false), [message, setMessage] = useState('')
   const [access, setAccess] = useState(() => { try { return sessionStorage.getItem(TEST_ACCESS_KEY) ?? '' } catch { return '' } })
@@ -51,10 +53,10 @@ export default function SandboxCheckout({ order }: { order: OrderInput }) {
       // A retry of the same input reuses its order/session, including after a network error.
       const customerTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone
       const draft = JSON.stringify({ ...order, ...(['year', 'bundle'].includes(order.kind) ? { customerTimezone } : {}), ...(contactRecordsReady ? { marketingConsent } : {}), ...(recipientName.trim() ? { recipientName: recipientName.trim() } : {}) }), previous = JSON.parse(sessionStorage.getItem('fate-sandbox-attempt') ?? 'null')
-      const key = previous?.draft === draft ? previous.key : crypto.randomUUID()
-      sessionStorage.setItem('fate-sandbox-attempt', JSON.stringify({ draft, key }))
+      const key = previous?.draft === draft && previous?.priceCents === priceCents ? previous.key : crypto.randomUUID()
+      sessionStorage.setItem('fate-sandbox-attempt', JSON.stringify({ draft, key, priceCents }))
       const response = await fetch('/api/payments?action=checkout', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', ...(mode === 'test' ? { 'X-Fate-Test-Token': access } : {}), 'Idempotency-Key': key },
+        method: 'POST', headers: { 'Content-Type': 'application/json', ...(mode === 'test' ? { 'X-Fate-Test-Token': access } : {}), 'Idempotency-Key': key, ...(mode === 'live' ? { 'X-Fate-Quoted-Price-Cents': String(priceCents) } : {}) },
         body: draft, signal: controller.signal,
       })
       const result = await response.json()
@@ -63,6 +65,10 @@ export default function SandboxCheckout({ order }: { order: OrderInput }) {
         setMessage(locale === 'ko'
           ? '입력한 출생정보로 리포트를 검증하지 못했어요. 출생지와 시간을 확인해 주세요. 결제는 시작되지 않았어요.'
           : 'We could not verify your report with these birth details. Check the birthplace and time. Checkout has not started.')
+        return
+      }
+      if (response.status === 409 && result.error === 'checkout_price_changed') {
+        setMessage(locale === 'ko' ? '가격이 변경됐어요. 표시된 가격을 확인하고 다시 눌러 주세요. 결제는 시작되지 않았어요.' : 'The price changed. Please check the displayed price and try again. You have not been charged.')
         return
       }
       if (!response.ok || result.mode !== mode || !validOrderId(result.orderId ?? '') || !/^[A-Za-z0-9_-]{43}$/.test(result.accessToken ?? '') || !/^https:\/\/checkout\.stripe\.com\//.test(result.checkoutUrl ?? '')) throw new Error('Checkout unavailable')
@@ -82,7 +88,7 @@ export default function SandboxCheckout({ order }: { order: OrderInput }) {
   }
   if (mode === 'closed') return <p role="status">{t('buyer.checkout.pending')}</p>
   return <section className="fate-personal-delivery fate-checkout-form" aria-label={t(mode === 'test' ? 'sandbox.title' : 'purchase.live.title')}>
-    <h3>{t(mode === 'test' ? 'sandbox.title' : 'purchase.live.title')} · {reportPrice(order.kind)}</h3>
+    <h3>{t(mode === 'test' ? 'sandbox.title' : 'purchase.live.title')} · {formatUSD(priceCents)}</h3>
     <p>{t(mode === 'test' ? 'sandbox.note' : 'purchase.live.note')}</p><p>{t(mode === 'test' ? 'sandbox.data' : 'purchase.live.data')}</p>
     <label>{t('letter.name.label')}<input type="text" autoComplete="given-name" maxLength={40} value={recipientName} disabled={busy} onChange={event => setRecipientName(event.target.value)} aria-describedby="letter-name-note" /></label>
     <p id="letter-name-note">{t('letter.name.note')}</p>

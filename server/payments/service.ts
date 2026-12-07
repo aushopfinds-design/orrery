@@ -3,7 +3,7 @@ import { ReportEmailDelivery } from './email.ts'
 import type { MailTransport } from './email.ts'
 import { randomUUID } from 'node:crypto'
 import type Stripe from 'stripe'
-import { REPORT_PRICE_CENTS } from '../../src/report/pricing.ts'
+import { currentStorePrice, FORECAST_EVENT_CENTS, FORECAST_EVENT_ID } from '../../src/report/forecast-event.ts'
 import { isActiveProductKind, previewHash, previewProduct } from '../../src/report/personal-products.ts'
 import type { PaymentConfig } from './config.ts'
 import { PaymentError } from './config.ts'
@@ -12,7 +12,7 @@ import { orderInput, uuid } from './input.ts'
 import { OrderStore } from './store.ts'
 import { issueReport, validateLiveReport, ReportQualityGateError } from './report.ts'
 import type { BuyerReport } from './report.ts'
-import { LIVE_CATALOG, livePriceMatches, requireLivePrice } from './live-catalog.ts'
+import { LIVE_CATALOG, liveOrderPriceMatches, requireLivePrice } from './live-catalog.ts'
 import { nextTwelveMonthWindow } from '../../src/report/calendar-window.ts'
 
 export interface StripeGateway {
@@ -59,7 +59,7 @@ export class PaymentService {
 
   async customerRecordsReady() { return this.config.customerRecordsEnabled === true && await this.store.setting('customer-records-schema-version') === '1' }
 
-  async createCheckout(value: unknown, requestKey: string | null) {
+  async createCheckout(value: unknown, requestKey: string | null, quotedCents: string | null = null) {
     if (!uuid(requestKey)) throw new PaymentError('valid_idempotency_key_required')
     if (!await this.available()) throw new PaymentError('merchant_not_ready', 503)
     const integration = this.integration
@@ -69,7 +69,7 @@ export class PaymentService {
       : undefined
     const input = { ...submitted, ...(window ? { periodStart: window.start, periodEnd: window.end, periodTimezone: window.timezone } : {}) }
     if (!isActiveProductKind(input.kind)) throw new PaymentError('product_not_available', 409)
-    const id = randomUUID(), amount = REPORT_PRICE_CENTS[input.kind]
+    const id = randomUUID()
     if (this.mode === 'live') {
       try { await validateLiveReport(input, id, new Date().getUTCFullYear()) }
       catch (error) {
@@ -77,17 +77,23 @@ export class PaymentService {
         throw error
       }
     }
+    const amount = currentStorePrice(input.kind, this.mode === 'live', Date.now())
+    if (this.mode === 'live' && quotedCents !== null && quotedCents !== String(amount)) throw new PaymentError('checkout_price_changed', 409)
     const inputHash = fingerprint(this.config.dataKey, JSON.stringify({ input, amount, currency: 'usd', integration }))
     const order = await this.store.create({ id, request_key_hash: hash(requestKey.toLowerCase()), input_hash: inputHash,
       kind: input.kind, amount, currency: 'usd', input_encrypted: sealOrder(this.config.dataKey, id, input),
       expires_at: new Date(Math.floor(Date.now() / 1000) * 1000 + 60 * 60 * 1000) })
     if (Boolean(order.livemode) !== (this.mode === 'live')) throw new PaymentError('payment_database_mode_mismatch', 503)
     if (order.payment_state !== 'pending' || new Date(order.expires_at).getTime() <= Date.now()) throw new PaymentError('order_not_open_for_checkout', 409)
+
+    const eventOrder = this.mode === 'live' && order.kind === 'year' && order.amount === FORECAST_EVENT_CENTS
+    const campaignMeta: Record<string, string> = eventOrder ? { fate_campaign: FORECAST_EVENT_ID } : {}
     if (this.mode === 'live' && !order.checkout_session_id) {
       if (!this.stripe.retrievePrice) throw new PaymentError('live_catalog_unavailable', 503)
       const catalog = LIVE_CATALOG[order.kind]
       if (!catalog) throw new PaymentError('live_catalog_unavailable', 503)
       requireLivePrice(order.kind, await this.stripe.retrievePrice(catalog.price))
+      if (currentStorePrice(order.kind, true, Date.now()) !== order.amount) throw new PaymentError('checkout_price_changed', 409)
     }
     const session = order.checkout_session_id ? await this.stripe.retrieveSession(order.checkout_session_id) :
       await this.stripe.createSession({
@@ -95,9 +101,11 @@ export class PaymentService {
         adaptive_pricing: { enabled: false }, automatic_tax: { enabled: true },
         invoice_creation: { enabled: true, invoice_data: { rendering_options: { amount_tax_display: 'include_inclusive_tax' } } },
         allow_promotion_codes: false,
-        client_reference_id: order.id, metadata: { fate_order_id: order.id, fate_kind: order.kind, integration },
-        payment_intent_data: { metadata: { fate_order_id: order.id, fate_kind: order.kind, integration } },
-        line_items: this.mode === 'live' ? [{ quantity: 1, price: LIVE_CATALOG[order.kind]!.price }] : [{ quantity: 1, price_data: { currency: 'usd', unit_amount: order.amount,
+        client_reference_id: order.id, metadata: { fate_order_id: order.id, fate_kind: order.kind, integration, ...campaignMeta },
+        payment_intent_data: { metadata: { fate_order_id: order.id, fate_kind: order.kind, integration, ...campaignMeta } },
+        line_items: eventOrder
+          ? [{ quantity: 1, price_data: { currency: 'usd', unit_amount: order.amount, tax_behavior: 'inclusive', product: LIVE_CATALOG.year!.product } }]
+          : this.mode === 'live' ? [{ quantity: 1, price: LIVE_CATALOG[order.kind]!.price }] : [{ quantity: 1, price_data: { currency: 'usd', unit_amount: order.amount,
           tax_behavior: 'inclusive', product_data: { name: previewProduct(order.kind).title, metadata: { fate_kind: order.kind, integration } } } }],
         // Phase two adds the buyer receipt/download page; a redirect is never proof of payment.
         success_url: this.config.origin + '/?checkout=success&order_id=' + order.id + '&session_id={CHECKOUT_SESSION_ID}#purchase',
@@ -105,7 +113,8 @@ export class PaymentService {
         expires_at: Math.floor(new Date(order.expires_at).getTime() / 1000),
       }, `fate-checkout-v1:${order.id}`)
     if (!this.matchesMode(session.livemode) || !this.sessionId(session.id) || session.client_reference_id !== order.id ||
-        session.metadata?.fate_order_id !== order.id || session.metadata?.integration !== this.integration) throw new PaymentError('unexpected_checkout_session', 502)
+        session.metadata?.fate_order_id !== order.id || session.metadata?.integration !== this.integration ||
+        (eventOrder && (session.metadata?.fate_campaign !== FORECAST_EVENT_ID || session.amount_subtotal !== order.amount || session.amount_total !== order.amount || session.currency !== 'usd'))) throw new PaymentError('unexpected_checkout_session', 502)
     if (session.status !== 'open' || !session.url) throw new PaymentError('order_not_open_for_checkout', 409)
     const checkoutUrl = new URL(session.url)
     if (checkoutUrl.protocol !== 'https:' || checkoutUrl.hostname !== 'checkout.stripe.com') throw new PaymentError('unexpected_checkout_session', 502)
@@ -158,7 +167,7 @@ export class PaymentService {
         !lines || lines.has_more || lines.data.length !== 1 || item?.quantity !== 1 ||
         item.amount_subtotal !== order.amount || item.amount_total !== session.amount_total ||
         item.currency !== order.currency || price?.unit_amount !== order.amount || price.currency !== order.currency ||
-        (this.mode === 'live' ? !price || !livePriceMatches(order.kind, price) :
+        (this.mode === 'live' ? !price || !liveOrderPriceMatches(order.kind, price, order.amount, session.metadata?.fate_campaign) :
           typeof product !== 'object' || !product || !('metadata' in product) || product.deleted || product.metadata?.fate_kind !== order.kind || product.metadata?.integration !== this.integration)) {
       throw new PaymentError('payment_order_mismatch', 409)
     }

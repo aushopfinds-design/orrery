@@ -1,6 +1,7 @@
 import type Stripe from 'stripe'
 import type { PricedReportKind } from '../../src/report/pricing.ts'
 import { REPORT_PRICE_CENTS } from '../../src/report/pricing.ts'
+import { FORECAST_EVENT_CENTS, FORECAST_EVENT_ID } from '../../src/report/forecast-event.ts'
 import { PaymentError } from './config.ts'
 
 // Public catalog identifiers, not credentials. Approved USD launch prices.
@@ -28,4 +29,15 @@ export function requireLivePrice(kind: PricedReportKind, price: Stripe.Price) {
       !('active' in product) || !product.active || product.default_price !== price.id) {
     throw new PaymentError('live_catalog_mismatch', 503)
   }
+}
+
+// A paid event order remains verifiable after the storefront returns to full price.
+export function liveOrderPriceMatches(kind: PricedReportKind, price: Stripe.Price, amount: number, campaign?: string) {
+  if (!campaign) return amount === REPORT_PRICE_CENTS[kind] && livePriceMatches(kind, price)
+  const product = price.product
+  return kind === 'year' && campaign === FORECAST_EVENT_ID && amount === FORECAST_EVENT_CENTS &&
+    price.id.startsWith('price_') && price.livemode && price.currency === 'usd' && price.unit_amount === amount &&
+    price.tax_behavior === 'inclusive' && price.type === 'one_time' &&
+    typeof product === 'object' && product !== null && !('deleted' in product) &&
+    product.id === LIVE_CATALOG.year!.product && product.livemode && product.metadata.report_kind === 'year'
 }
