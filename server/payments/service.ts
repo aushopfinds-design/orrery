@@ -83,8 +83,12 @@ export class PaymentService {
     }
     const session = order.checkout_session_id ? await this.stripe.retrieveSession(order.checkout_session_id) :
       await this.stripe.createSession({
-        mode: 'payment', allowed_payment_method_types: ['card'], billing_address_collection: 'required',
-        adaptive_pricing: { enabled: false }, automatic_tax: { enabled: true }, allow_promotion_codes: false,
+        mode: 'payment',
+        ...(this.mode === 'live' ? {
+          allowed_payment_method_types: ['card'], billing_address_collection: 'required',
+          adaptive_pricing: { enabled: false }, automatic_tax: { enabled: true },
+        } as Stripe.Checkout.SessionCreateParams : { payment_method_types: ['card'] as ['card'], adaptive_pricing: { enabled: false } }),
+        allow_promotion_codes: false,
         client_reference_id: order.id, metadata: { fate_order_id: order.id, fate_kind: order.kind, integration },
         payment_intent_data: { metadata: { fate_order_id: order.id, fate_kind: order.kind, integration } },
         line_items: this.mode === 'live' ? [{ quantity: 1, price: LIVE_CATALOG[order.kind]!.price }] : [{ quantity: 1, price_data: { currency: 'usd', unit_amount: order.amount, tax_behavior: 'exclusive',
