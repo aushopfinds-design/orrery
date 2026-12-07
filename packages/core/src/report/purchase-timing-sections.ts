@@ -143,49 +143,58 @@ function buildSections(plan:InterpretationPlan,targetedProduct01=true,rootCauseF
   put('business-chapters',`${openings.length?`Possible commercial openings appear in ${dates(openings)}`:'No clear paid-work opening stands out'}${extraCare.length?`; separate extra-care years are ${dates(extraCare)}`:''}. These are chart themes, not promised sales or business outcomes.`,`${openings.length?`${dates(openings)}년에 사업 기회를 살펴볼 수 있습니다`:'뚜렷한 유료 업무 기회가 두드러지지 않습니다'}${extraCare.length?`; 별도로 주의할 해는 ${dates(extraCare)}입니다`:''}. 사주상 주제이며 판매나 사업 결과를 보장하지 않습니다.`,years,true)
  }
  if(plan.kind==='year'){
-  const months=purchaseMonths(plan.first,plan.referenceYear,'life',plan.periodStart),good=months.filter(opens),careful=months.filter(r=>['extra-care','opening-with-caution'].includes(r.status)),key=priority(careful)
-  const labels=(rows:Row[])=>rows.map(r=>new Date(r.date+'T12:00:00Z').toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'})).join(', ')
-  const koLabels=(rows:Row[])=>rows.map(r=>Number(r.date.slice(5,7))+'월').join('·')
-  const openingThemes=months.filter(row=>row.status==='conditional-opening')
-  // A month can have a work opening and extra demands at once. Keep it out of
-  // the clean-support list, then explain the two signals separately below.
-  const cleanGood=good.filter(row=>!key.some(item=>item.date===row.date))
-  const selected=(cleanGood.length?cleanGood:openingThemes).slice(0,3)
-  const overlap=selected.filter(row=>key.some(item=>item.date===row.date))
-  const why=(r:Row)=>r.lines[0]
-  const picks=selected.map(r=>({en:`${labels([r])}: ${why(r).en.replace(/^.*? — /,'')}`,ko:`${koLabels([r])}월: ${why(r).ko}`}))
-  const overlapNotes=overlap.map(row=>{
-   const opening=row.lines.find(line=>line.id.endsWith('.opening'))?.en
-   const caution=row.lines.find(line=>line.id.endsWith('.caution'))?.en
-   return `${labels([row])} appears in both lists. The chart shows a possible opening: ${opening?.replace(/[.!?]+$/,'')??'a possible opportunity to act'}. It also flags an added concern: ${caution?.replace(/[.!?]+$/,'')??'extra demands to consider'}.`
+  const months = purchaseMonths(plan.first, plan.referenceYear, 'life', plan.periodStart)
+  const needsCare = (row: Row) => row.status === 'extra-care' || row.status === 'opening-with-caution'
+  const cleanGood = months.filter(row => Boolean(row.route) && !needsCare(row)
+    && !row.lines.some(line => /\.(background-pressure|wider-pressure)$/.test(line.id)))
+  const good = cleanGood.slice(0, 3)
+  const tryMonths = months.filter(row => row.status === 'conditional-opening' && !cleanGood.includes(row)).slice(0, 3)
+  const careful = priority(months.filter(needsCare))
+  const label = (row: Row) => new Date(row.date + 'T12:00:00Z').toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+  const labels = (rows: Row[]) => rows.map(label).join(', ')
+  const koLabels = (rows: Row[]) => rows.map(row => `${row.date.slice(0,4)}년 ${Number(row.date.slice(5,7))}월`).join(', ')
+  const theme = (row: Row) => row.lines[0].en.replace(/^.*? — /u, '').split(/(?<=[.!?])\s/u)[0]
+  const action = (row: Row) => row.lines.find(line => line.id.endsWith('.caution'))!
+  const detail = (row: Row, reason: string) => `${label(row)}: ${reason.replace(/[.!?]+$/u, '')}; ${action(row).en.charAt(0).toLowerCase() + action(row).en.slice(1)}`
+  const carefulReason = (row: Row) => {
+    const work = row.lines.some(line => line.id.endsWith('.change-month'))
+    const home = row.lines.some(line => line.id.endsWith('.change-day'))
+    return work && home ? 'Work demands and time for close relationships may compete.'
+      : work ? 'The chart flags friction around work duties or schedules.'
+        : home ? 'The chart flags a strain on time or choices in close relationships.' : theme(row)
+  }
+  const supportiveLead = good.length
+    ? `Start with ${labels(good)}. These months show a clearer match for a specific activity, not generally lucky months.`
+    : tryMonths.length
+      ? `No month stands out as especially supportive in this reading. ${labels(tryMonths)} are worth a small test, not a big commitment.`
+      : 'No month has a clear support signal. Use the monthly notes to plan around the themes that apply to you.'
+  put('annual-cycle-context', supportiveLead, good.length
+    ? `비교적 추진하기 좋은 시기는 ${koLabels(good)}입니다. 특정 활동에 관한 흐름이지 행운을 보장하는 달은 아닙니다.`
+    : tryMonths.length ? `뚜렷한 호재는 없지만 ${koLabels(tryMonths)}에 작은 시도를 검토할 수 있습니다.`
+      : '뚜렷한 호재가 확인되지 않습니다. 월별 주제를 실제 계획에 참고하세요.')
+  out['annual-cycle-context'].evidence = [...new Set([...good, ...tryMonths].flatMap(row => row.evidence))]
+  for (const row of [...good, ...tryMonths]) {
+    const opportunity = good.includes(row) ? row.lines.find(line => line.id.endsWith('.opening'))?.en : undefined
+    out['annual-cycle-context'].lines.push({id: 'annual-cycle-context.' + row.date,
+      en: detail(row, opportunity ?? theme(row)), ko: `${row.lines[0].ko} ${action(row).ko}`})
+  }
+  put('annual-plan', careful.length
+    ? `Take extra care in ${labels(careful)}. These are the stronger flags to plan around, not forecasts of bad events.`
+    : 'No month meets the extra-care checks. That does not make the year risk-free.',
+  careful.length ? `${koLabels(careful)}에는 부담이 더 두드러집니다. 나쁜 사건을 예측하는 뜻은 아닙니다.` : '이번 비교에서 주의 기준을 충족한 달은 없습니다.')
+  out['annual-plan'].evidence = [...new Set(careful.flatMap(row => row.evidence))]
+  for (const row of careful) {
+    out['annual-plan'].lines.push({id: 'annual-plan.' + row.date, en: detail(row, carefulReason(row)), ko: `${row.lines[0].ko} ${action(row).ko}`})
+  }
+  months.forEach((row, index) => {
+    const tag = needsCare(row) ? 'Extra care' : cleanGood.includes(row) ? 'Clearer support' : row.status === 'conditional-opening' ? 'Worth a small test' : 'Main focus'
+    const tagKo = needsCare(row) ? '주의' : cleanGood.includes(row) ? '비교적 나은 흐름' : row.status === 'conditional-opening' ? '작은 시도' : '중심 주제'
+    const main = needsCare(row) ? `${theme(row)} ${carefulReason(row)}` : theme(row)
+    out['month-' + (index + 1)] = {
+      lines: [{id: row.date + '.verdict', en: `${label(row)}: ${tag}: ${main}`, ko: `${tagKo}: ${row.lines[0].ko.replace(/^.*? — /u, '')}`}],
+      evidence: row.evidence,
+    }
   })
-  const supportBasis=good.length
-   ? `These are chart-based opportunities, not guaranteed lucky months. A separate caution check looks for relationship tension and added responsibilities. ${overlapNotes.length?overlapNotes.join(' '):'The caution check did not flag these selected months.'}`
-   : ''
-  const supportiveLead=cleanGood.length
-   ? `The clearest months to move a plan forward are ${labels(selected)}. ${supportBasis}`
-   : good.length
-    ? `The chart points to a possible opening in ${labels(good)}, but these months also carry added demands. Consider both before committing. ${overlapNotes.join(' ')}`
-   : selected.length
-    ? `No month stands out as especially supportive in this reading. This does not mean no opportunities will come up. Quieter work-and-relationship themes appear in ${labels(selected)}; they do not meet the check for a clear opening or added responsibilities.`
-    : 'No month stands out as especially supportive, and no quieter pattern is clear. This does not mean no opportunities will come up. Use the monthly notes to decide which commitments you can adjust.'
-  const supportiveLeadKo=cleanGood.length
-   ? `계획을 추진하기에 비교적 나은 흐름이 보이는 달은 ${koLabels(selected)}월입니다. 확정된 행운의 달이라는 뜻은 아닙니다. ${overlap.length?`${koLabels(overlap)}월에는 기회와 추가 부담이 함께 보이므로 둘 다 살펴보세요.`:'별도의 주의 기준에서도 이 달들의 부담이 두드러지지 않았습니다.'}`
-   : good.length
-    ? `차트에서 기회가 보이는 ${koLabels(good)}월에는 추가 부담도 함께 나타납니다. 결정하기 전에 두 흐름을 함께 살펴보세요.`
-   : selected.length
-    ? `뚜렷한 기회가 두드러지는 달은 없습니다. 그렇다고 기회가 없다는 뜻은 아닙니다. 상대적으로 차분한 일·관계 흐름은 ${koLabels(selected)}월에 나타나지만, 뚜렷한 기회 기준에는 해당하지 않습니다.`
-    : '뚜렷한 기회가 보이는 달도, 상대적으로 차분한 달도 없습니다. 그렇다고 기회가 없다는 뜻은 아닙니다. 월별 안내를 보고 조정할 약속을 확인하세요.'
-  put('annual-cycle-context',supportiveLead,supportiveLeadKo)
-  for(const [i,pick] of picks.entries())out['annual-cycle-context'].lines.push({id:'annual-cycle-context.pick-'+i,...pick})
-
-  const careReasons=key.map(row=>{
-   const caution=row.lines.find(line=>line.id.endsWith('.caution'))?.en
-   const area=row.lines.find(line=>line.id.endsWith('.area-context'))?.en
-   return `${labels([row])}: ${[area,caution].filter(Boolean).join(' ')}`
-  })
-  put('annual-plan',key.length?`Review ${careReasons.join(' ')} These are specific demands to plan around, not a forecast of a bad event.`:`No month meets the stated extra-care checks. That means no checked friction or added-demand signal stands out; it does not certify a risk-free year.`,key.length?`${koLabels(key)}은 각 달에 표시된 업무 주제와 부담을 확인합니다. 이는 나쁜 사건의 예측이 아니라 계획할 구체적인 요구입니다.`:'정해진 주의 기준을 충족한 달이 없습니다. 확인한 마찰이나 추가 부담 신호가 두드러지지 않는다는 뜻이지, 위험이 전혀 없다는 보장은 아닙니다.')
-  months.forEach((r,i)=>out['month-'+(i+1)]={lines:r.lines,evidence:r.evidence})
  }
  return out
 }

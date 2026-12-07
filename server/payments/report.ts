@@ -8,11 +8,11 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import DestinyCardArtwork from '../../src/components/report/destiny-card-artwork.ts'
 import { readFile } from 'node:fs/promises'
-import { PDFDocument, PDFName, PDFNumber, PDFNull, rgb, StandardFonts, pushGraphicsState, popGraphicsState, rectangle, clip, endPath } from 'pdf-lib'
+import { PDFDocument, PDFName, PDFNumber, PDFNull, PDFString, rgb, StandardFonts, pushGraphicsState, popGraphicsState, rectangle, clip, endPath } from 'pdf-lib'
 import fontkit from '@pdf-lib/fontkit'
 import { buildCompleteReading, REPORT_EDITION } from '../../packages/core/src/report/complete-reading.ts'
 import { buildBundleReading, buildCategoryReading } from '../../packages/core/src/report/category-readings.ts'
-import { buildDestinyCard } from '../../src/report/destiny-card.ts'
+import { buildDestinyCard, cardTextLines } from '../../src/report/destiny-card.ts'
 import { plainReadingText, readingTextParts } from '../../src/report/reading-text.ts'
 import { previewProduct } from '../../src/report/personal-products.ts'
 import { careerMoneyChartData } from '../../src/report/career-money-charts.ts'
@@ -38,6 +38,7 @@ export interface BuyerReport {
   cards: ReturnType<typeof buildDestinyCard>[]
   pdf: string
   featuredBasis?: { questionId: string; text: string }
+  nextSteps?: { label: string; text: string }[]
   careerFocus?: CareerFocus
   careerCharts?: ReturnType<typeof careerMoneyChartData>
   /** Internal delivery audit only; never presented as an objective accuracy guarantee. */
@@ -93,26 +94,46 @@ function pdfAnswerSummaries(report: BuyerReport): PdfAnswerSummary[] {
   return definitions.flatMap(question => found.has(question.id) ? [found.get(question.id)!] : [])
 }
 
-const SUMMARY_ROLES: Record<BuyerReport['kind'], { challenge: string; insight: string; glance: string[] }> = {
-  complete: { challenge: 'patterns', insight: 'q-turning-points', glance: ['personality', 'career', 'money', 'love'] },
-  career: { challenge: 'working-style', insight: 'career-plan', glance: ['two-work-layers', 'proof-of-skill', 'money-commitments', 'work-chapters'] },
-  compatibility: { challenge: 'q-conflict', insight: 'shared-week', glance: ['two-directions', 'q-love-language', 'chart-patterns', 'support-each-other'] },
-  year: { challenge: 'annual-plan', insight: 'q-year-focus', glance: ['annual-theme', 'annual-work', 'annual-money', 'annual-connections'] },
-  business: { challenge: 'delivery-capacity', insight: 'business-plan', glance: ['founder-style', 'offer-test', 'team-decisions', 'business-chapters'] },
-  wellbeing: { challenge: 'q-pressure', insight: 'q-balance-action', glance: ['everyday-pace', 'visible-elements', 'support-and-space', 'balance-week'] },
-  love: { challenge: 'love-friction', insight: 'love-outlook', glance: ['love-style', 'love-needs', 'love-attraction', 'love-patterns'] },
-  bundle: { challenge: 'collection-q3', insight: 'collection-q10', glance: ['collection-q1', 'collection-q4', 'collection-q7'] },
+const SUMMARY_ROLES: Record<BuyerReport['kind'], { glance: string[] }> = {
+  complete: { glance: ['personality', 'career', 'money', 'love'] },
+  career: { glance: ['two-work-layers', 'proof-of-skill', 'money-commitments', 'work-chapters'] },
+  compatibility: { glance: ['two-directions', 'q-love-language', 'chart-patterns', 'support-each-other'] },
+  year: { glance: ['annual-theme', 'annual-work', 'annual-money', 'annual-connections'] },
+  business: { glance: ['founder-style', 'offer-test', 'team-decisions', 'business-chapters'] },
+  wellbeing: { glance: ['everyday-pace', 'visible-elements', 'support-and-space', 'balance-week'] },
+  love: { glance: ['love-style', 'love-needs', 'love-attraction', 'love-patterns'] },
+  bundle: { glance: ['collection-q1', 'collection-q4', 'collection-q7'] },
+}
+
+/** End with concrete actions from this buyer's chart, not a second copy of the opening answers. */
+const NEXT_STEP_ROLES: Record<BuyerReport['kind'], readonly [string, string][]> = {
+  complete: [['Work', 'career'], ['Money', 'money'], ['Relationships', 'love'], ['Personal direction', 'personality']],
+  career: [['Work fit', 'two-work-layers'], ['Earnings', 'money-commitments'], ['Next move', 'career-plan'], ['Proof of skill', 'proof-of-skill']],
+  compatibility: [['Communication', 'love-language'], ['Shared routines', 'shared-week'], ['Handling friction', 'support-each-other'], ['Relationship needs', 'chart-patterns']],
+  year: [['Work priority', 'annual-theme'], ['Money', 'annual-money'], ['Relationships', 'annual-connections'], ['Work decisions', 'annual-work']],
+  business: [['Offer', 'offer-test'], ['Working with others', 'team-decisions'], ['Capacity', 'delivery-capacity'], ['Growth', 'business-plan']],
+  wellbeing: [['Under pressure', 'workload-rhythm'], ['Support', 'support-and-space'], ['Boundaries', 'balance-week'], ['Daily pace', 'everyday-pace']],
+  love: [['Relationships', 'love-needs'], ['Handling friction', 'love-friction'], ['Your next step', 'love-outlook']],
+  bundle: [['Work', 'two-work-layers'], ['Money', 'money-commitments'], ['Relationships', 'love-needs'], ['Year ahead', 'annual-theme']],
+}
+function nextSteps(chapters: { id: string; tryThis: string }[], kind: BuyerReport['kind']) {
+  const actions = new Map(chapters.map(chapter => [chapter.id, chapter.tryThis]))
+  const seen = new Set<string>()
+  return NEXT_STEP_ROLES[kind].flatMap(([label, id]) => {
+    const text = plainReadingText(actions.get(id) ?? '').trim()
+    const key = text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+    if (!text || seen.has(key) || /^(Compare the stated pattern|Use the visible count)/i.test(text)) return []
+    seen.add(key)
+    return [{label, text}]
+  }).slice(0, 3)
+}
+function displayRecipient(value?: string) {
+  const name = value?.trim().normalize('NFC')
+  return name && /\p{L}/u.test(name) && /^[\p{L}\p{M} .’'-]+$/u.test(name) ? name : undefined
 }
 
 function firstSentence(value: string): string {
   return value.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? value
-}
-
-function collectionFinalInsight(value: string): string {
-  const sentence = firstSentence(value)
-  const match = /^Your chart points to a clear theme: your (.+?)-centred work and need for (.+?) both matter in the life you build\./i.exec(sentence)
-  if (!match) return sentence
-  return `Your path is shaped by two personal themes: ${match[1]} at work, and the need for ${match[2]} in close relationships.`
 }
 
 /** Keep authored emphasis even though the saved plain-text report omits Markdown. */
@@ -137,13 +158,16 @@ async function prepareReport(input: OrderInput, orderId: string, referenceYear: 
   const calculationVerified = calculationVerification.status === 'verified' && (!second || second.verification.status === 'verified')
   let text: string, documents: string[], source: unknown, answerProvenance: AnswerProvenance[] | undefined
   let careerCharts: ReturnType<typeof careerMoneyChartData> | undefined
+  let steps: BuyerReport['nextSteps']
   if (input.kind === 'complete') {
     const reading = buildCompleteReading(a, referenceYear, first.audit)
+    steps = nextSteps(reading.chapters, input.kind)
     answerProvenance = buildAnswerProvenance('complete', reading.chapters)
     source = reading; documents = [previewProduct('complete').title]; text = applyBuyerQuestions(reading.fullText.replace('THE FATE KEY · ' + reading.title + '\n\n', 'THE FATE KEY · ' + documents[0] + '\n\n'), 'complete', reading.chapters, reading.periods, 'standalone', [], Object.fromEntries(productQuestions('complete').map(question => [question.id, question.title])))
   } else if (input.kind === 'bundle') {
     if (!b) throw new Error('Missing second chart')
     const reading = buildBundleReading(a, b, Number(input.periodStart?.slice(0, 4) ?? input.year!), referenceYear, input.periodStart, input.periodTimezone)
+    steps = nextSteps([...reading.career.chapters, ...reading.love.chapters, ...reading.annual.chapters], input.kind)
     const chapter = (chapters: typeof reading.complete.chapters, id: string) => {
       const found = chapters.find(item => item.id === id)
       if (!found) throw new Error(`Missing collection answer source: ${id}`)
@@ -170,6 +194,7 @@ async function prepareReport(input: OrderInput, orderId: string, referenceYear: 
     text = reading.fullText.replace('THE FATE KEY · ' + reading.title + '\n\n', 'THE FATE KEY · ' + documents[0] + '\n\n')
   } else {
     const reading = buildCategoryReading(input.kind, a, { second: b, year: Number(input.periodStart?.slice(0, 4) ?? input.year ?? referenceYear), ...(input.periodStart ? { periodStart: input.periodStart } : {}), ...(input.periodTimezone ? { periodTimezone: input.periodTimezone } : {}) })
+    steps = nextSteps(reading.chapters, input.kind)
     if (input.kind === 'career') careerCharts = careerMoneyChartData(a, referenceYear)
     answerProvenance = buildAnswerProvenance(input.kind, reading.chapters)
     source = reading; documents = [previewProduct(input.kind).title]; text = applyBuyerQuestions(reading.fullText.replace('THE FATE KEY · ' + reading.title + '\n\n', 'THE FATE KEY · ' + documents[0] + '\n\n'), input.kind, reading.chapters, [], 'standalone', careerCharts?.years, Object.fromEntries(productQuestions(input.kind).map(question => [question.id, question.title])))
@@ -181,11 +206,12 @@ async function prepareReport(input: OrderInput, orderId: string, referenceYear: 
     text = text.replace(heading + '\n\n', heading + '\n\nReport ID: ' + certificate.number + '\n\n')
   }
   if (input.kind === 'bundle') text = text.replace('THE FATE KEY · ' + documents[0] + '\n\n', 'THE FATE KEY · ' + documents[0] + '\n\nCollection ID: ' + reference + '\n\nReport ID: ' + certificates[0].number + '\n\n')
+  const recipientName = displayRecipient(input.recipientName)
   const report: BuyerReport = {
     title: previewProduct(input.kind).title, kind: input.kind, edition: REPORT_EDITION, reference, certificates,
-    ...(input.recipientName ? { recipientName: input.recipientName } : {}),
+    ...(recipientName ? { recipientName } : {}), ...(steps?.length ? { nextSteps: steps } : {}),
     issuedAt: new Date().toISOString(), text: customerDeliveryText(plainReadingText(text).replaceAll('Person A', 'You').replaceAll('Person B', 'Your partner'), input.kind !== 'career' && input.kind !== 'bundle'), emphasis: reportEmphasis(source), documents,
-    cards: [buildDestinyCard(input.first, input.recipientName ?? ''), ...(input.second ? [buildDestinyCard(input.second, 'Your partner')] : [])], pdf: '',
+    cards: [buildDestinyCard(input.first, recipientName ?? ''), ...(input.second ? [buildDestinyCard(input.second, 'Your partner')] : [])], pdf: '',
     ...(hasFeaturedQuestion(input.kind) ? { featuredBasis: {
       questionId: FEATURED_QUESTION[input.kind],
       text: featuredAnswerBasis(input.kind, a, Number(input.periodStart?.slice(0, 4) ?? input.year ?? referenceYear), b),
@@ -268,25 +294,50 @@ async function reportPdf(report: BuyerReport, emphasis: string[], mode: 'test' |
   const letterStationery = await pdf.embedJpg(await readFile(new URL('./assets/fate-letter-stationery.jpg', import.meta.url)))
   const envelopeCover = await pdf.embedJpg(await readFile(new URL('./assets/fate-letter-envelope-cover.jpg', import.meta.url)))
   const display = await pdf.embedFont(StandardFonts.TimesRoman)
-  const italic = await pdf.embedFont(StandardFonts.TimesRomanItalic)
-  const cardFontBytes = await readFile(new URL('./assets/NotoSansSC-Report.ttf', import.meta.url))
-  const cardFontCss = `@font-face{font-family:FateCard;src:url(data:font/ttf;base64,${cardFontBytes.toString('base64')})}`
+  const zodiacFont = await pdf.embedFont(await readFile(new URL('./assets/DejaVu-Zodiac.ttf', import.meta.url)), { subset: true })
   pdf.setTitle(report.title + ' | THE FATE KEY')
   pdf.setAuthor('THE FATE KEY')
   pdf.setSubject((mode === 'test' ? 'Private Sandbox purchase report - ' : 'Purchased report - ') + report.edition + (report.reference ? ' | ' + report.reference : ''))
   const cjkSupported = new Set(font.getCharacterSet())
   const englishSupported = new Set(englishRegular.getCharacterSet())
-  const supported = new Set([...cjkSupported, ...englishSupported])
-  const paragraphFont = (text: string, bold = false) => Array.from(text).every(c => englishSupported.has(c.codePointAt(0)!))
-    ? (bold ? englishBold : englishRegular)
-    : font
-  const clean = (text: string) => Array.from(text.replace(/\*\*/g, '').replace(/[\u2010-\u2015]/g, '-').replace(/[\u2018\u2019]/g, "'"))
-    .map(c => supported.has(c.codePointAt(0)!) ? c : c === '\t' ? ' ' : '?').join('')
+  const boldSupported = new Set(englishBold.getCharacterSet())
+  const zodiacSupported = new Set(zodiacFont.getCharacterSet())
+  const supported = new Set([...cjkSupported, ...englishSupported, ...zodiacSupported])
+  const faceFor = (character: string, bold = false) => {
+    const code = character.codePointAt(0)!
+    return bold && boldSupported.has(code) ? englishBold
+      : englishSupported.has(code) ? englishRegular
+      : zodiacSupported.has(code) ? zodiacFont : font
+  }
+  const clean = (text: string) => Array.from(text.normalize('NFC').replace(/\*\*/g, '').replace(/[‐-―]/g, '-').replace(/[‘’]/g, "'"))
+    .map(c => supported.has(c.codePointAt(0)!) ? c : /\s/u.test(c) ? ' ' : '').join('')
+  const shape = (text: string, bold = false) => {
+    const result: {text: string; face: typeof font}[] = []
+    for (const c of text) {
+      const face = faceFor(c, bold), previous = result.at(-1)
+      if (previous?.face === face) previous.text += c
+      else result.push({text: c, face})
+    }
+    return result
+  }
+  const supportedName = (name?: string) => name && Array.from(name).every(c => supported.has(c.codePointAt(0)!)) ? name : undefined
+  const fittedText = (text: string, x: number, yy: number, max: number, nominal: number, color: ReturnType<typeof rgb>, bold = false) => {
+    const runs = shape(clean(text), bold)
+    const unit = runs.reduce((w, run) => w + run.face.widthOfTextAtSize(run.text, 1), 0)
+    if (!unit) return
+    const size = Math.min(nominal, max / unit)
+    let left = x - unit * size / 2
+    for (const run of runs) {
+      page.drawText(run.text, {x: left, y: yy, font: run.face, size, color})
+      left += run.face.widthOfTextAtSize(run.text, size)
+    }
+  }
   const phrases = [...new Set(emphasis.map(clean))].sort((a, b) => b.length - a.length)
   const emphasisPattern = phrases.length ? new RegExp(phrases.map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g') : undefined
   const W = 595.28, H = 841.89
   // Moonlit Envelope (70%) + Antique Scroll Letter (30%): shared by every paid PDF.
   const night = rgb(.065, .092, .155), gold = rgb(.68, .54, .32), paper = rgb(.982, .963, .925)
+  const headingInk = rgb(.43, .30, .15)
   const ink = rgb(.17, .20, .25), muted = rgb(.36, .38, .41)
   const parchmentEdge = rgb(.85, .79, .68)
   let page = pdf.addPage([W, H]), y = 748
@@ -385,19 +436,32 @@ async function reportPdf(report: BuyerReport, emphasis: string[], mode: 'test' |
       }
       y -= size * (compact ? 1.35 : 1.65); runs = []; width = 0
     }
+    const append = (chunk: string, bold: boolean, face: typeof font) => {
+      const previous = runs.at(-1)
+      if (previous?.bold === bold && previous.face === face) previous.text += chunk
+      else runs.push({text: chunk, bold, face})
+      width += face.widthOfTextAtSize(chunk, size)
+    }
     for (const part of parts) {
       for (const token of part.text.match(/\S+|\s+/g) ?? []) {
         if (!width && !token.trim()) continue
-        const tokenFace = paragraphFont(token, part.bold)
-        const tokenWidth = tokenFace.widthOfTextAtSize(token, size)
+        const segments = shape(token, part.bold)
+        const tokenWidth = segments.reduce((w, run) => w + run.face.widthOfTextAtSize(run.text, size), 0)
         if (width + tokenWidth > textWidth && width) {
           flush()
           if (!token.trim()) continue
         }
-        const previous = runs.at(-1)
-        if (previous?.bold === part.bold && previous.face === tokenFace) previous.text += token
-        else runs.push({ text: token, bold: part.bold, face: tokenFace })
-        width += tokenWidth
+        for (const run of segments) {
+          const span = run.face.widthOfTextAtSize(run.text, size)
+          if (span <= textWidth) {
+            if (width && width + span > textWidth) flush()
+            append(run.text, part.bold, run.face)
+          }
+          else for (const character of run.text) {
+            if (width + run.face.widthOfTextAtSize(character, size) > textWidth && width) flush()
+            append(character, part.bold, run.face)
+          }
+        }
       }
     }
     flush(); y -= compact ? 3 : 9
@@ -420,9 +484,9 @@ async function reportPdf(report: BuyerReport, emphasis: string[], mode: 'test' |
   centre(report.kind === 'bundle' ? '10 PERSONAL ANSWERS' : '7 PERSONAL ANSWERS', 92, 7.5, muted, font)
   centre(mode === 'test' ? 'SANDBOX TEST / No real payment charged' : 'YOUR PRIVATE READING', 81, 6.5, muted, font)
   addPage()
-  const greeting = report.recipientName ? clean(`Dear ${report.recipientName},`) : 'Dear reader,'
-  const greetingSize = Math.min(27, (W - 108) / font.widthOfTextAtSize(greeting, 1))
-  centre(greeting, 620, greetingSize, ink, report.recipientName ? font : italic); y = 568
+  const namedRecipient = supportedName(report.recipientName)
+  if (namedRecipient) fittedText(`Dear ${namedRecipient},`, W / 2, 620, W - 108, 27, ink)
+  y = namedRecipient ? 568 : 611
   const answerSummaries = pdfAnswerSummaries(report)
   const careerFocus = report.kind === 'career' && report.careerFocus ? CAREER_FOCUS[report.careerFocus] : undefined
   const focusedAnswer = careerFocus ? answerSummaries.find(answer => answer.id === careerFocus.questionId) : undefined
@@ -476,6 +540,15 @@ async function reportPdf(report: BuyerReport, emphasis: string[], mode: 'test' |
   }
   const pdfText = shortPdfAppendix(report.text)
   const blocks = pdfText.split(/\n+/).map(block => block.trim()).filter(Boolean)
+  const isMonthHeading = (value: string) => /^(?:January|February|March|April|May|June|July|August|September|October|November|December) (?:19|20|21)\d{2}$/u.test(value)
+  for (let i = blocks.length - 1; i > 0; i--) {
+    if (!isMonthHeading(blocks[i])) continue
+    const [theme, money, home, action, caution] = blocks.slice(i + 1, i + 6)
+    if (theme && money?.startsWith('Money: ') && home?.startsWith('At home: ')
+      && action?.startsWith('Practical point: ') && caution?.startsWith('Main caution: ')) {
+      blocks.splice(i + 1, 5, theme, action, caution, money, home)
+    }
+  }
   let answerTextNext = false
   for (const [blockIndex, block] of blocks.entries()) {
     const value = block.trim()
@@ -484,7 +557,45 @@ async function reportPdf(report: BuyerReport, emphasis: string[], mode: 'test' |
       const definition = questionDefinitions.find(question => question.title === value.slice('Question: '.length).trim())
       if (definition && !questionDestinations.has(definition.id)) questionDestinations.set(definition.id, { page, y: y - 2 })
     }
+    const sourceUrl = value.match(/(?:^|: )(https:\/\/\S+)$/u)
+    if (sourceUrl) {
+      const url = new URL(sourceUrl[1])
+      if (url.protocol !== 'https:') continue
+      if (y < 103) addPage()
+      const prefix = value.slice(0, sourceUrl.index).trim()
+      const label = prefix || (url.hostname === 'www.korea.net' ? 'Read the source on Korea.net'
+        : url.hostname.endsWith('.wikisource.org') ? 'Read the source on Wikisource' : `Read the source on ${url.hostname}`)
+      const rowY = y, linkPage = page
+      paragraph(label, 11.2, rgb(.22, .32, .48), false, true)
+      const link = pdf.context.obj({
+        Type: PDFName.of('Annot'), Subtype: PDFName.of('Link'),
+        Rect: [textX, rowY - 3, Math.min(W - textX, textX + englishRegular.widthOfTextAtSize(label, 11.2)), rowY + 11],
+        Border: [0, 0, 0], A: { S: PDFName.of('URI'), URI: PDFString.of(url.href) },
+      })
+      linkPage.node.addAnnot(pdf.context.register(link))
+      continue
+    }
     if (/^THE FATE KEY · /.test(value)) inAppendix = false
+    if (value === 'Your Twelve Months') {
+      addPage()
+      paragraph('Your 12-Month Planner', 24, headingInk, false, true)
+      paragraph('Clearer support means a stronger match for a specific activity. A small test is a weaker signal; extra care means checking the terms before committing.', 12.5, muted)
+      const rows = blocks.slice(blockIndex + 1).flatMap((month, i, rest) => {
+        const tag = rest[i + 1]?.match(/^(?:[A-Za-z]+ \d{4}: )?(Clearer support|Worth a small test|Extra care|Main focus):/u)?.[1]
+        return isMonthHeading(month) && tag ? [{month, tag}] : []
+      })
+      if (rows.length !== 12) throw new Error('Forecast planner requires twelve classified months')
+      for (const row of rows) paragraph(`${row.month}  ·  ${row.tag}`, 13.1, row.tag === 'Extra care' ? headingInk : ink, false, true, true)
+      addPage()
+      paragraph('Your Twelve Months', 22, headingInk, false, true)
+      continue
+    }
+    if (isMonthHeading(value)) {
+      if (y < 330) addPage()
+      y -= 8
+      paragraph(value, 18, ink, false, true, true)
+      continue
+    }
     if (value === 'Calculation notes') { inAppendix = true; if (y < 650) addPage() }
     // A two-person header must not consume the space reserved for five key answers.
     if (value === 'Your reading at a glance') {
@@ -513,7 +624,7 @@ async function reportPdf(report: BuyerReport, emphasis: string[], mode: 'test' |
         // customer answer, not a later appendix copy.
         if (!tocDestinations.has(destinationTitle)) tocDestinations.set(destinationTitle, { page, y: y - 10 })
       }
-      y -= 10; paragraph(value, 16, gold); y -= 5
+      y -= 10; paragraph(value, 16, headingInk); y -= 5
     } else {
       const toc = tocRowsRemaining > 0 && value.includes(' — ')
       const rowBaseline = y
@@ -580,18 +691,35 @@ async function reportPdf(report: BuyerReport, emphasis: string[], mode: 'test' |
     .then(bytes => 'data:image/png;base64,' + bytes.toString('base64'))
   for (const [index, card] of report.cards.entries()) {
     addPage()
+    const labels = { personal: 'MY PERSONAL KEY', element: 'ELEMENT', zodiac: 'ZODIAC', numbers: 'MY NUMBERS', colour: 'MY COLOUR', watermark: mode === 'test' ? 'SANDBOX EDITION' : 'PERSONAL EDITION' }
     const svg = renderToStaticMarkup(createElement(DestinyCardArtwork, {
-      card, id: `issued-card-${index}`, artworkHref: await cardArtData, keyHref: await cardKeyData, preview: false, showStem: false,
-      fontFamily: 'FateCard, sans-serif',
-      labels: { personal: 'MY PERSONAL KEY', element: 'ELEMENT', zodiac: 'ZODIAC', numbers: 'MY NUMBERS', colour: 'MY COLOUR', watermark: mode === 'test' ? 'SANDBOX EDITION' : 'PERSONAL EDITION' },
+      card, id: `issued-card-${index}`, artworkHref: await cardArtData, keyHref: await cardKeyData, preview: false, showStem: false, labels,
     }))
-    const svgWithCardFont = Buffer.from(svg.toString().replace(/<svg([^>]*)>/, `<svg$1><style>${cardFontCss} text{font-family:FateCard,sans-serif}</style>`))
-    const raster = await sharp(svgWithCardFont).resize(1080, 1350)
+    // Rasterize the illustration only. SVG font loading in librsvg depends on
+    // host fonts. Draw all labels as selectable text with fonts in the PDF.
+    const raster = await sharp(Buffer.from(svg.replace(/<text\b[^>]*>[\s\S]*?<\/text>/gu, ''))).resize(1080, 1350)
       .flatten({ background: { r: 250, g: 245, b: 232 } }).jpeg({ quality: 94, chromaSubsampling: '4:4:4' }).toBuffer()
     const cardImage = await pdf.embedJpg(raster)
-    page.drawImage(cardImage, { x: 72.64, y: 120, width: 450, height: 562.5 })
-    const caption = clean(`${card.stem} · ${card.daySymbol.toUpperCase()}`), captionSize = 25 * 450 / 1080
-    page.drawText(caption, { x: (W - font.widthOfTextAtSize(caption, captionSize)) / 2, y: 120 + (1350 - 862) * 450 / 1080, size: captionSize, font, color: rgb(.91, .75, .45) })
+    const scale = 450 / 1080, left = 72.64, base = 120
+    page.drawImage(cardImage, { x: left, y: base, width: 450, height: 562.5 })
+    const cream = rgb(.98, .93, .80), brass = rgb(.91, .75, .45)
+    const cardText = (value: string, x: number, yy: number, size: number, max = 850, color = cream, bold = false) =>
+      fittedText(value, left + x * scale, base + (1350 - yy) * scale, max * scale, size * scale, color, bold)
+    cardText('THE FATE KEY', 540, 78, 28, 850, brass, true)
+    cardText(labels.personal, 540, 129, 22)
+    cardText(supportedName(card.displayName) ?? 'Your Personal Key', 540, 203, 61, 850, cream, true)
+    cardText(card.title, 540, 252, 35, 850, brass)
+    if (card.birthDate) cardText(card.birthDate, 540, 285, 21)
+    cardText(`${card.stem} · ${card.daySymbol.toUpperCase()}`, 540, 862, 25, 850, brass)
+    for (const [col, label] of [[210, labels.element], [430, labels.zodiac], [650, labels.numbers], [870, labels.colour]] as const)
+      cardText(label, col, 947, 19, 185, brass, true)
+    cardText(card.element.toUpperCase(), 210, 1007, 34, 185)
+    cardText(`${card.zodiac.symbol} ${card.zodiac.name}`, 430, 1006, 34, 185)
+    cardText(card.numbers.join(' · '), 650, 1011, 49, 185)
+    cardText(card.colors[0].name, 870, 1051, 23, 185)
+    for (const [lineIndex, line] of cardTextLines(card.sentence).entries()) cardText(line, 540, 1127 + lineIndex * 45, 37)
+    cardText('thefatekey.com', 540, 1260, 26, 850, brass)
+    cardText(labels.watermark, 540, 1300, 18, 850, brass)
     y = 91
     paragraph('A personal keepsake. Symbolic colours and numbers are cultural associations.', 9, muted)
   }
@@ -606,21 +734,14 @@ async function reportPdf(report: BuyerReport, emphasis: string[], mode: 'test' |
   if (glanceAnswers.length < 3) throw new Error(`PDF summary needs at least three distinct answers: ${report.kind}`)
   centre(report.kind === 'bundle' ? 'Your Life in One View' : 'Your Personal Summary', 615, 23, ink, display)
   y = 578
-  paragraph('Your Answers at a Glance', 13, gold, false, true)
-  for (const answer of glanceAnswers) paragraph(`${String(questionDefinitions.find(question => question.id === answer.id)?.order ?? '').padStart(2, '0')}  ${answer.title}  ${firstSentence(answer.answer)}`, 10.4, ink, true, true)
-  paragraph('Your Biggest Strength', 13, gold, false, true)
-  paragraph(report.cards[0].sentence, 10.4, ink, true, true)
-  const challenge = answerById.get(summaryRoles.challenge)
-  const insight = answerById.get(summaryRoles.insight)
-  if (!challenge || !insight) throw new Error(`PDF summary role is not mapped to a generated answer: ${report.kind}`)
-  const insightText = report.kind === 'bundle'
-    ? collectionFinalInsight(insight.answer)
-    : firstSentence(insight.answer)
-  paragraph('Your Main Challenge', 13, gold, false, true)
-  paragraph(firstSentence(challenge.answer), 10.4, ink, true, true)
-  paragraph('Your Most Important Insight', 13, gold, false, true)
-  paragraph(insightText, 10.4, ink, true, true)
-  paragraph('How Your Destiny Card Connects', 13, gold, false, true)
+  paragraph('Your Next Steps', 14, headingInk, false, true)
+  const priorityActions = report.nextSteps?.length ? report.nextSteps : glanceAnswers.map(answer => ({label: answer.title, text: answer.practicalCheck ?? firstSentence(answer.answer)}))
+  for (const [index, action] of priorityActions.entries()) {
+    paragraph(`${index + 1}. ${action.label}`, 12, ink, false, true, true)
+    paragraph(action.text, 11.7, ink, false, true)
+    y -= 9
+  }
+  paragraph('How Your Destiny Card Connects', 13, headingInk, false, true)
   paragraph(`The card's ${report.cards[0].title.replace(/^The\s+/i, '')} theme uses ${report.cards[0].element}. Its line, “${report.cards[0].sentence},” echoes a personal theme explored in the answers above; it adds no separate prediction.`, 10.2, ink, false, true)
   // The closing seal rests on an antique stationery ribbon.
   const sealY = 112

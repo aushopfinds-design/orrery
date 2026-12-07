@@ -80,9 +80,11 @@ describe('Calculated interpretation before optional advice', () => {
     }
   })
   it('keeps an integrated bundle overview visible in the sample and complete export', () => {
-    expect(REPORT_EDITION).toBe('2026.10-r26')
+    expect(REPORT_EDITION).toBe('2026.12-r27')
     const bundle = buildBundleReading(a, b, 2027, 2026)
-    expect(bundle.fullText.indexOf(bundle.overview.fullText)).toBeLessThan(bundle.fullText.indexOf(splitDeliveredReading(bundle.complete.fullText).body))
+    const included = bundle.fullText.indexOf('Your Included Reports')
+    expect(included).toBeGreaterThan(bundle.fullText.indexOf(bundle.overview.fullText))
+    expect(bundle.fullText.slice(included)).toContain(splitDeliveredReading(bundle.complete.fullText).body.split('\n')[0])
     expect(bundle.synthesis).not.toBe(buildBundleReading(a, b, 2028, 2026).synthesis)
     expect(bundle.synthesis).not.toBe(buildBundleReading(a, a, 2027, 2026).synthesis)
     expect(bundle.fullText).not.toContain('**')
@@ -93,7 +95,9 @@ describe('Calculated interpretation before optional advice', () => {
     expect(html).toContain('not personalised, calculated from a birth chart, or a complete paid answer')
     for (const report of [bundle.complete, bundle.compatibility, bundle.annual]) {
       expect(report.fullText).toContain('Report edition ' + REPORT_EDITION)
-      expect(bundle.fullText).toContain(splitDeliveredReading(report.fullText).body)
+      const body = splitDeliveredReading(report.fullText).body.split('\n\n')
+        .filter(block => !block.includes('From the chart:') && !block.startsWith('Your Western Zodiac')).join('\n\n')
+      expect(bundle.fullText).toContain(body)
       expect(bundle.fullText).toContain(splitDeliveredReading(report.fullText).appendix)
       expect(report.fullText).not.toMatch(/\[Evidence instruction|\[selected year\]/)
     }

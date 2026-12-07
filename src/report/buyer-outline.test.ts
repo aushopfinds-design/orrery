@@ -73,8 +73,12 @@ describe('Buyer questions, not a repeated six-part technical template', () => {
     const report = buildCategoryReading('year', a, { year: 2027 })
     const supportive = report.chapters.find(c => c.id === 'annual-cycle-context')!
     const selected = purchaseMonths(a,2027).filter(p => ['conditional-opening','opening-with-caution','conditional-support'].includes(p.status))
-    if (!selected.length) expect(supportive.lead).toContain('None of the twelve monthly comparisons establishes a supported opening')
-    for (const point of selected) expect(supportive.evidence.join(' ')).toContain(point.date)
+    if (!selected.length) expect(supportive.lead).toContain('No month has a clear support signal')
+    for (const month of supportive.paragraphs.filter(line => /^[A-Z][a-z]+ 20\d{2}:/u.test(line))) {
+      const point = selected.find(row => month.startsWith(new Date(row.date + 'T12:00:00Z').toLocaleDateString('en-GB', {month: 'long', year: 'numeric', timeZone: 'UTC'})))
+      expect(point).toBeDefined()
+      expect(supportive.evidence.join(' ')).toContain(point!.date)
+    }
     expect(report.months).toHaveLength(12)
   })
   it('does not call quieter monthly themes supportive openings when none pass the full check', () => {
@@ -82,8 +86,8 @@ describe('Buyer questions, not a repeated six-part technical template', () => {
     const answer = report.chapters.find(chapter => chapter.id === 'annual-cycle-context')!.lead
     expect(answer).toContain('No month stands out as especially supportive in this reading.')
     expect(answer).not.toMatch(/conditional activity openings|combined conditions/)
-    expect(answer).toContain('This does not mean no opportunities will come up.')
-    expect(answer).toContain('do not meet the check for a clear opening')
+    expect(answer).toContain('worth a small test')
+    expect(answer).toContain('not a big commitment')
   })
   it('puts each selected month’s chart reason in the customer answer, including unknown-time charts', () => {
     for (const fixture of [CATEGORY_SCENARIOS[0], CATEGORY_SCENARIOS[2]]) {
@@ -98,7 +102,7 @@ describe('Buyer questions, not a repeated six-part technical template', () => {
       expect(answer).toContain('Answer:')
       expect(answer).toContain(firstMonthDetail.split(/(?<=[.!?])\s/u)[0])
       expect(answer).toMatch(/\n\nAnswer: [^\n]+/u)
-      expect(answer).not.toContain('Answer detail:')
+      expect(answer).toContain('Answer detail: ' + firstMonthDetail.split(/(?<=[.!?])\s/u)[0])
     }
   })
   it('answers work and money questions while keeping career and business topics separate', () => {
@@ -329,7 +333,7 @@ describe('Buyer questions, not a repeated six-part technical template', () => {
     ]
     const source = chapters.map(chapter => deliveredChapter(chapter).join('\n\n')).join('\n\n')
     const report = applyBuyerQuestions(source, 'year', chapters)
-    expect(report).toContain('Question: What should I focus on most this year?\n\nAnswer: Your main work priority this year is the annual chart theme of specialist knowledge and independent thought. Give a difficult question a defined scope and a point at which to decide.')
+    expect(report).toContain('Question: What should I focus on most this year?\n\nAnswer: Your main work priority this year is specialist knowledge and independent thought. Give a difficult question a defined scope and a point at which to decide.')
   })
 
   it('keeps the annual priority chart-grounded when birth time is unknown', () => {
@@ -339,7 +343,7 @@ describe('Buyer questions, not a repeated six-part technical template', () => {
       const report = applyBuyerQuestions(reading.fullText, 'year', reading.chapters)
       const annualWorkTheme = reading.chapters.find(chapter => chapter.id === 'annual-theme')!.lead.match(/(?:the chart points to|clearest work theme is:)\s*(.+?)(?:\s+at work;|\s+In close relationships,)/iu)?.[1]
       expect(annualWorkTheme).toBeTruthy()
-      expect(report).toContain(`Your main work priority this year is the annual chart theme of ${annualWorkTheme}.`)
+      expect(report).toContain(`Your main work priority this year is ${annualWorkTheme}.`)
       expect(report).toContain('Give a difficult question a defined scope and a point at which to decide.')
       const focusAnswer = report.split('Question: What should I focus on most this year?')[1].split('\n\n')[1]
       expect(focusAnswer).not.toMatch(/hour pillar|hour sign|active decade cycle/i)

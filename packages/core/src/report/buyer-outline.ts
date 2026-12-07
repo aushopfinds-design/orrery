@@ -171,7 +171,7 @@ export function applyBuyerQuestions(text: string, kind: BuyerOutlineKind, chapte
         lead = annualTheme?.tryThis ?? chapter.tryThis
         const annualWorkTheme = annualTheme?.lead.match(/(?:the chart points to|clearest work theme is:)\s*(.+?)(?:\s+at work;|\s+In close relationships,)/iu)?.[1]?.trim()
         if (annualWorkTheme) {
-          lead = `Your main work priority this year is the annual chart theme of ${annualWorkTheme}. ${lead}`
+          lead = `Your main work priority this year is ${annualWorkTheme}. ${lead}`
         }
         // Make the answer a clear, self-contained takeaway rather than
         // repeating the same "focus" wording in the next sentence.
@@ -194,10 +194,8 @@ export function applyBuyerQuestions(text: string, kind: BuyerOutlineKind, chapte
         paragraphs = []
         chapter.paragraphs.forEach(line => used.add(line))
       } else if (kind === 'year' && question.role === 'caution-months') {
-        // Keep the month list and its plain limit; the monthly chapters hold
-        // each month's detailed themes.
-        lead = chapter.lead.split(/(?<=[.!?])\s/u).slice(0, 2).join(' ')
-        paragraphs = []
+        const details = chapter.paragraphs.filter(line => /^[A-Z][a-z]+ (?:19|20|21)\d{2}:/u.test(line)).slice(0, 3)
+        paragraphs = [details.slice(0, Math.ceil(details.length / 2)).join('\n'), details.slice(Math.ceil(details.length / 2)).join('\n')].filter(Boolean)
         chapter.paragraphs.forEach(line => used.add(line))
       } else if (kind === 'year' && question.role === 'money-theme') {
         const annualBasis = chapter.paragraphs[0]
@@ -213,16 +211,8 @@ export function applyBuyerQuestions(text: string, kind: BuyerOutlineKind, chapte
         paragraphs = chapter.paragraphs.slice(0, 1)
         chapter.paragraphs.forEach(line => used.add(line))
       } else if (kind === 'year' && question.role === 'supportive-months') {
-        lead = lead.replace(/\s+A separate caution check[\s\S]*?selected months\.?/iu, '')
-        const monthDetails = chapter.paragraphs
-          .flatMap(line => line.split(/(?<=\.)\s+(?=[A-Z][a-z]+ 20\d{2}:)/u))
-          .filter(line => /^[A-Z][a-z]+ 20\d{2}:/u.test(line))
-          .slice(0, 3)
-        // Keep each selected month's chart theme inside the answer itself.
-        // A separate “Answer detail” made the customer-facing first answer
-        // list dates without showing why those months differ.
-        if (monthDetails.length) lead = `${lead} ${monthDetails.join(' ')}`
-        paragraphs = []
+        const details = chapter.paragraphs.filter(line => /^[A-Z][a-z]+ (?:19|20|21)\d{2}:/u.test(line)).slice(0, 6)
+        paragraphs = [details.slice(0, Math.ceil(details.length / 2)).join('\n'), details.slice(Math.ceil(details.length / 2)).join('\n')].filter(Boolean)
         chapter.paragraphs.forEach(line => used.add(line))
       } else if (kind === 'business' && question.role === 'partner-fit') {
         paragraphs = chapter.paragraphs.slice(0, 1).map(line => line.split(/(?<=[.!?])\s/u)[0])

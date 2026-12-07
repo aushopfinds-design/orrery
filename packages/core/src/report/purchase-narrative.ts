@@ -1,4 +1,4 @@
-import { roleChoice, businessDivision, relationshipRepair, personalBoundary, personalBoundaryAction, monthlyFit } from './personalised-choices.ts'
+import { roleChoice, businessDivision, relationshipRepair, personalBoundary, personalBoundaryAction } from './personalised-choices.ts'
 import { sharedCareNeed } from './relationship-needs.ts'
 import { TEMPERAMENT_KO } from './temperament-ko.ts'
 import { temperamentDetail } from './report-extras.ts'
@@ -456,7 +456,21 @@ export function customerNarrative(plan:InterpretationPlan,targetedProduct01=true
   put('annual-money',[pair(`For ${windowLabel}, ${yg.money.en}`,`${windowLabel}에는 ${yg.money.ko}`),yi.money,moneyBasis(p),pair(moneyMonths.length?`The monthly comparisons with a direct earning-and-money theme are ${moneyMonths.map(x=>humanMonth(x.date)).join(', ')}. They identify financial activity, rather than profitable months.`:'None of the twelve monthly comparisons has a direct money theme. That does not predict no income or financial difficulty.',moneyMonths.length?`직접적인 재물 주제가 나타나는 월별 비교는 ${moneyMonths.map(x=>humanMonth(x.date)).join(', ')}입니다. 재정적인 활동을 가리키며 이익이 나는 달이라는 뜻은 아닙니다.`:'12개 월별 비교에 직접적인 재물 주제가 없습니다. 수입이 없거나 경제적으로 어렵다는 예측은 아닙니다.')],practicalMoney,moneyWatch)
   put('annual-connections',[pair(`For ${windowLabel}, your main relationship theme is this: ${yg.love.en.charAt(0).toLowerCase()}${yg.love.en.slice(1)}`,`${windowLabel}의 주요 관계 주제는 ${yg.love.ko}`),yi.love,closeNeed,closeFriction],undefined,relationshipWatch)
   put('annual-cycle-context',[],undefined,moneyWatch);put('annual-plan',[],undefined,yg.pressure)
-  plan.months.forEach((month,i)=>{const g=LANGUAGE[month.god],inr=LANGUAGE[month.innerGod],action=PERIOD_VOICE[month.god].action;put('month-'+(i+1),[monthlyFit(p,month),pair('Money: '+g.money.en.split(/(?<=[.!?])\s/)[0]+(month.god!==month.innerGod?` The accompanying theme is ${inr.name.en}; include that demand in the same decision.`:''),'재물: '+g.money.ko+(month.god!==month.innerGod?` 함께 나타나는 ${inr.name.ko}의 요구도 같은 판단에 포함합니다.`:'')),pair('At home: '+inr.love.en.split(/(?<=[.!?])\s/)[0]+(month.god!==month.innerGod?` Make room for this while dealing with ${g.name.en}.`:''),'사적인 관계: '+inr.love.ko+(month.god!==month.innerGod?` ${g.name.ko}을 다루는 동안 이 필요도 지킵니다.`:''))],pair(`In ${humanMonth(month.date)}, ${action.en[0].toLowerCase()+action.en.slice(1)}`,`${Number(month.date.slice(5,7))}월에는 ${action.ko}`),g.pressure)})
+  const usedMonthActions = new Set<string>()
+  plan.months.forEach((month, index) => {
+    const language = LANGUAGE[month.god], innerLanguage = LANGUAGE[month.innerGod]
+    const mainAction = PERIOD_VOICE[month.god].action
+    const otherAction = PERIOD_VOICE[month.innerGod].action
+    const action = usedMonthActions.has(mainAction.en) && !usedMonthActions.has(otherAction.en) ? otherAction : mainAction
+    usedMonthActions.add(action.en)
+    const money = language.money.en.split(/(?<=[.!?])\s/u)[0]
+    const home = innerLanguage.love.en.split(/(?<=[.!?])\s/u)[0]
+    put('month-' + (index + 1), [
+      pair('Money: ' + money, '재물: ' + language.money.ko),
+      pair('At home: ' + home, '사적인 관계: ' + innerLanguage.love.ko),
+    ], pair(`In ${humanMonth(month.date)}, ${action.en.charAt(0).toLowerCase() + action.en.slice(1)}`,
+      `${Number(month.date.slice(5,7))}월에는 ${action.ko}`), language.pressure)
+  })
 
  }
  if(plan.kind==='compatibility'){

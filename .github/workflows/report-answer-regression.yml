@@ -5,8 +5,12 @@ on:
     paths:
       - 'src/report/**'
       - 'src/lib/report-quality-gate.ts'
+      - 'packages/core/src/report/**'
+      - 'server/payments/assets/**'
+      - 'scripts/check-purchased-pdfs.py'
       - 'server/payments/report.ts'
       - 'server/payments/master-report-pdfs.test.ts'
+      - 'server/payments/purchased-pdf-render.test.ts'
       - 'scripts/compare-report-answers.ts'
       - 'docs/REPORT_QUALITY_STANDARD.md'
       - 'docs/report-regression-baseline/**'
@@ -15,8 +19,12 @@ on:
     paths:
       - 'src/report/**'
       - 'src/lib/report-quality-gate.ts'
+      - 'packages/core/src/report/**'
+      - 'server/payments/assets/**'
+      - 'scripts/check-purchased-pdfs.py'
       - 'server/payments/report.ts'
       - 'server/payments/master-report-pdfs.test.ts'
+      - 'server/payments/purchased-pdf-render.test.ts'
       - 'scripts/compare-report-answers.ts'
       - 'docs/REPORT_QUALITY_STANDARD.md'
       - 'docs/report-regression-baseline/**'
@@ -38,6 +46,12 @@ jobs:
         env:
           FATE_MASTER_PDF_OUTPUT: docs/generated-pdfs/report-regression
         run: bun run report:regression
+      - name: Check production-mode generation without a charge
+        run: bun run test server/payments/purchased-pdf-render.test.ts
+      - name: Verify real PDF text and rendering prerequisites
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y poppler-utils
+          python3 scripts/check-purchased-pdfs.py docs/generated-pdfs/report-regression
       - name: Compare every question answer with the reviewed baseline
         run: bun scripts/compare-report-answers.ts docs/report-regression-baseline/answers.json docs/generated-pdfs/report-regression/answers.json docs/generated-pdfs/report-regression/comparison.md
       - name: Upload all PDFs, answers, and comparison
