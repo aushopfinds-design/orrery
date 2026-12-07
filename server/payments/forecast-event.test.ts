@@ -7,9 +7,9 @@ const forecast = LIVE_CATALOG.year!
 const product = { id: forecast.product, active: true, livemode: true, metadata: { report_kind: 'year' }, default_price: forecast.price }
 const regular = { id: forecast.price, product, livemode: true, currency: 'usd', unit_amount: 1099, tax_behavior: 'inclusive', type: 'one_time' } as unknown as Stripe.Price
 const promo = { ...regular, id: 'price_inlineFixture', unit_amount: FORECAST_EVENT_CENTS }
-describe('2027 Forecast 30-minute event', () => {
-  it('opens exactly 30 minutes for live Forecast only and automatically reverts', () => {
-    expect(FORECAST_EVENT_END-FORECAST_EVENT_START).toBe(30 * 60 * 1000)
+describe('2027 Forecast 5-minute event', () => {
+  it('opens exactly 5 minutes for live Forecast only and automatically reverts', () => {
+    expect(FORECAST_EVENT_END-FORECAST_EVENT_START).toBe(5 * 60 * 1000)
     expect(currentStorePrice('year', true, FORECAST_EVENT_START - 1)).toBe(1099)
     expect(currentStorePrice('year', true, FORECAST_EVENT_START)).toBe(100)
     expect(currentStorePrice('year', true, FORECAST_EVENT_END - 1)).toBe(100)

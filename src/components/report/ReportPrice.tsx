@@ -9,7 +9,7 @@ export default function ReportPrice({ kind, compact = false }: { kind: PricedRep
   const sale = kind === 'year' && cents !== REPORT_PRICE_CENTS.year
   const savings = kind === 'bundle' ? bundleSavings() : null
   return <span className={`fate-price-display${compact ? ' fate-price-compact' : ''}`}>
-    {!compact && <span className="fate-price-caption">{sale ? (locale === 'ko' ? '30분 한정 이벤트' : '30-minute offer') : t('buyer.price.launch')}</span>}
+    {!compact && <span className="fate-price-caption">{sale ? (locale === 'ko' ? '5분 한정 이벤트' : '5-minute offer') : t('buyer.price.launch')}</span>}
     {savings && !compact && <span className="fate-price-comparison"><span>{t('buyer.price.separately')}</span> <s>{savings.separatePrice}</s></span>}
     {sale && !compact && <s>{formatUSD(REPORT_PRICE_CENTS.year)}</s>}
     <strong className="fate-price-amount">{formatUSD(cents)}</strong>
