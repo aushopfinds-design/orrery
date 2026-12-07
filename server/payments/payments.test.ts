@@ -317,7 +317,7 @@ describe('seven products: paid reports, PDFs and access isolation', () => {
     const input = { kind, first: birth, ...(kind === 'complete' ? { recipientName: 'Minji' } : {}), ...(['compatibility', 'bundle'].includes(kind) ? { second: { ...birth, year: 1988, gender: 'F' } } : {}),
       ...(['year', 'bundle'].includes(kind) ? { year: 2027 } : {}) }
     const checkout = await service.createCheckout(input, randomUUID()), order = (await store.get(checkout.orderId))!
-    const expected = { complete:1999, year:899, compatibility:1499, career:1499, business:1199, wellbeing:899, bundle:4827 }[kind]
+    const expected = { complete:1999, year:1099, compatibility:1499, career:1499, business:1199, wellbeing:899, bundle:4827 }[kind]
     const line = provider.createSession.mock.calls[0][0].line_items![0].price_data!
     expect(line.unit_amount).toBe(expected)
     expect(line.currency).toBe('usd')

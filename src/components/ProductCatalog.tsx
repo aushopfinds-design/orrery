@@ -6,7 +6,7 @@ import type { PreviewKind } from '../report/personal-products.ts'
 import ReportIcon from './report/ReportIcon.tsx'
 import ReportArtwork from './report/ReportArtwork.tsx'
 import ReportPrice from './report/ReportPrice.tsx'
-import { bundleSavings, reportPrice } from '../report/pricing.ts'
+import { ACTIVE_PRODUCT_KINDS, bundleSavings, formatUSD, REPORT_PRICE_CENTS, reportPrice } from '../report/pricing.ts'
 import ReportFinder from './ReportFinder.tsx'
 import { destinyCardCount } from '../report/destiny-card.ts'
 
@@ -35,7 +35,7 @@ export default function ProductCatalog() {
 
   return <section id="reports" className="fate-section fate-purpose-reports" aria-labelledby="reports-heading">
     <div id="focused-reports" className="fate-section-heading"><p className="fate-eyebrow">{t('buyer.focus.eyebrow')}</p><h2 id="reports-heading">{t('buyer.focus.title')}</h2><span className="fate-catalog-count">{t('buyer.catalog.count')}</span><p>{t('buyer.focus.text')}</p></div>
-    <div className="fate-launch-offer"><div><p className="fate-eyebrow">{t('buyer.price.collection')}</p><strong>{t('buyer.price.from').replace('{price}', reportPrice('year'))}</strong><span>{t('buyer.price.note')}</span></div><a href={previewHash('bundle')}><strong>{discountLabel}</strong><span><s>{savings.separatePrice}</s> {reportPrice('bundle')}</span><small>{localizedPreviewProduct('bundle', locale, t).title} →</small></a></div>
+    <div className="fate-launch-offer"><div><p className="fate-eyebrow">{t('buyer.price.collection')}</p><strong>{t('buyer.price.from').replace('{price}', formatUSD(Math.min(...ACTIVE_PRODUCT_KINDS.map(kind => REPORT_PRICE_CENTS[kind]))))}</strong><span>{t('buyer.price.note')}</span></div><a href={previewHash('bundle')}><strong>{discountLabel}</strong><span><s>{savings.separatePrice}</s> {reportPrice('bundle')}</span><small>{localizedPreviewProduct('bundle', locale, t).title} →</small></a></div>
     <a className="fate-catalog-card-included" href="#destiny-card"><span aria-hidden="true">✦</span><strong>{t('destiny.included.launch')}</strong><span>{t('destiny.catalog.text')} ↗</span></a>
     <nav className="fate-catalog-shortcuts" aria-label={t('buyer.catalog.quick')}><p>{t('buyer.catalog.quick')}<small>{t('buyer.price.short')}</small></p><div>{CATALOG_KINDS.map(kind => {
       const product = localizedPreviewProduct(kind, locale, t)
@@ -50,6 +50,6 @@ export default function ProductCatalog() {
     })}</div>
     <aside className="fate-bundle-offer"><ReportArtwork kind="bundle" title={localizedPreviewProduct('bundle', locale, t).title} motionEnabled={motionEnabled && pageVisible} /><div className="fate-bundle-copy"><p className="fate-eyebrow">{localizedPreviewProduct('bundle', locale, t).subtitle}</p><h3>{localizedPreviewProduct('bundle', locale, t).title}</h3><p>{localizedPreviewProduct('bundle', locale, t).description}</p><p className="fate-product-card-bonus">✦ {t('destiny.catalog.two')}</p><strong>{discountLabel}</strong><span><s>{savings.separatePrice}</s> {reportPrice('bundle')} · {t('buyer.price.save').replace('{percent}', String(savings.percent))} {savings.savedAmount}</span></div><div className="fate-bundle-action"><ReportPrice kind="bundle" /><BuyReportLink kind="bundle" /><a href="#my-report-bundle" className="fate-complete-primary">{t('buyer.bundle.cta')}</a><a href="#complete-bundle-sample" className="fate-buyer-sample-link">{t('buyer.guide.sample')}</a></div></aside>
     </div>
-    <p className="fate-product-note">{t('buyer.checkout.pending')} {t('buyer.price.note')}</p>
+    <p className="fate-product-note">{t('buyer.checkout.previewFree')} {t('buyer.price.note')}</p>
   </section>
 }

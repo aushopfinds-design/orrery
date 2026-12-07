@@ -5,7 +5,7 @@ import { ACTIVE_PRODUCT_KINDS, BUNDLE_REPORTS, REPORT_PRICE_CENTS, bundleSavings
 
 describe('launch prices and genuine bundle comparison', () => {
   it('provides a positive integer-cent price for every offered report', () => {
-    expect(REPORT_PRICE_CENTS).toEqual({ complete:1999, year:899, compatibility:1499, career:1499, love:999, bundle:4827, business:1199, wellbeing:899 })
+    expect(REPORT_PRICE_CENTS).toEqual({ complete:1999, year:1099, compatibility:1499, career:1499, love:999, bundle:4827, business:1199, wellbeing:899 })
     expect([...ACTIVE_PRODUCT_KINDS].sort()).toEqual([...PREVIEW_KINDS].sort())
     for (const kind of PREVIEW_KINDS) {
       expect(Number.isInteger(REPORT_PRICE_CENTS[kind])).toBe(true)
@@ -30,7 +30,7 @@ describe('launch prices and genuine bundle comparison', () => {
 
   it('compares the bundle with all five included reports', () => {
     expect(BUNDLE_REPORTS).toEqual(['complete', 'year', 'compatibility', 'career', 'love'])
-    expect(bundleSavings()).toEqual({ separatePrice: '$68.95', savedAmount: '$20.68', percent: 30 })
+    expect(bundleSavings()).toEqual({ separatePrice: '$70.95', savedAmount: '$22.68', percent: 32 })
     expect(reportPrice('bundle')).toBe('$48.27')
   })
 

@@ -13,7 +13,8 @@ export default function SandboxCheckout({ order }: { order: OrderInput }) {
   const [recipientName, setRecipientName] = useState('')
   const [busy, setBusy] = useState(false), [message, setMessage] = useState('')
   const [access, setAccess] = useState(() => { try { return sessionStorage.getItem(TEST_ACCESS_KEY) ?? '' } catch { return '' } })
-  const [mode, setMode] = useState<'test' | 'live' | 'closed'>(() => isSandboxHost(window.location.hostname) ? 'test' : 'closed')
+  const [mode, setMode] = useState<'test' | 'live' | 'checking' | 'unavailable' | 'closed'>(() => isSandboxHost(window.location.hostname) ? 'test' : isPurchaseHost(window.location.hostname) ? 'checking' : 'closed')
+  const [availabilityAttempt, setAvailabilityAttempt] = useState(0)
   const [contactRecordsReady, setContactRecordsReady] = useState(false)
   const [marketingConsent, setMarketingConsent] = useState(false)
   const [remember, setRemember] = useState(false)
@@ -21,17 +22,27 @@ export default function SandboxCheckout({ order }: { order: OrderInput }) {
   useEffect(() => {
     if (!isPurchaseHost(window.location.hostname)) return
     const controller = new AbortController()
-    void fetch('/api/payments?action=availability', { signal: controller.signal, cache: 'no-store' }).then(r => r.json()).then(value => {
-      if (!controller.signal.aborted) {
-        if (value.available === true && value.mode === 'live') setMode('live')
-        setContactRecordsReady(value.customerRecordsReady === true)
-      }
-    }).catch(() => { /* Closed until the server confirms live readiness. */ })
-    return () => controller.abort()
-  }, [])
+    const sandbox = isSandboxHost(window.location.hostname)
+    const timeout = setTimeout(() => {
+      controller.abort()
+      if (!sandbox) setMode('unavailable')
+    }, 15000)
+    void fetch('/api/payments?action=availability', { signal: controller.signal, cache: 'no-store' }).then(r => {
+      if (!r.ok) throw new Error('Availability request failed')
+      return r.json()
+    }).then(value => {
+      if (controller.signal.aborted) return
+      if (value?.available === true && value.mode === 'live') setMode('live')
+      else if (!sandbox) setMode(value?.available === false && value.mode === 'closed' ? 'closed' : 'unavailable')
+      setContactRecordsReady(value?.customerRecordsReady === true)
+    }).catch(() => {
+      if (!controller.signal.aborted && !sandbox) setMode('unavailable')
+    }).finally(() => clearTimeout(timeout))
+    return () => { clearTimeout(timeout); controller.abort() }
+  }, [availabilityAttempt])
   useEffect(() => () => { activeRequest.current?.abort(); activeRequest.current = null }, [])
   async function checkout() {
-    if (activeRequest.current) return
+    if (activeRequest.current || (mode !== 'test' && mode !== 'live')) return
     const controller = new AbortController(); activeRequest.current = controller
     const timeout = setTimeout(() => controller.abort(), 45000)
     setBusy(true); setMessage('')
@@ -61,6 +72,13 @@ export default function SandboxCheckout({ order }: { order: OrderInput }) {
     } catch {
       if (activeRequest.current === controller) { setMessage(t('sandbox.error')); setBusy(false) }
     } finally { clearTimeout(timeout); if (activeRequest.current === controller) { activeRequest.current = null; setBusy(false) } }
+  }
+  if (mode === 'checking') return <p role="status">{t('purchase.availability.checking')}</p>
+  if (mode === 'unavailable' || mode === 'closed' && isPurchaseHost(window.location.hostname)) {
+    return <div><p role="status">{t('purchase.availability.unavailable')}</p><button type="button" onClick={() => {
+      setMode('checking')
+      setAvailabilityAttempt(attempt => attempt + 1)
+    }}>{t('purchase.availability.retry')}</button></div>
   }
   if (mode === 'closed') return <p role="status">{t('buyer.checkout.pending')}</p>
   return <section className="fate-personal-delivery fate-checkout-form" aria-label={t(mode === 'test' ? 'sandbox.title' : 'purchase.live.title')}>
