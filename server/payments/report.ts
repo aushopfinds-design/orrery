@@ -483,6 +483,45 @@ async function reportPdf(report: BuyerReport, emphasis: string[], mode: 'test' |
   centre('A PERSONAL SAJU READING', coverY - 6, 8.5, titleGold, font)
   centre(report.kind === 'bundle' ? '10 PERSONAL ANSWERS' : '7 PERSONAL ANSWERS', 92, 7.5, muted, font)
   centre(mode === 'test' ? 'SANDBOX TEST / No real payment charged' : 'YOUR PRIVATE READING', 81, 6.5, muted, font)
+  // Show each reader their card before the letter or the reading.
+  cardArtData ??= readFile(new URL('../../public/images/cards/destiny-background-v2.webp', import.meta.url))
+    .then(bytes => sharp(bytes).png().toBuffer()).then(bytes => 'data:image/png;base64,' + bytes.toString('base64'))
+  cardKeyData ??= readFile(new URL('../../public/images/cards/destiny-key-v2.png', import.meta.url))
+    .then(bytes => 'data:image/png;base64,' + bytes.toString('base64'))
+  for (const [index, card] of report.cards.entries()) {
+    addPage()
+    const labels = { personal: 'MY PERSONAL KEY', element: 'ELEMENT', zodiac: 'ZODIAC', numbers: 'MY NUMBERS', colour: 'MY COLOUR', watermark: mode === 'test' ? 'SANDBOX EDITION' : 'PERSONAL EDITION' }
+    const svg = renderToStaticMarkup(createElement(DestinyCardArtwork, {
+      card, id: `issued-card-${index}`, artworkHref: await cardArtData, keyHref: await cardKeyData, preview: false, showStem: false, labels,
+    }))
+    // Rasterize the illustration only. SVG font loading in librsvg depends on
+    // host fonts. Draw all labels as selectable text with fonts in the PDF.
+    const raster = await sharp(Buffer.from(svg.replace(/<text\b[^>]*>[\s\S]*?<\/text>/gu, ''))).resize(1080, 1350)
+      .flatten({ background: { r: 250, g: 245, b: 232 } }).jpeg({ quality: 94, chromaSubsampling: '4:4:4' }).toBuffer()
+    const cardImage = await pdf.embedJpg(raster)
+    const scale = 450 / 1080, left = 72.64, base = 120
+    page.drawImage(cardImage, { x: left, y: base, width: 450, height: 562.5 })
+    const cream = rgb(.98, .93, .80), brass = rgb(.91, .75, .45)
+    const cardText = (value: string, x: number, yy: number, size: number, max = 850, color = cream, bold = false) =>
+      fittedText(value, left + x * scale, base + (1350 - yy) * scale, max * scale, size * scale, color, bold)
+    cardText('THE FATE KEY', 540, 78, 28, 850, brass, true)
+    cardText(labels.personal, 540, 129, 22)
+    cardText(supportedName(card.displayName) ?? 'Your Personal Key', 540, 203, 61, 850, cream, true)
+    cardText(card.title, 540, 252, 35, 850, brass)
+    if (card.birthDate) cardText(card.birthDate, 540, 285, 21)
+    cardText(`${card.stem} · ${card.daySymbol.toUpperCase()}`, 540, 862, 25, 850, brass)
+    for (const [col, label] of [[210, labels.element], [430, labels.zodiac], [650, labels.numbers], [870, labels.colour]] as const)
+      cardText(label, col, 947, 19, 185, brass, true)
+    cardText(card.element.toUpperCase(), 210, 1007, 34, 185)
+    cardText(`${card.zodiac.symbol} ${card.zodiac.name}`, 430, 1006, 34, 185)
+    cardText(card.numbers.join(' · '), 650, 1011, 49, 185)
+    cardText(card.colors[0].name, 870, 1051, 23, 185)
+    for (const [lineIndex, line] of cardTextLines(card.sentence).entries()) cardText(line, 540, 1127 + lineIndex * 45, 37)
+    cardText('thefatekey.com', 540, 1260, 26, 850, brass)
+    cardText(labels.watermark, 540, 1300, 18, 850, brass)
+    y = 91
+    paragraph('A personal keepsake. Symbolic colours and numbers are cultural associations.', 9, muted)
+  }
   addPage()
   const namedRecipient = supportedName(report.recipientName)
   if (namedRecipient) fittedText(`Dear ${namedRecipient},`, W / 2, 620, W - 108, 27, ink)
@@ -684,44 +723,6 @@ async function reportPdf(report: BuyerReport, emphasis: string[], mode: 'test' |
     section('Year-by-Year Outlook', 'Annual comparison points show the calculated pillar, active cycle and whether a checked relationship needs review. No luck score is assigned.')
     for (const year of charts.years) paragraph(`${year.year} · ${year.pillar} · ${year.stemGod} / ${year.branchGod} · cycle ${year.cycle.split(' (')[0]} · ${year.tension ? 'a checked pair relationship is present' : 'no checked friction pattern at this reference'}.`, 10.1)
     paragraph('Use the chapter text for the personal meaning of these markers. A recorded relationship signals a question to examine; it does not predict a specific event.', 9.6, muted)
-  }
-  cardArtData ??= readFile(new URL('../../public/images/cards/destiny-background-v2.webp', import.meta.url))
-    .then(bytes => sharp(bytes).png().toBuffer()).then(bytes => 'data:image/png;base64,' + bytes.toString('base64'))
-  cardKeyData ??= readFile(new URL('../../public/images/cards/destiny-key-v2.png', import.meta.url))
-    .then(bytes => 'data:image/png;base64,' + bytes.toString('base64'))
-  for (const [index, card] of report.cards.entries()) {
-    addPage()
-    const labels = { personal: 'MY PERSONAL KEY', element: 'ELEMENT', zodiac: 'ZODIAC', numbers: 'MY NUMBERS', colour: 'MY COLOUR', watermark: mode === 'test' ? 'SANDBOX EDITION' : 'PERSONAL EDITION' }
-    const svg = renderToStaticMarkup(createElement(DestinyCardArtwork, {
-      card, id: `issued-card-${index}`, artworkHref: await cardArtData, keyHref: await cardKeyData, preview: false, showStem: false, labels,
-    }))
-    // Rasterize the illustration only. SVG font loading in librsvg depends on
-    // host fonts. Draw all labels as selectable text with fonts in the PDF.
-    const raster = await sharp(Buffer.from(svg.replace(/<text\b[^>]*>[\s\S]*?<\/text>/gu, ''))).resize(1080, 1350)
-      .flatten({ background: { r: 250, g: 245, b: 232 } }).jpeg({ quality: 94, chromaSubsampling: '4:4:4' }).toBuffer()
-    const cardImage = await pdf.embedJpg(raster)
-    const scale = 450 / 1080, left = 72.64, base = 120
-    page.drawImage(cardImage, { x: left, y: base, width: 450, height: 562.5 })
-    const cream = rgb(.98, .93, .80), brass = rgb(.91, .75, .45)
-    const cardText = (value: string, x: number, yy: number, size: number, max = 850, color = cream, bold = false) =>
-      fittedText(value, left + x * scale, base + (1350 - yy) * scale, max * scale, size * scale, color, bold)
-    cardText('THE FATE KEY', 540, 78, 28, 850, brass, true)
-    cardText(labels.personal, 540, 129, 22)
-    cardText(supportedName(card.displayName) ?? 'Your Personal Key', 540, 203, 61, 850, cream, true)
-    cardText(card.title, 540, 252, 35, 850, brass)
-    if (card.birthDate) cardText(card.birthDate, 540, 285, 21)
-    cardText(`${card.stem} · ${card.daySymbol.toUpperCase()}`, 540, 862, 25, 850, brass)
-    for (const [col, label] of [[210, labels.element], [430, labels.zodiac], [650, labels.numbers], [870, labels.colour]] as const)
-      cardText(label, col, 947, 19, 185, brass, true)
-    cardText(card.element.toUpperCase(), 210, 1007, 34, 185)
-    cardText(`${card.zodiac.symbol} ${card.zodiac.name}`, 430, 1006, 34, 185)
-    cardText(card.numbers.join(' · '), 650, 1011, 49, 185)
-    cardText(card.colors[0].name, 870, 1051, 23, 185)
-    for (const [lineIndex, line] of cardTextLines(card.sentence).entries()) cardText(line, 540, 1127 + lineIndex * 45, 37)
-    cardText('thefatekey.com', 540, 1260, 26, 850, brass)
-    cardText(labels.watermark, 540, 1300, 18, 850, brass)
-    y = 91
-    paragraph('A personal keepsake. Symbolic colours and numbers are cultural associations.', 9, muted)
   }
   addPage()
   if (answerSummaries.length !== questionDefinitions.length) {

@@ -13,6 +13,8 @@ for file in files:
     cards = [page for page in pages if "MY PERSONAL KEY" in page]
     expected = 2 if file.name.startswith(("03-", "07-")) else 1
     assert len(cards) == expected, f"{file}: {len(cards)} readable cards, expected {expected}"
+    assert cards == pages[1:1 + expected], f"{file}: destiny cards must directly follow the cover"
+    assert "Your Questions" in pages[2 + expected], f"{file}: question contents must follow the welcome letter"
     for card in cards:
         for label in ("THE FATE KEY", "ELEMENT", "ZODIAC", "MY NUMBERS", "MY COLOUR", "thefatekey.com"):
             assert label in card, f"{file}: missing selectable card text {label}"
