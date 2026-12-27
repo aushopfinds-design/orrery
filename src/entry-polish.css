@@ -176,3 +176,32 @@
   .fate-forecast-proof-grid { grid-template-columns:minmax(0,1fr); }
   .fate-forecast-proof-actions > a { width:100%; text-align:center; }
 }
+
+/* First-screen illustrated explanation of the free reading process. */
+@media screen {
+  .fate-site .fate-hero-reading-steps {
+    margin-top: clamp(22px,3.5vw,38px); max-width: 572px; padding: 16px 17px 18px;
+    border: 1px solid #d3b67d; border-radius: 16px; background: linear-gradient(145deg,#fffdfaee,#fff3dce8);
+    box-shadow: 0 10px 32px #7a592013;
+  }
+  .fate-hero-reading-steps h2 { margin: 0 0 14px; color: #243650; font: 600 17px/1.35 Georgia,serif; text-align: center; }
+  .fate-hero-reading-steps ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 13px; }
+  .fate-hero-reading-steps li {
+    min-width: 0; position: relative; display: flex; flex-direction: column; align-items: center;
+    justify-content: flex-start; gap: 7px; padding: 10px 7px 12px; background: linear-gradient(155deg,#fffef9,#fcf2df);
+    border: 1px solid #dfc79b; border-radius: 11px; text-align: center;
+  }
+  .fate-hero-reading-steps li:not(:last-child)::after { content: '›'; position: absolute; right: -13px; top: 45%; width: 12px; z-index: 2; color: #9b702c; font: bold 24px/1 Georgia,serif; }
+  .fate-hero-step-number { position: absolute; left: 8px; top: 8px; display: grid; place-items: center; width: 22px; height: 22px; color: #fff8ea; background: #233b50; border: 1px solid #b89350; border-radius: 50%; font-size: 12px; font-weight: 700; }
+  .fate-hero-reading-steps svg { display: block; width: min(100%,110px); height: auto; flex-shrink: 0; }
+  .fate-hero-reading-steps strong { color: #26384d; font-size: 13px; font-weight: 600; line-height: 1.35; overflow-wrap: break-word; }
+}
+@media screen and (max-width:520px) {
+  .fate-site .fate-hero-reading-steps { padding: 13px 9px 10px; margin-top: 19px; }
+  .fate-hero-reading-steps h2 { font-size: 16px; margin-bottom: 9px; }
+  .fate-hero-reading-steps ol { gap: 8px; }
+  .fate-hero-reading-steps li { padding: 10px 3px 9px; gap: 5px; }
+  .fate-hero-reading-steps li:not(:last-child)::after { right: -9px; width: 8px; font-size: 18px; }
+  .fate-hero-step-number { top: 5px; left: 5px; width: 18px; height: 18px; font-size: 10px; }
+  .fate-hero-reading-steps strong { font-size: 11px; }
+}

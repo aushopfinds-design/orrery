@@ -5,6 +5,7 @@ import HomeOverview, { FateEmblem, HomeBenefits, HomeFAQ } from './HomeOverview.
 import LanguageMenu from './LanguageMenu.tsx'
 import HeroArtwork from './HeroArtwork.tsx'
 import HeroDestinyCard from './HeroDestinyCard.tsx'
+import HeroReadingSteps from './HeroReadingSteps.tsx'
 import type { BirthFormHandle, SavedFormState } from './BirthForm.tsx'
 import ProfileModal from './ProfileModal.tsx'
 import CopyButton from './CopyButton.tsx'
@@ -147,6 +148,7 @@ export default function App() {
             {window.location.hostname.endsWith('.vercel.app') && <><div className="fate-hero-reading-actions"><a href="#my-report" className="fate-complete-primary">{t('sandbox.home')}</a></div>
             <p className="fate-reading-small-note">{t('sandbox.note')}</p></>}
             <div className="fate-hero-promises"><span>{t('home.forecast.noPayment')}</span><span>{t('home.forecast.unknownTime')}</span></div>
+            <HeroReadingSteps />
           </div>
           {showingHome && <HeroDestinyCard />}
         </div>
