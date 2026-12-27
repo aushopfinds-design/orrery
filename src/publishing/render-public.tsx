@@ -93,7 +93,7 @@ function sampleAnswerComparison(kind: FeaturedProduct) {
     const second = kind === 'compatibility' || kind === 'bundle' ? calculateSaju(scenario.second) : undefined
     const answers = answerReportQuestions(kind, chart, {
       second, referenceYear: 2026, forecastYear: year,
-      ...(kind === 'year' || kind === 'bundle' ? { periodStart: '2027-01', periodTimezone: 'UTC' } : {}),
+      ...(kind === 'bundle' ? { periodStart: '2027-01', periodTimezone: 'UTC' } : {}),
     })
     const answer = answers.find(item => item.id === FEATURED_QUESTION[kind])
     if (!answer) throw new Error(`Missing comparison answer: ${kind}`)
