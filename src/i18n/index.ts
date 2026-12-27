@@ -8,11 +8,12 @@ import en from './locales/en.ts'
 import de from './locales/de.ts'
 import es from './locales/es.ts'
 import { koWebsiteCopy } from './locales/ko-website.ts'
+import { forecastLocaleCopy } from './forecast-copy.ts'
 
 export type { Locale }
 export { LOCALES, DEFAULT_LOCALE }
 
-export const messages: Record<Locale, Record<string, string>> = { ko: { ...ko, ...koWebsiteCopy }, zh, ja, en, de, es }
+export const messages: Record<Locale, Record<string, string>> = { ko: { ...ko, ...koWebsiteCopy, ...forecastLocaleCopy.ko }, zh: { ...zh, ...forecastLocaleCopy.zh }, ja: { ...ja, ...forecastLocaleCopy.ja }, en, de: { ...de, ...forecastLocaleCopy.de }, es: { ...es, ...forecastLocaleCopy.es } }
 
 function lookup(locale: Locale, key: string): string {
   return messages[locale][key] ?? messages[DEFAULT_LOCALE][key] ?? key

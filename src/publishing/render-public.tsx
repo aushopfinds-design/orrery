@@ -6,6 +6,7 @@ import { homepageCopy as copy } from '../i18n/homepage.ts'
 import { SITE_ORIGIN, PUBLISHING_UPDATED, PUBLIC_SAMPLES, publicPaths, publishingIdentity } from './site-config.ts'
 import { learningPages, learningCards } from './learning-pages.ts'
 import { productQuestions } from '../report/product-questions.ts'
+import { annualExampleComparison } from '../report/annual-example.ts'
 
 type Identity = ReturnType<typeof publishingIdentity>
 type Page = { path: string; title: string; description: string; body: string; image?: string; noindex?: boolean; article?: boolean }
@@ -87,7 +88,7 @@ const SAMPLE_ANSWERS: Record<string, string[]> = {
 
 function sampleAnswerComparison(kind: FeaturedProduct) {
   const year = kind === 'year' || kind === 'bundle' ? 2027 : 2026
-  const examples = CATEGORY_SCENARIOS.slice(0, 2).map((scenario, index) => {
+  const examples = kind === 'year' ? annualExampleComparison() : CATEGORY_SCENARIOS.slice(0, 2).map((scenario, index) => {
     const chart = calculateSaju(scenario.first)
     const second = kind === 'compatibility' || kind === 'bundle' ? calculateSaju(scenario.second) : undefined
     const answers = answerReportQuestions(kind, chart, {
@@ -99,14 +100,14 @@ function sampleAnswerComparison(kind: FeaturedProduct) {
     return { answer, explanation: featuredAnswerBasis(kind, chart, year, second), label: `Example ${index + 1}` }
   })
   return `<section class="public-chapter" id="compare-answers"><h2>Same question, two different readings</h2>
-    <p>Both examples use fictional birth details and the same engine as the paid report.</p>
+    <p>Both examples use fictional birth details and the same engine as the paid report.${kind === 'year' ? ' Both profiles share the Aries zodiac sign; this is a fixed January–December 2027 example.' : ''}</p>
     <h3>${escape(examples[0].answer.question)}</h3>
     <div class="public-compare-answers">
       ${examples.map(({ answer, explanation, label }) => `<article class="public-comparison-profile">
         <h4>${label}</h4>${para(answer.answer)}
         <details><summary>Why this answer?</summary>${para(explanation)}</details>
       </article>`).join('')}
-    </div></section>`
+    </div>${kind === 'year' ? '<p><a class="public-button" href="/#my-report-year">Get My Free 2027 Reading →</a></p>' : ''}</section>`
 }
 
 function careerSampleBody(title: string) {
@@ -166,7 +167,7 @@ function safeSampleBody(kind: string, title: string) {
     samplePages +
     '<section class="public-chapter public-sample-closing"><p class="public-eyebrow">CLOSING SUMMARY · FICTIONAL EXAMPLE</p><h2>A final note for Avery</h2><p>This fictional reading brings its themes together without treating them as fixed outcomes. It shows how a report can answer each question, explain a practical pattern and leave room for the reader’s own experience.</p><p><strong>In a purchased report, the closing summary connects the answers to your birth chart and the questions you asked.</strong></p></section>' +
     '<section class="public-chapter"><h2>What the complete paid report adds</h2><p>Personal answers to every question, chart-based explanations, relevant timing where supported, connected insights, and the complete premium letter-style PDF.</p><p class="public-small">This public sample is a complete illustrative structure, not a customer report or a substitute for the personalised paid reading.</p></section>' +
-    '<p><a class="public-button" href="/#reports">Explore the report options →</a></p></article>'
+    (kind === 'year' ? '<p><a class="public-button" href="/#my-report-year">Get My Free 2027 Reading →</a></p>' : '') + '<p><a class="public-button" href="/#reports">Explore the report options →</a></p></article>'
 }
 function about(identity: Identity) {
   return update+para('The Fate Key is an independent digital publishing project about traditional Korean Saju and everyday reflection. We publish English explanations, short design samples and a browser-based tool for exploring birth-chart themes.','Our aim is to make an unfamiliar chart easier to read. A useful passage should explain the theme, show a situation you can recognise, offer something practical to try and make room for your experience to disagree.')+
@@ -262,7 +263,7 @@ export function publicContent(identity: Identity) {
     { path:'/editorial-policy/',title:'Writing, Sources & Corrections',description:'How The Fate Key creates its guides and readings, uses AI assistance, labels examples and handles corrections.',body:editorial(identity) },
     { path:'/help/',title:'Help Centre',description:'Answers about birth details, free readings, saved information and the current service.',body:help(identity) },
     ...learningPages(),
-    { path:'/samples/',title:'Explore the Sample Readings',description:'Read all seven complete fictional example reports, with every question answered in sample wording. Full personalised paid answers remain private.',body:update+para('Choose a subject and read its complete fictional example report. Each page shows the product design, every paid-report question and a clearly labelled illustrative answer for each one.','All examples use fictional wording. They are not calculated from Saju and do not contain customer birth details, personal chart conclusions or full paid customer reports.')+cards()+section('What is inside a sample',para('Each sample introduces the product, lists every question and shows a fictional example answer for each one. Your paid report adds interpretations based on your own chart, relevant timing where supported and the complete premium PDF.'))+section('Your Complete Destiny',`<p>Your Complete Destiny is one integrated ten-question reading across life, relationships, work, money and timing.</p><p><a href="/#my-report-bundle">Open the personal preview →</a></p>`)+`<p><a href="/about/">How these readings are made</a> · <a href="/reading-guide/">How to use a reading</a></p>` },
+    { path:'/samples/',title:'Explore the Sample Readings',description:'Read all seven complete fictional example reports, with every question answered in sample wording. Full personalised paid answers remain private.',body:update+para('Choose a subject and read its complete fictional example report. Each page shows the product design, every paid-report question and a clearly labelled illustrative answer for each one.','The walkthroughs use illustrative answers. Where shown, two-profile comparisons are generated using fictional birth details and the same Saju engine as our paid reports. No customer details or private paid reports are used.')+cards()+section('What is inside a sample',para('Each sample introduces the product, lists every question and shows a fictional example answer for each one. Your paid report adds interpretations based on your own chart, relevant timing where supported and the complete premium PDF.'))+section('Your Complete Destiny',`<p>Your Complete Destiny is one integrated ten-question reading across life, relationships, work, money and timing.</p><p><a href="/#my-report-bundle">Open the personal preview →</a></p>`)+`<p><a href="/about/">How these readings are made</a> · <a href="/reading-guide/">How to use a reading</a></p>` },
   ]
   for (const sample of PUBLIC_SAMPLES) {
     const title = sample.title

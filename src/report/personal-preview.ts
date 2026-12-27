@@ -11,6 +11,7 @@ import { buildCategoryReading, buildBundleReading } from './category-readings.ts
 import type { FocusCategory } from './category-catalog.ts'
 import type { ReportChapter } from './complete-reading.ts'
 import { plainReadingText } from './reading-text.ts'
+import { nextTwelveMonthWindow, type CalendarWindow } from './calendar-window.ts'
 
 const PREVIEW_PERCENT = 20
 
@@ -25,6 +26,7 @@ export interface PersonalPreview {
   contents: { id: string; title: string }[]
   monthly: never[]
   needsPartner: boolean
+  forecastWindow?: CalendarWindow
   extras: null
 }
 
@@ -61,7 +63,7 @@ function bundlePassages(fullText: string): AnswerPassage[] {
 }
 
 /** Build the actual chart-based question passages locally, then expose a word-limited 20% excerpt. */
-function selectedExcerpts(kind: PreviewKind, draft: PreviewDraft, year: number) {
+function selectedExcerpts(kind: PreviewKind, draft: PreviewDraft, year: number, referenceYear: number, forecastWindow?: CalendarWindow) {
   const first = normalizePreviewBirth(draft.first)
   if (!first) return []
   const firstChart = calculateSaju(first)
@@ -69,13 +71,13 @@ function selectedExcerpts(kind: PreviewKind, draft: PreviewDraft, year: number) 
 
   if (kind === 'career' && draft.careerFocus) {
     const focusId = CAREER_FOCUS[draft.careerFocus].questionId
-    const answers = answerReportQuestions(kind, firstChart, { referenceYear: new Date().getFullYear() })
+    const answers = answerReportQuestions(kind, firstChart, { referenceYear })
     passages = [...answers.filter(item => item.id === focusId), ...answers.filter(item => item.id !== focusId)]
       .map(item => ({ id: item.id, title: item.question, text: [item.answer, item.explanation, item.practicalCheck].filter(Boolean).join('\n\n') }))
   } else if (kind === 'bundle') {
     const second = normalizePreviewBirth(draft.second)
     if (!second) return []
-    const reading = buildBundleReading(firstChart, calculateSaju(second), year)
+    const reading = buildBundleReading(firstChart, calculateSaju(second), year, referenceYear, forecastWindow?.start, forecastWindow?.timezone)
     passages = bundlePassages(reading.fullText)
   } else if (kind === 'complete') {
     const reading = buildTraditionalComplete(firstChart, year)
@@ -85,6 +87,7 @@ function selectedExcerpts(kind: PreviewKind, draft: PreviewDraft, year: number) 
     const reading = buildCategoryReading(kind as FocusCategory, firstChart, {
       ...(second ? { second: calculateSaju(second) } : {}),
       year,
+      ...(forecastWindow ? { periodStart: forecastWindow.start, periodTimezone: forecastWindow.timezone } : {}),
     })
     passages = fromChapters(kind, reading.chapters)
   }
@@ -108,16 +111,16 @@ function selectedExcerpts(kind: PreviewKind, draft: PreviewDraft, year: number) 
 }
 
 /** Calculate report passages on the device; no birth details are sent to a server. */
-export function buildPersonalPreview(kind: PreviewKind, draft: PreviewDraft): PersonalPreview {
+export function buildPersonalPreview(kind: PreviewKind, draft: PreviewDraft, now = new Date(), browserTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone): PersonalPreview {
   const first = normalizePreviewBirth(draft.first)
   if (!first) throw new Error('Valid birth details and a birthplace time zone are needed')
   if ((kind === 'compatibility' || kind === 'bundle') && !normalizePreviewBirth(draft.second)) {
     return { title: previewProduct(kind).title, subjects: [], headline: '', brief: null, applications: [], summary: [], excerpts: [], contents: [], monthly: [], needsPartner: true, extras: null }
   }
-  if (kind === 'year' && draft.year != null && (!Number.isInteger(draft.year) || draft.year < first.year || draft.year > 2100)) {
-    throw new Error('Choose a valid report year')
-  }
-  const year = draft.year ?? new Date().getFullYear() + 1
+  // Annual previews follow the exact same next-full-month rule as new paid orders.
+  // A saved draft's legacy year must never override the current rolling window.
+  const forecastWindow = kind === 'year' || kind === 'bundle' ? nextTwelveMonthWindow(now, browserTimezone) : undefined
+  const year = forecastWindow ? Number(forecastWindow.start.slice(0, 4)) : draft.year ?? now.getFullYear() + 1
   return {
     title: previewProduct(kind).title,
     subjects: [],
@@ -125,7 +128,8 @@ export function buildPersonalPreview(kind: PreviewKind, draft: PreviewDraft): Pe
     brief: null,
     applications: [],
     summary: [],
-    excerpts: selectedExcerpts(kind, draft, year),
+    excerpts: selectedExcerpts(kind, draft, year, forecastWindow ? now.getUTCFullYear() : now.getFullYear(), forecastWindow),
+    ...(forecastWindow ? { forecastWindow } : {}),
     contents: buyerQuestionTitles(kind).map((title, index) => ({ id: `question-${index + 1}`, title })),
     monthly: [],
     needsPartner: false,

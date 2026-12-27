@@ -3,9 +3,11 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { publishingIdentity } from './site-config.ts'
 import { publicContent, renderDocument, sitemap } from './render-public.tsx'
+import { verifyAnnualLanding } from './annual-landing-regression.ts'
 
 const dist=resolve('dist')
 const identity=publishingIdentity(process.env)
+verifyAnnualLanding()
 const pages=publicContent(identity)
 const root=readFileSync(join(dist,'index.html'),'utf8')
 const home=renderDocument(pages.find(page=>page.path==='/')!,identity).match(/<body[^>]*>([\s\S]*)<\/body>/)![1]

@@ -158,3 +158,21 @@
   }
   .fate-site .fate-hero-art { opacity: .10; }
 }
+
+@media screen {
+  .fate-site .fate-forecast-proof { margin: 34px auto 38px; padding: clamp(20px,4vw,36px); background: linear-gradient(145deg,#fffdf8,#fcf0da); border: 1px solid #d7b97f; border-radius: 20px; box-shadow: 0 12px 38px #79572215; text-align: center; }
+  .fate-forecast-proof h3 { color:#243650; font-size:clamp(18px,2.3vw,24px); line-height:1.35; margin:22px 0 14px; }
+  .fate-forecast-proof-intro { color:#4e5058; line-height:1.7; max-width:680px; margin:12px auto; }
+  .fate-forecast-proof-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; text-align:left; }
+  .fate-forecast-proof-grid > article { min-width:0; border-radius:12px; padding:18px 20px; background:#fffdf8; border:1px solid #d9bd89; color:#28384d; }
+  .fate-forecast-proof-grid > article p:not(.fate-eyebrow) { line-height:1.65; margin:10px 0 0; overflow-wrap:anywhere; font-size:14px; }
+  .fate-forecast-proof-note { font-size:12px; color:#665a49; line-height:1.6; margin:14px 0; }
+  .fate-forecast-proof-actions { display:flex; justify-content:center; flex-wrap:wrap; align-items:center; gap:12px; margin-top:20px; }
+  .fate-forecast-free-note { color:#244234; font-weight:600; }
+  .fate-forecast-period { color:#79501c; font-size:15px; }
+}
+@media screen and (max-width:600px) {
+  .fate-site .fate-forecast-proof { margin:24px 0; padding:16px; }
+  .fate-forecast-proof-grid { grid-template-columns:minmax(0,1fr); }
+  .fate-forecast-proof-actions > a { width:100%; text-align:center; }
+}

@@ -7,6 +7,7 @@ import { useLocale } from '../../i18n/index.ts'
 import BirthForm from '../BirthForm.tsx'
 import { FateEmblem } from '../HomeOverview.tsx'
 import { buildPersonalPreview } from '../../report/personal-preview.ts'
+import { nextTwelveMonthWindow } from '../../report/calendar-window.ts'
 import { PREVIEW_KINDS, checkoutHash, previewHash, localizedPreviewProduct } from '../../report/personal-products.ts'
 import { readPreviewDraft, updatePreviewDraft } from '../../utils/preview-draft.ts'
 import type { PreviewKind } from '../../report/personal-products.ts'
@@ -31,19 +32,38 @@ export default function PersonalPreviewPage({ kind, input, onFirstBirth }: { kin
   const [draft] = useState(readPreviewDraft)
   const [careerFocus, setCareerFocus] = useState(draft.careerFocus)
   const [second, setSecond] = useState(draft.second)
+  const [forecastClock, setForecastClock] = useState(() => new Date())
+  const browserTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone
+  const annual = kind === 'year' || kind === 'bundle'
+  const forecastWindow = annual ? nextTwelveMonthWindow(forecastClock, browserTimezone) : undefined
   const currentYear = new Date().getFullYear()
-  const year = draft.year && draft.year >= currentYear && draft.year <= currentYear + 10 ? draft.year : currentYear + 1
+  const year = forecastWindow ? Number(forecastWindow.start.slice(0, 4)) : draft.year && draft.year >= currentYear && draft.year <= currentYear + 10 ? draft.year : currentYear + 1
+  useEffect(() => {
+    if (!annual) return
+    const refresh = () => setForecastClock(previous => {
+      const now = new Date()
+      return nextTwelveMonthWindow(previous, browserTimezone).start === nextTwelveMonthWindow(now, browserTimezone).start ? previous : now
+    })
+    refresh()
+    const timer = window.setInterval(refresh, 30_000)
+    window.addEventListener('focus', refresh)
+    document.addEventListener('visibilitychange', refresh)
+    return () => { window.clearInterval(timer); window.removeEventListener('focus', refresh); document.removeEventListener('visibilitychange', refresh) }
+  }, [annual, browserTimezone])
+  const windowMonth = (value: string) => new Intl.DateTimeFormat(locale === 'ko' ? 'ko-KR' : 'en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(value + '-15T00:00:00Z'))
+  const rangeLabel = forecastWindow ? windowMonth(forecastWindow.start) + ' – ' + windowMonth(forecastWindow.end) : ''
   const [editing, setEditing] = useState<'first' | 'second' | null>(null)
   const focusAfterSubmit = useRef(false)
   const checkoutIntent = window.location.hash.endsWith('-checkout')
   const product = localizedPreviewProduct(kind, locale, t)
   const comparison = PUBLIC_SAMPLES.find(sample => sample.kind === kind)
-  const preview = useMemo(() => input ? buildPersonalPreview(kind, { first: input, second, year, careerFocus }) : null, [kind, input, second, year, careerFocus])
+  const preview = useMemo(() => input ? buildPersonalPreview(kind, { first: input, second, year, careerFocus }, annual ? forecastClock : new Date(), browserTimezone) : null, [kind, input, second, year, careerFocus, annual, forecastClock, browserTimezone])
   const paired = kind === 'compatibility' || kind === 'bundle'
   const destinyCards = useMemo(() => input ? [buildDestinyCard(input), ...(paired && second ? [buildDestinyCard(second)] : [])] : [], [input, second, paired])
   const needsPartner = Boolean(preview?.needsPartner)
   const ready = Boolean(preview && !needsPartner && !editing)
   const pageTitle = locale === 'ko' ? product.title : preview?.title ?? product.title
+  const freeAnnualEntry = kind === 'year' && !checkoutIntent && !input
 
   useEffect(() => { document.title = pageTitle + ' | The Fate Key' }, [pageTitle])
   useEffect(() => {
@@ -95,13 +115,13 @@ export default function PersonalPreviewPage({ kind, input, onFirstBirth }: { kin
       <li data-current={ready ? '' : undefined}><span aria-current={ready ? 'step' : undefined}><b>3</b>{t(checkoutIntent ? 'purchase.checkout' : 'site.steps.preview')}</span></li>
     </ol></nav>
     <a href="#reports" className="fate-product-back">← {t('complete.back')}</a>
-    <header className="fate-personal-preview-heading"><FateKeyMark /><div><p className="fate-eyebrow">{t(checkoutIntent ? 'purchase.checkout' : 'buyer.preview.eyebrow')}</p><h1 id="personal-preview-title">{pageTitle}</h1>{!checkoutIntent && <p>{t('buyer.preview.intro')}</p>}</div></header>
+    <header className="fate-personal-preview-heading"><FateKeyMark /><div><p className="fate-eyebrow">{t(checkoutIntent ? 'purchase.checkout' : 'buyer.preview.eyebrow')}</p><h1 id="personal-preview-title">{pageTitle}</h1>{!checkoutIntent && <p>{t('buyer.preview.intro')}</p>}{forecastWindow && <p className="fate-forecast-period"><strong>{t('buyer.forecast.period')}:</strong> {rangeLabel}</p>}{kind === 'year' && !checkoutIntent && <p className="fate-forecast-free-note">{t('buyer.forecast.freeNote')}</p>}</div></header>
     <div className="fate-personal-preview-controls"><div><label htmlFor="personal-report-kind">{t('buyer.preview.kind')}</label><select id="personal-report-kind" value={kind} onChange={event => window.location.assign(checkoutIntent ? checkoutHash(event.target.value as PreviewKind) : previewHash(event.target.value as PreviewKind))}>{PREVIEW_KINDS.map(value => <option key={value} value={value}>{localizedPreviewProduct(value, locale, t).title}</option>)}</select></div></div>
-    {(!input || checkoutIntent) && <section id="personal-checkout" className="fate-checkout-summary" tabIndex={-1} aria-labelledby="personal-checkout-title">
+    {(!input || checkoutIntent) && !freeAnnualEntry && <section id="personal-checkout" className="fate-checkout-summary" tabIndex={-1} aria-labelledby="personal-checkout-title">
       <div><p className="fate-eyebrow">{t('purchase.heading')}</p><h2 id="personal-checkout-title">{product.title}</h2><ReportPrice kind={kind} /></div>
       {checkoutIntent ? ready && input ? <>{careerFocusPicker}<SandboxCheckout order={{ kind, first: input, ...(kind === 'career' && careerFocus ? { careerFocus } : {}), ...(paired ? { second } : {}), ...((kind === 'year' || kind === 'bundle') ? { year } : {}) }} /></> : <p role="status">{t('purchase.needDetails')}</p> : <BuyReportLink kind={kind} />}
     </section>}
-    {checkoutIntent ? <details className="fate-checkout-contents"><summary>{t('buyer.preview.contents')}</summary><ReportChoiceDetails kind={kind} /></details> : !input ? <ReportChoiceDetails kind={kind} /> : null}
+    {checkoutIntent ? <details className="fate-checkout-contents"><summary>{t('buyer.preview.contents')}</summary><ReportChoiceDetails kind={kind} /></details> : !input && !freeAnnualEntry ? <ReportChoiceDetails kind={kind} /> : null}
 
     {!input || editing === 'first' ? <section className="fate-personal-birth-form">
       <h2 id="personal-first-heading" tabIndex={-1}>{t(input ? 'buyer.preview.change' : 'buyer.preview.enter')}</h2><p>{t('buyer.preview.enterText')}</p>
@@ -146,6 +166,7 @@ export default function PersonalPreviewPage({ kind, input, onFirstBirth }: { kin
         <section className="fate-personal-next"><h2>{t('buyer.preview.nextTitle')}</h2><p>{t('buyer.preview.nextText')}</p><div className="fate-preview-next-actions"><a href={product.sample} className="fate-complete-primary">{t('buyer.preview.sample')}</a><a href="#reports" className="fate-outline-button">{t('buyer.preview.otherReports')}</a></div></section>
       </> : null}
     </>}
+    {freeAnnualEntry && <details className="fate-checkout-contents"><summary>{t('buyer.preview.contents')}</summary><ReportChoiceDetails kind={kind} /><ReportPrice kind={kind} /><BuyReportLink kind={kind} /></details>}
     <footer className="fate-reading-small-note"><p>{t('buyer.preview.local')}</p><p>{t('reading.footer.note')}</p></footer>
   </article>
 }
