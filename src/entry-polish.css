@@ -86,3 +86,75 @@
 }
 @media (prefers-reduced-motion:reduce) { .fate-hero-destiny-art { transform:none; } }
 @media print { .fate-hero-destiny { display:none; } }
+
+
+/* Champagne daylight: presentation only, scoped to screen. Card artwork and printable
+   reports retain their original colours. */
+@media screen {
+  .fate-site {
+    --fate-paper: #fffaf2;
+    --fate-depth-paper: linear-gradient(145deg, #ffffff 0%, #fffdf8 58%, #faf0df 100%);
+    --fate-depth-panel: inset 0 1px 0 #fff, 0 5px 24px -14px #75572b44, 0 1px 3px #7b602615;
+    --fate-depth-tile: inset 0 1px 0 #fff, 0 4px 16px -8px #75572b36;
+    background: radial-gradient(ellipse at 12% 12%, #fff 0, transparent 52%), linear-gradient(120deg,#fffaf2,#fcf3e4);
+  }
+  .fate-site .fate-hero {
+    color: #182642;
+    background: radial-gradient(ellipse at 78% 36%, #f6deac 0, transparent 48%), radial-gradient(ellipse at 0% 0%, #fff 0, transparent 48%), linear-gradient(135deg,#fffdf8 0,#faf0db 55%,#f9e8ca 100%);
+    border-bottom: 1px solid #d3b477;
+    box-shadow: 0 4px 22px #805d2620;
+  }
+  .fate-site .fate-hero::before { background: radial-gradient(ellipse at 75% 40%,#fff8e4b8,transparent 55%); }
+  .fate-site .fate-nav {
+    background: linear-gradient(180deg,#fffdfaf2,#fff7e8b8);
+    border-bottom: 1px solid #d7bd90; box-shadow: none;
+  }
+  .fate-site .fate-nav .fate-brand { color: #704b19; }
+  .fate-site .fate-nav .fate-brand strong { text-shadow: none; }
+  .fate-site .fate-nav .fate-brand small { color: #695a48; }
+  .fate-site .fate-nav .fate-brand-emblem { box-shadow: 0 3px 12px #75572c38; outline-color: #b68b4290; }
+  .fate-site .fate-nav .fate-desktop-links a,
+  .fate-site .fate-nav .fate-nav-actions > div > button { color: #283951; }
+  .fate-site .fate-nav .fate-desktop-links a:hover,
+  .fate-site .fate-nav .fate-desktop-links a[aria-current=page] { color: #754c15; border-color: #a7782d; }
+  .fate-site .fate-hero :is(.fate-menu-button,.fate-saved-button,.fate-hero-motion-button) {
+    color: #26364b; background: #fffaf0; border-color: #bd9b60;
+    box-shadow: 0 3px 10px #7051251c;
+  }
+  .fate-site .fate-hero :is(.fate-menu-button,.fate-saved-button,.fate-hero-motion-button):hover { background: #f8ead0; }
+  .fate-site .fate-hero .fate-mobile-menu {
+    background: #fffaf1; border-color: #d1ae70; box-shadow: 0 14px 34px #35251630;
+  }
+  .fate-site .fate-hero .fate-mobile-menu :is(a,button) { color: #28384d; }
+  .fate-site .fate-hero .fate-mobile-menu :is(a,button):hover,
+  .fate-site .fate-hero .fate-mobile-menu a[aria-current=page] { color: #694514; background: #f6e5c7; }
+  .fate-site .fate-hero-art { opacity: .18; }
+  .fate-site .fate-hero-art > svg { filter: sepia(.35) saturate(.75); }
+  .fate-site .fate-hero-art::after { background: linear-gradient(180deg,#fff9e9 0%,transparent 14%,transparent 65%,#faf0db 100%); }
+  .fate-site .fate-hero-intro .fate-eyebrow { color: #79501c; }
+  .fate-site .fate-hero-intro h1 { color: #182642; text-shadow: none; }
+  .fate-site .fate-hero-intro h1 em { color: #8a5819; text-shadow: none; }
+  .fate-site .fate-hero-description { color: #394659; }
+  .fate-site .fate-hero-promises { color: #554b3b; }
+  .fate-site .fate-hero-promises span::before { color: #81541a; }
+  .fate-site .fate-hero-intro .fate-hero-example-link { color: #754c15; border-color: #ad7d3c; }
+  .fate-site .fate-hero-destiny-art::before { background: radial-gradient(ellipse,#f0c97965,transparent 68%); border-color: #b8945055; }
+  .fate-site .fate-hero-destiny video { box-shadow: 0 16px 44px #50381744,0 0 35px #d6ae6038; }
+  .fate-site .fate-hero-destiny-copy .fate-eyebrow { color: #79501c; }
+  .fate-site .fate-hero-destiny-copy h2 { color: #253650; text-shadow: none; }
+  .fate-site .fate-hero-destiny-copy > p:not(.fate-eyebrow) { color: #444b53; }
+  .fate-site .fate-hero-destiny-copy > small { color: #665a49; }
+  .fate-site .fate-hero-destiny-copy > a { background: #fff9ec; color: #714a18; border-color: #bc985d; }
+  .fate-site .fate-hero-destiny-copy > a:hover { background: #f8e7c7; }
+  .fate-site .fate-hero-destiny-details { color: #444b53; }
+  .fate-site .fate-hero-destiny-details > summary { color: #79501c; }
+  .fate-site .fate-hero-destiny-details > div { background: #fffaf0; border-color: #d8bb85; }
+  .fate-site .fate-hero-destiny-details strong { color: #79501c; }
+}
+@media screen and (max-width:900px) {
+  .fate-site .fate-hero-destiny {
+    background: linear-gradient(145deg,#fffdf9e6,#fbefd9e6); border-color: #d9ba80;
+    box-shadow: 0 5px 22px #75572b17;
+  }
+  .fate-site .fate-hero-art { opacity: .10; }
+}
