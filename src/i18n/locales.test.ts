@@ -40,6 +40,23 @@ describe('i18n locale parity', () => {
     })
   }
 
+  it('shows current one-time USD prices separately from the free preview', () => {
+    for (const { code } of LOCALES) {
+      const copy = messages[code]
+      const priceKeys = [
+        'buyer.price.launch', 'buyer.price.note', 'buyer.price.short', 'buyer.focus.text',
+        'home.products.note', 'complete.priceNote', 'category.product.priceNote',
+        'home.faq.payment.answer', 'destiny.catalog.one', 'destiny.catalog.two',
+      ]
+      for (const key of priceKeys) {
+        expect(copy[key], `${code}: ${key}`).not.toMatch(/planned|proposed|launch price|at launch|not open yet|예정|출시가/i)
+      }
+      expect(copy['buyer.price.note']).toMatch(/USD/)
+      expect(copy['buyer.price.note']).toMatch(/one-time|1회/i)
+      expect(copy['buyer.checkout.previewFree']).toMatch(/free|무료/i)
+    }
+  })
+
   it('date.monthDay contains both placeholders in every locale', () => {
     for (const { code } of LOCALES) {
       const tpl = messages[code]['date.monthDay']
