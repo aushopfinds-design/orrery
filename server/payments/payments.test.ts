@@ -148,7 +148,7 @@ describe('checkout retry and price ownership', () => {
     expect(saved.periodTimezone).toBe('Australia/Sydney')
     const report = await reportIssuer.issueReport(saved, order.id, now.getUTCFullYear(), 'test')
     expect(report.text).toContain(`Analysis window: ${new Date(`${expected.start}-15T00:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })} through`)
-    expect(report.title).toBe('Your Next 12 Months')
+    expect(report.title).toBe('Your 2027 Forecast')
   }, 120000)
 
   it('keeps one order and one Stripe session for concurrent duplicate submissions', async () => {

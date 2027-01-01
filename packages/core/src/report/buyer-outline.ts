@@ -285,7 +285,10 @@ export function applyBuyerQuestions(text: string, kind: BuyerOutlineKind, chapte
               ? `You share this daily pattern: ${lowerFirst(yourRoutine)}.`
               : `For you, ${lowerFirst(yourRoutine)}. For your partner, ${lowerFirst(partnerRoutine)}.`
             : routine?.lead?.split(/(?<=[.!?])\s/u)[0] ?? ''
-        lead = [closeness ? `Emotionally, ${closeness}.` : lead.split(/(?<=[.!?])\s/u)[0], routineSummary,
+        const emotional = closeness === 'no single pattern stands out in your private needs'
+          ? 'The emotional comparison shows no strong pull or conflict on its own. How you respond to each other matters more here.'
+          : closeness ? `Emotionally, ${closeness}.` : undefined
+        lead = [emotional ?? lead.split(/(?<=[.!?])\s/u)[0], routineSummary,
           'Agree who owns one recurring task and when to ask for help.'].filter(Boolean).join(' ')
         paragraphs = []
         chapter.paragraphs.forEach(line => used.add(line))
@@ -481,7 +484,7 @@ export function applyBuyerQuestions(text: string, kind: BuyerOutlineKind, chapte
         const timingLines = chapter.paragraphs.filter(line => /^Why \d{4} is highlighted here/.test(line))
         const years = [...new Set(timingLines.map(line => /^Why (\d{4})/.exec(line)?.[1]).filter((year): year is string => Boolean(year)))]
         lead = years.length
-          ? `Watch for new commitments that put pressure on your time or delivery costs. The annual comparison points to ${new Intl.ListFormat('en').format(years)} for a closer check.`
+          ? `In ${new Intl.ListFormat('en').format(years)}, watch for commitments that could stretch your time or raise delivery costs.`
           : chapter.paragraphs.find(line => /^Give commitments in|^No period stands out/.test(line)) ?? chapter.guidance.watchFor[0] ?? chapter.lead
         paragraphs = timingLines.slice(0, 3).map((line, index) => {
           const year = /^Why (\d{4})/.exec(line)?.[1] ?? 'This year'

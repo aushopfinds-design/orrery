@@ -150,7 +150,7 @@ export function questionGuides(plan: InterpretationPlan): QuestionGuides {
     'visible-elements': { example: `Others may notice you ${role.contribution}. Someone close to you may notice a different side. ${close.headline}.` },
     'workload-rhythm': { example: `In your everyday work pattern, one source of strain can be ${day.friction}. ${day.next}` },
     'q-pressure': { lead: plainReadingText(style.pressure), details: [`When that happens, try a different response. ${plainReadingText(style.balance)}`] },
-    'support-and-space': { lead: `You may feel best supported when there is room for ${close.need}.`, details: [`Try putting it into words. “${close.words}”`] },
+    'support-and-space': { lead: `In a relationship, you may especially value ${close.need}.`, details: [`Here is one way to start that conversation. “${close.words}”`] },
     'balance-week': { lead: `Your strength in ${style.focus} can go too far. Watch for ${lower(style.watchFor[0])}`, example: style.practice },
   }
   if (plan.kind === 'compatibility' && plan.partner) {
@@ -162,7 +162,7 @@ export function questionGuides(plan: InterpretationPlan): QuestionGuides {
       'two-directions': { example: 'Think of a moment when you felt drawn to each other. Each of you can name the gesture that mattered. Did you notice the same thing?' },
       'q-conflict': { example: `To give the conversation a different start, ask, “Would it help if I listened first, or do you want to work out a next step together?”` },
       'q-love-language': { example: `A gesture may be easier for your partner to recognise when it leaves room for ${other.need}. Ask which recent gesture made them feel cared for.` },
-      'chart-patterns': { example: 'Try planning a meal together. Decide who will shop and who will cook, then ask whether the time together felt good to both of you.' },
+      'chart-patterns': { example: 'Try planning one meal together. Was it easier to share how your day went, or to agree on shopping, cooking and cleaning up?' },
       'support-each-other': pairTiming(plan),
       'shared-week': { example: `Try one agreement for the next time plans change. You can start by asking, “What can I take off your plate?” Give your partner room to suggest something different.` },
     }
@@ -188,7 +188,7 @@ export function questionGuides(plan: InterpretationPlan): QuestionGuides {
       'team-decisions': { example: 'Before sharing ownership, run a short job together. Agree who can change the price and who handles a complaint if the work has to be redone.' },
       'delivery-capacity': { example: 'List the date each supplier must be paid and the date the customer owes you. Can the job cover that gap if the payment arrives late?' },
       'business-chapters': businessYears(plan),
-      'business-plan': { example: `One operational risk in your day-to-day pattern is ${day.friction}. ${role.next}` },
+      'business-plan': { example: `In your daily work, watch for ${day.friction}. ${role.next}` },
     }
   }
   if (plan.kind === 'year') {
@@ -197,7 +197,7 @@ export function questionGuides(plan: InterpretationPlan): QuestionGuides {
     const main = WORKING_LANGUAGE[annual.god], other = WORKING_LANGUAGE[annual.innerGod]
     const annualWork = WORK_PROFILES[annual.god]
     return {
-      'annual-theme': { example: `Use that comparison to decide where to put your time. If you find yourself ${task}, ask which existing commitment needs protecting first.` },
+      'annual-theme': { example: `When work involves ${task}, which existing commitment would you protect before taking on more?` },
       'q-year-focus': { details: [`Your usual work pattern centres on ${WORKING_LANGUAGE[p.monthStemGod].name.en}. Here is one way to test this year's priority. ${annualWork.scene}`] },
       'annual-money': {
         lead: main.money.en,

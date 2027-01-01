@@ -10,7 +10,7 @@ const YEAR_THEME: Readonly<Record<string, readonly [theme: string, example: stri
   'Regular income': ['predictable pay', 'a role with clearly paid hours'],
   'Commercial openings': ['new customers or deals', 'a project with clear fees and a buyer'],
   'Formal responsibility': ['defined responsibility', 'a role with clear decisions and duties'],
-  'Decisive pressure': ['demanding assignments', 'a deadline with enough authority to act'],
+  'Decisive pressure': ['demanding assignments', 'a job where you can make decisions under pressure'],
   'Learning and support': ['training and support', 'a role with time to learn and someone to ask'],
   'Specialist insight': ['specialist problem-solving', 'work that gives you time to investigate a problem'],
 }
@@ -38,7 +38,7 @@ export function deliverCareerAnswer(questionId: string, chapter: ReportChapter, 
       return answer(
         `No single year in ${range} gives a clear enough signal to time a pay rise or a job move.`,
         mixed ? `In ${mixed.year}, the theme of ${theme(mixed)} comes with competing demands at work. Check what would come off your workload if you took on more.`
-          : anchor ? `The annual checks do not show a clear advantage for one year. For instance, ${anchor.year} highlights ${theme(anchor)}, which describes the work involved but says little about the pay.`
+          : anchor ? `For instance, ${anchor.year} highlights ${theme(anchor)}, which describes the work involved but says little about the pay.`
             : 'There are no usable annual comparisons for this answer.',
         anchor ? `If you are considering ${YEAR_THEME[anchor.stemGod]?.[1] ?? 'a new role'}, compare the pay per hour after allowing for extra time, travel and unpaid preparation.`
           : 'Compare the agreed pay, hours and support before taking an offer.',

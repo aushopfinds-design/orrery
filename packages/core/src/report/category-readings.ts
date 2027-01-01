@@ -96,7 +96,7 @@ export function buildBundleFromPlans(plans: ReturnType<typeof bundleInterpretati
   const routine = WORK_PROFILES[plans.complete.primary.monthBranchGod]
   const workTheme = LANGUAGE[plans.complete.primary.monthStemGod].name.en
   const workTaskText = workTask(plans.complete.primary)
-  const challengeAnswer = `A major challenge is balancing ${workTaskText} with your need for ${privateNeed}. One warning sign is ${routine.friction}. If a busy week crowds out that personal need, decide which task you can share or postpone.`
+  const challengeAnswer = `Your biggest challenge may be protecting your personal time. Work often calls for ${workTaskText}, while at home you value ${privateNeed}. One warning sign is ${routine.friction}. If a busy week crowds out that personal need, decide which task you can share or postpone.`
   const primaryMoney = plans.complete.primary
   const hasSteadyIncome = (items: { god: string }[]) => items.some(item => item.god === '正財')
   const hasVariableIncome = (items: { god: string }[]) => items.some(item => item.god === '偏財')
@@ -110,10 +110,10 @@ export function buildBundleFromPlans(plans: ReturnType<typeof bundleInterpretati
           : hiddenSteady ? 'your chart gives a small clue toward repeat income, but no amount'
             : hiddenVariable ? 'your chart gives a small clue toward project income, but no amount'
               : 'the chart gives clearer work-fit clues than direct income clues'
-  const integratedCollectionAnswer = `Your personal style centres on ${coreProfile.focus}, which you can bring to work that draws on ${workTheme}. For money, ${incomeSummary}. When deciding whether to take on extra work, allow for what it costs you at home. Could you keep time for ${privateNeed} even in a busy week?`
+  const integratedCollectionAnswer = `Your personal style centres on ${coreProfile.focus}, which you can bring to work that draws on ${workTheme}. For money, ${incomeSummary}. When deciding whether to take on extra work, allow for what it costs you at home. If you worked an extra evening, how would you protect what you value most in a relationship, especially ${privateNeed}?`
   const threeInsights = `Your three main themes are ${coreProfile.focus}, ${workTheme} at work, and ${privateNeed} in close relationships. A useful test is how you handle a new responsibility. Can you use your strengths without losing what helps you feel close to someone?`
   const repeatingPatternText = plainReadingText(coreProfile.watchFor.at(-1) ?? coreProfile.watchFor[0])
-  const repeatingPattern = `A pattern that may repeat is ${repeatingPatternText.charAt(0).toLowerCase()}${repeatingPatternText.slice(1)} One way to interrupt it is to practise a different response. ${coreProfile.practice}`
+  const repeatingPattern = `A pattern that may repeat is ${repeatingPatternText.charAt(0).toLowerCase()}${repeatingPatternText.slice(1)} ${coreProfile.practice}`
   const finalMessage = `Give your instinct for ${coreProfile.focus} a purpose you can sustain. Before your next big commitment, ask yourself, “Would this still leave room for ${coreProfile.need}?” If the answer is no, which part could you change?`
   const workChanges = plans.complete.annual.filter(period => period.clashes.includes('month'))
   const privateChanges = plans.complete.annual.filter(period => period.clashes.includes('day'))
