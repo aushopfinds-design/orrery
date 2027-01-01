@@ -6,16 +6,23 @@ import { auditBirthInput } from './independent-audit.ts'
 import { issueReport } from './report.ts'
 
 describe('My Life customer audit integration', () => {
-  it('keeps the personal preview generic while the purchased report retains verified calculation notes', async () => {
+  it('previews actual answer sentences while keeping the verified calculation notes in the purchased report', async () => {
     const first = CATEGORY_SCENARIOS[0].first
     const current = calculateSaju(first)
     const audit = await auditBirthInput(first, current)
     expect(audit).toBeDefined()
-    const preview = buildPersonalPreview('complete', { first })
+    const preview = buildPersonalPreview('complete', { first }, new Date('2026-01-01T00:00:00Z'), 'UTC')
     const previewText = personalPreviewText(preview)
     const issued = await issueReport({ kind: 'complete', first }, '12345678-1234-4234-8234-123456789012', 2026)
-    expect(preview.excerpts).toHaveLength(1)
-    expect(previewText).toContain('Illustrative wording:')
+    expect(preview.excerpts.length).toBeGreaterThan(0)
+    expect(previewText).not.toContain('Illustrative wording:')
+    for (const { title, lead } of preview.excerpts) {
+      const section = issued.text.split('Question: ' + title)[1]?.split('Question: ')[0] ?? ''
+      const body = section.replace(/(?:Your Answer|Answer detail|Answer|Practical point|Main caution):\s*/gu, '').replace(/\s+/gu, ' ').trim()
+      expect(body.startsWith(lead)).toBe(true)
+      expect(previewText).toContain(lead)
+    }
+    expect(previewText).not.toContain('Independent calculation cross-check:')
     expect(previewText).not.toContain('Reading basis:')
     expect(previewText).not.toContain('From the chart:')
     expect(previewText).not.toContain('25 March 1998')

@@ -11,7 +11,7 @@ import type { ReportApplication } from './report-applications.ts'
 import type { CalculationExplanation } from './calculation-notes.ts'
 import type { DecisionFocus } from './decision-focus.ts'
 
-export const REPORT_EDITION = '2026.12-r27'
+export const REPORT_EDITION = '2027.01-r28'
 
 export interface ReadingConnection {
   id: string
@@ -24,6 +24,7 @@ export interface ReadingConnection {
 }
 
 export interface ReportChapter {
+  questionGuides?: import('./personal-answer-guides.ts').QuestionGuides
   id: string
   icon?: string
   title: string

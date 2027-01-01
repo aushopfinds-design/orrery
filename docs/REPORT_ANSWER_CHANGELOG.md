@@ -205,3 +205,20 @@
 - Use short clickable citations rather than printing raw URLs on the page. Closing pages draw distinct, chart-linked next steps from the product's existing guidance rather than reprinting its opening answers.
 - Forecast questions on supportive and caution months explain the checked signal and name an action. The 12-month planner distinguishes clearer support, small tests, extra care and the month's main focus. Monthly pages keep the original money and relationship context, without the repeated linking boilerplate. No change to chart calculations, report questions, checkout prices or historical PDFs.
 - Added automated paid-PDF text checks and a no-charge test of the live report issuance path on a verified synthetic chart. Coordinate automated findings with visual review; a passing structural check is not a customer quality score. Real card charge and email delivery are outside this change.
+
+## 2027-01-01 — 2027.01-r28 · Seven active English reports
+
+Customers could see an incomplete preview, a generic suggestion in place of a specific decision, or repeated advice for different months. One-month forecast leads could be sent to review even when the underlying calculation had passed.
+
+- Life and personality now use the calculated day and work profiles for a familiar situation, a pressure response and a personal boundary. The career reading distinguishes job fit, paid work, recognition and the limits of a timing signal.
+- The partner reading gives both people a place in the discussion and explains whose chart each selected year touches. The business reading links the month role to an example offer, a test with a buyer, and work or cost constraints. The collection uses both partners where relevant.
+- The forecast separates clearer openings, limited trials and months needing attention. The 12-month calendar and the existing start rule are unchanged. No date, biography or probability was invented.
+- Preview excerpts use the actual question IDs, stop at sentence boundaries and are capped at one fifth of answer words. For affected readings, a second local pass limits the text where omission of the hour could change what the buyer receives. PDF questions stay beside the opening, with bold conclusions and corrected contents targets. Keep the envelope, Destiny Cards and existing stationery.
+- No changes to engine calculations, verification requirements, checkout, prices, encrypted orders or old artifacts. The additional payment test compares the visible preview text with a real synthetic issued report. It still checks exclusion of calculation notes and personal inputs.
+
+Evidence against f2675c1a17a29567e7bb28bf14e48e220722a525
+
+- Kept the pre-edit manifest. The regression run rebuilt 35 PDFs for five fixtures. Of 260 official answer blocks compared, 141 opening blocks changed, none were added or removed. The standard PDF script passed all 35. The CI artifact retains generated reports and its baseline comparison. The separate local QA archive includes the immediate before/after comparison.
+- Seven more PDFs used a 2027 reference year and a February 2027 through January 2028 annual window. In the 42 rendered PDFs, all 312 contents links matched a question page. No out-of-page text, detached question or unresolved placeholder was detected across 1,359 pages.
+- Compared 30 synthetic input sets plus 10 held-out sets, including unknown hours and partners. Across 280 runs, 255 passed without review before and 262 after. Eight earlier forecast lead warnings cleared. One overlapped a verification failure. Eighteen test readings involving two primary or partner profiles were blocked by the independent month check in both versions. No bypass. All 488 final excerpts were complete, verbatim passages, with no preview over the answer-word cap in this sample.
+- The diagnostic's 100 for the 262 verified reports is structural only. It does not certify editorial quality, accuracy of future events or customer satisfaction. No real charges, mail or customer records were used. Independent editorial sign-off, live checkout, delivery and the two month conflicts remain unverified.

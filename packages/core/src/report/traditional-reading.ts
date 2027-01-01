@@ -8,7 +8,8 @@ import { customerEnglish } from './customer-language.ts'
 import { resolutionEnglish } from './resolution-language.ts'
 import { buildInterpretationPlan } from './interpretation-plan.ts'
 import type { InterpretationPlan } from './interpretation-plan.ts'
-import { buyerOutline, type BuyerOutlineKind } from './buyer-outline.ts'
+import { questionGuides } from './personal-answer-guides.ts'
+import { BUYER_QUESTIONS, buyerOutline, type BuyerOutlineKind } from './buyer-outline.ts'
 import { structuralAssessment, structuralFacts, englishStructuralAssessment, periodAssessment, STRUCTURE_POLICY } from './structural-assessment.ts'
 import type { SajuResult } from '../types.ts'
 import type { ReportChapter, CompleteReading } from './complete-reading.ts'
@@ -139,6 +140,7 @@ function extras(kind: 'complete' | FocusCategory, result: SajuResult, chapters: 
   }
 }
 function withPurchaseTiming(chapters: ReportChapter[], plan: InterpretationPlan, targetedProduct01 = true, rootCauseFix = true) {
+  const guides = chapters.some(item => !item.id.startsWith('month-') && item.id !== 'next-moves') ? questionGuides(plan) : {}
   const written = customerNarrative(plan,targetedProduct01,rootCauseFix), timing = purchaseTimingSections(plan,targetedProduct01,rootCauseFix)
   return chapters.map(item => {
     const added = written[item.id]
@@ -164,7 +166,14 @@ function withPurchaseTiming(chapters: ReportChapter[], plan: InterpretationPlan,
         paragraphs.splice(last,1,...labelledParagraph('Bottom line',paragraphs[last]))
       }
     }
-    return { ...item, lead, paragraphs, evidence: [...new Set([...item.evidence, ...(timing[item.id]?.evidence ?? [])])],
+    // Keep the selected answer with its existing source. Shared chapters can
+    // answer two different questions, e.g. a trigger and a response.
+    const entries = BUYER_QUESTIONS[plan.kind].flatMap(question => {
+      const source = question.role === 'year-priority' ? 'annual-theme' : question.source
+      const copy = guides[question.id]
+      return copy && item.id === source ? [[question.id, copy] as const] : []
+    })
+    return { ...item, ...(entries.length ? { questionGuides: Object.fromEntries(entries) } : {}), lead, paragraphs, evidence: [...new Set([...item.evidence, ...(timing[item.id]?.evidence ?? [])])],
       showGuidance: added.showGuidance, tryThis: added.action.en, guidance:{keepClose:[added.action.en],watchFor:[added.caution.en]} }
   })
 }

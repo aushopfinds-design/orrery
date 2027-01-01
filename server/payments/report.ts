@@ -182,7 +182,7 @@ async function prepareReport(input: OrderInput, orderId: string, referenceYear: 
       { questionId: 'collection-q6', sourceChapterId: 'complete.patterns', ruleId: 'product07.verified-important-years.v1', chapters: [chapter(reading.complete.chapters, 'patterns')] },
       { questionId: 'collection-q7', sourceChapterId: 'annual.annual-theme', ruleId: 'product07.verified-three-year-priority.v1', chapters: [chapter(reading.annual.chapters, 'annual-theme')] },
       { questionId: 'collection-q8', sourceChapterId: 'complete.social', ruleId: 'product07.underrecognized-potential.v1', chapters: [chapter(reading.complete.chapters, 'social')] },
-      { questionId: 'collection-q9', sourceChapterId: 'complete.personality', ruleId: 'product07.fulfillment-conditions.v1', chapters: [chapter(reading.complete.chapters, 'personality'), chapter(reading.career.chapters, 'two-work-layers'), chapter(reading.love.chapters, 'love-needs')] },
+      { questionId: 'collection-q9', sourceChapterId: 'complete.personality', ruleId: 'product07.fulfillment-conditions.v2', chapters: [chapter(reading.compatibility.chapters, 'two-styles'), chapter(reading.complete.chapters, 'personality'), chapter(reading.career.chapters, 'two-work-layers'), chapter(reading.love.chapters, 'love-needs')] },
       { questionId: 'collection-q10', sourceChapterId: 'complete.personality', ruleId: 'product07.personal-final-message.v1', chapters: [chapter(reading.complete.chapters, 'personality'), chapter(reading.career.chapters, 'two-work-layers'), chapter(reading.love.chapters, 'love-needs')] },
     ]).map(trace => {
       const definition = productQuestions('bundle').find(question => question.id === trace.questionId)
@@ -228,7 +228,7 @@ async function prepareReport(input: OrderInput, orderId: string, referenceYear: 
     const questionTexts = questionDefinitions.map(question => question.title)
     const expected = [...questionTexts]
     const matches = [...report.text.matchAll(/(?:^|\n)Question: ([^\n]+)\n/g)]
-    const answerLabel = /^(?:Your Answer|Answer|Answer detail|What This Means for You|Important Timing|Bottom Line|Practical point|Main caution):\s*/i
+    const answerLabel = /^(?:Your Answer|Answer|Answer detail|What This Means for You|Important Timing|Bottom Line|Practical Check|Practical point|Main caution):\s*/i
     const sections = matches.map((match, index) => {
       const raw = report.text.slice(match.index! + match[0].length, matches[index + 1]?.index ?? report.text.length)
       const blocks: string[] = []
@@ -593,6 +593,9 @@ async function reportPdf(report: BuyerReport, emphasis: string[], mode: 'test' |
     const value = block.trim()
     if (!value) continue
     if (value.startsWith('Question: ')) {
+      // Keep the question with the opening of its answer. Resolve the link
+      // after a page break so a tap always lands on the visible question.
+      if (y < 250) addPage()
       const definition = questionDefinitions.find(question => question.title === value.slice('Question: '.length).trim())
       if (definition && !questionDestinations.has(definition.id)) questionDestinations.set(definition.id, { page, y: y - 2 })
     }
@@ -671,7 +674,20 @@ async function reportPdf(report: BuyerReport, emphasis: string[], mode: 'test' |
       const tocLabel = toc ? value.split(' — ', 1)[0].trim() : ''
       const tocPage = page
       const highlightAnswer = !note && !questionPrompt && answerTextNext
-      paragraph(value, note ? 10.2 : highlightAnswer ? 17 : 15.2, note ? muted : ink, highlightAnswer || !note, false, highlightAnswer)
+      if (questionPrompt) {
+        paragraph(value, 15.2, headingInk, false, false, true)
+      } else if (highlightAnswer && /^(?:Your Answer|Answer):/.test(value)) {
+        // Only the direct conclusion is in display type. The rest stays in
+        // readable body type, with the original words and order intact.
+        const lead = firstSentence(value)
+        paragraph(lead, 17, ink, false, false, true)
+        if (lead.length < value.length) paragraph(value.slice(lead.length).trim(), 15.2, ink, true)
+      } else if (!note && /^Answer detail: /i.test(value)) {
+        for (const line of value.split('\n')) {
+          if (y < 146) addPage()
+          paragraph(line, 15.2, ink, true)
+        }
+      } else paragraph(value, note ? 10.2 : highlightAnswer ? 17 : 15.2, note ? muted : ink, highlightAnswer || !note, false, highlightAnswer)
       if (highlightAnswer && report.featuredBasis && /^\s*(?:Your Answer|Answer):/i.test(value)) {
         const previous = blocks[blockIndex - 1]
         const target = questionDefinitions.find(question => question.id === report.featuredBasis?.questionId)

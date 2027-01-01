@@ -1,4 +1,6 @@
 import { splitDeliveredReading, CALCULATION_NOTES } from './report-delivery.ts'
+import { collectionOpportunity } from './personal-answer-guides.ts'
+import { WORK_PROFILES } from './reading-profiles.ts'
 import { bundleNarrative } from './purchase-narrative.ts'
 
 import { bundleInterpretationPlans } from './interpretation-plan.ts'
@@ -90,9 +92,11 @@ export function buildBundleFromPlans(plans: ReturnType<typeof bundleInterpretati
     : ['No ten-year cycle falls within the available calculated range.']
   const coreProfile = PERSONAL_PROFILES[plans.complete.primary.dayStem]
   const privateNeed = RELATIONSHIP_PROFILES[plans.complete.primary.dayBranch].need
+  const otherNeed = RELATIONSHIP_PROFILES[plans.compatibility.partner!.dayBranch].need
+  const routine = WORK_PROFILES[plans.complete.primary.monthBranchGod]
   const workTheme = LANGUAGE[plans.complete.primary.monthStemGod].name.en
   const workTaskText = workTask(plans.complete.primary)
-  const challengeAnswer = `A major challenge is balancing ${workTaskText} with your need for ${privateNeed}. When work takes more time or attention, the personal need can be pushed aside; noticing that trade-off gives you room to choose differently.`
+  const challengeAnswer = `A major challenge is balancing ${workTaskText} with your need for ${privateNeed}. One warning sign is ${routine.friction}. If a busy week crowds out that personal need, decide which task you can share or postpone.`
   const primaryMoney = plans.complete.primary
   const hasSteadyIncome = (items: { god: string }[]) => items.some(item => item.god === '正財')
   const hasVariableIncome = (items: { god: string }[]) => items.some(item => item.god === '偏財')
@@ -106,11 +110,11 @@ export function buildBundleFromPlans(plans: ReturnType<typeof bundleInterpretati
           : hiddenSteady ? 'your chart gives a small clue toward repeat income, but no amount'
             : hiddenVariable ? 'your chart gives a small clue toward project income, but no amount'
               : 'the chart gives clearer work-fit clues than direct income clues'
-  const integratedCollectionAnswer = `Your personal style centres on ${coreProfile.focus}, which you can bring to work that draws on ${workTheme}. For money, ${incomeSummary}. In close relationships, ${privateNeed} matters alongside the time and attention your work needs.`
-  const threeInsights = `Three themes stand out: your personal style centres on ${coreProfile.focus}, your work around ${workTheme}, and your close relationships around ${privateNeed}.`
+  const integratedCollectionAnswer = `Your personal style centres on ${coreProfile.focus}, which you can bring to work that draws on ${workTheme}. For money, ${incomeSummary}. When deciding whether to take on extra work, allow for what it costs you at home. Could you keep time for ${privateNeed} even in a busy week?`
+  const threeInsights = `Your three main themes are ${coreProfile.focus}, ${workTheme} at work, and ${privateNeed} in close relationships. A useful test is how you handle a new responsibility. Can you use your strengths without losing what helps you feel close to someone?`
   const repeatingPatternText = plainReadingText(coreProfile.watchFor.at(-1) ?? coreProfile.watchFor[0])
-  const repeatingPattern = `A pattern that may repeat is ${repeatingPatternText.charAt(0).toLowerCase()}${repeatingPatternText.slice(1)} This is a habit to notice, not a fixed outcome.`
-  const finalMessage = `Use your instinct for ${coreProfile.focus} to build trust, and make room for ${coreProfile.need} when deciding what you can commit to.`
+  const repeatingPattern = `A pattern that may repeat is ${repeatingPatternText.charAt(0).toLowerCase()}${repeatingPatternText.slice(1)} One way to interrupt it is to practise a different response. ${coreProfile.practice}`
+  const finalMessage = `Give your instinct for ${coreProfile.focus} a purpose you can sustain. Before your next big commitment, ask yourself, “Would this still leave room for ${coreProfile.need}?” If the answer is no, which part could you change?`
   const workChanges = plans.complete.annual.filter(period => period.clashes.includes('month'))
   const privateChanges = plans.complete.annual.filter(period => period.clashes.includes('day'))
   const yearText = (periods: typeof plans.complete.annual) => {
@@ -145,22 +149,22 @@ export function buildBundleFromPlans(plans: ReturnType<typeof bundleInterpretati
     ? `${timingLead} ${timingDetails.join(' ')} These are chart-based review points, not predicted events or exact dates.`
     : `No year in this five-year comparison stands out for a work or private-life shift. That does not mean nothing will change; use real changes in your duties, time or close relationships to decide when to review your direction.`
   const nextYears = plans.annual.annual.slice(0, 3)
-  const annualPriority = (period: typeof nextYears[number]) => `${LANGUAGE[period.god].name.en}: ${PERIOD_VOICE[period.god].action.en.replace(/[.!?]+$/u, '')}`
+  const annualPriority = (period: typeof nextYears[number]) => `${LANGUAGE[period.god].name.en}. ${PERIOD_VOICE[period.god].action.en.replace(/[.!?]+$/u, '')}`
   const threeYearPriority = nextYears.length === 3
-    ? `Start with your ${nextYears[0].date.slice(0, 4)} priority — ${annualPriority(nextYears[0])}. For ${nextYears[1].date.slice(0, 4)}, focus on ${annualPriority(nextYears[1])}. For ${nextYears[2].date.slice(0, 4)}, focus on ${annualPriority(nextYears[2])}. These are practical priorities from the three calculated annual themes, not promised events.`
+    ? `Make ${LANGUAGE[nextYears[0].god].name.en} your first priority in ${nextYears[0].date.slice(0, 4)}. ${PERIOD_VOICE[nextYears[0].god].action.en.replace(/[.!?]+$/u, '')}. For ${nextYears[1].date.slice(0, 4)}, focus on ${annualPriority(nextYears[1])}. For ${nextYears[2].date.slice(0, 4)}, focus on ${annualPriority(nextYears[2])}. These are practical priorities from the three calculated annual themes, not promised events.`
     : nextYears.length
       ? `The available annual chart comparison covers ${nextYears.map(period => period.date.slice(0, 4)).join(', ')}. Start with ${nextYears[0].date.slice(0, 4)}: ${annualPriority(nextYears[0])}. ${nextYears.slice(1).map(period => `For ${period.date.slice(0, 4)}, focus on ${annualPriority(period)}.`).join(' ')} This report does not set priorities beyond that calculated range.`
       : 'No annual chart comparison is available in the supported range, so this report cannot set a three-year priority.'
   const collectionQuestions = [
     answer(1, DESTINY_COLLECTION_QUESTIONS[0], life, undefined, threeInsights),
-    answer(2, DESTINY_COLLECTION_QUESTIONS[1], careerFit, undefined, `Your clearest opportunity is to use your chart's work pattern—${workTheme}—to solve a clear customer problem. Start with one offer you can deliver reliably.`),
+    answer(2, DESTINY_COLLECTION_QUESTIONS[1], careerFit, undefined, collectionOpportunity(plans.complete.primary)),
     answer(3, DESTINY_COLLECTION_QUESTIONS[2], challenge, undefined, challengeAnswer),
     answer(4, DESTINY_COLLECTION_QUESTIONS[3], moneyFit, undefined, integratedCollectionAnswer),
     answer(5, DESTINY_COLLECTION_QUESTIONS[4], life, undefined, repeatingPattern),
     answer(6, DESTINY_COLLECTION_QUESTIONS[5], longTerm, undefined, timingAnswer),
     answer(7, DESTINY_COLLECTION_QUESTIONS[6], yearTheme, undefined, threeYearPriority),
-    answer(8, DESTINY_COLLECTION_QUESTIONS[7], strengthsOverview, undefined, `A strength you may overlook is this: ${plainReadingText(coreProfile.strength)} It can help you make a useful contribution even when the situation is uncertain.`),
-    answer(9, DESTINY_COLLECTION_QUESTIONS[8], life, undefined, `Two conditions matter most for you: work that draws on ${workTheme} and a private life with room for ${privateNeed}. A work arrangement that consistently crowds out that second need is a poorer fit.`),
+    answer(8, DESTINY_COLLECTION_QUESTIONS[7], strengthsOverview, undefined, `${plainReadingText(coreProfile.strength)} A place to put this to use is ${routine.contribution}. Think of the last time someone asked for your help. What did they trust you to notice or do?`),
+    answer(9, DESTINY_COLLECTION_QUESTIONS[8], life, undefined, `Two conditions matter most for you: work that draws on ${workTheme} and a private life with room for ${privateNeed}. ${privateNeed === otherNeed ? 'The second chart shares that need. Choose one weekly habit that would make it visible to both of you.' : `Your partner’s chart highlights ${otherNeed}. Try planning an evening that leaves room for both preferences.`}`),
     [
       `10 · ${DESTINY_COLLECTION_QUESTIONS[9]}`,
       `Question: ${DESTINY_COLLECTION_QUESTIONS[9]}`,

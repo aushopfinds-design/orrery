@@ -6,9 +6,7 @@ import { productQuestions } from './product-questions.ts'
 import type { PreviewDraft } from '../utils/preview-draft.ts'
 import { normalizePreviewBirth } from '../utils/preview-draft.ts'
 import { calculateSaju } from '@orrery/core/saju'
-import { buildTraditionalComplete } from './traditional-reading.ts'
-import { buildCategoryReading, buildBundleReading } from './category-readings.ts'
-import type { FocusCategory } from './category-catalog.ts'
+import { buildCategoryReading } from './category-readings.ts'
 import type { ReportChapter } from './complete-reading.ts'
 import { plainReadingText } from './reading-text.ts'
 import { nextTwelveMonthWindow, type CalendarWindow } from './calendar-window.ts'
@@ -34,14 +32,14 @@ type AnswerPassage = { id: string; title: string; text: string }
 
 function words(text: string) { return text.trim().split(/\s+/).filter(Boolean) }
 
+// Never sell a conclusion by cutting it in half or dropping its qualification.
 function fitPassage(text: string, limit: number) {
   const tokens = words(text)
-  if (tokens.length <= limit) return text
+  if (tokens.length <= limit) return tokens.join(' ')
   const candidate = tokens.slice(0, limit).join(' ')
-  const sentenceEnds = [...candidate.matchAll(/[.!?](?=\s|$)/g)]
-  const sentenceEnd = sentenceEnds.at(-1)?.index
-  if (sentenceEnd !== undefined && sentenceEnd > candidate.length * 0.55) return candidate.slice(0, sentenceEnd + 1)
-  return candidate.replace(/[,:;—-]+$/, '') + '…'
+  const ends = [...candidate.matchAll(/[.!?][”"’]?(?=\s|$)/gu)]
+  const last = ends.at(-1)
+  return last ? candidate.slice(0, last.index! + last[0].length) : ''
 }
 
 function fromChapters(kind: PreviewKind, chapters: ReportChapter[]): AnswerPassage[] {
@@ -53,59 +51,67 @@ function fromChapters(kind: PreviewKind, chapters: ReportChapter[]): AnswerPassa
   }).filter(item => item.text.trim().length > 0)
 }
 
-function bundlePassages(fullText: string): AnswerPassage[] {
-  const block = fullText.split('Your Ten Questions')[1]?.split('Your Included Reports')[0] ?? ''
-  const sections = block.split(/\n\n(?=\d{2} · )/).filter(Boolean)
-  return productQuestions('bundle').map((question, index) => {
-    const answer = sections[index]?.match(/Your Answer:\s*([\s\S]*?)(?=\n\nImportant Timing:|$)/)?.[1]?.trim() ?? ''
-    return { id: question.id, title: question.title, text: answer }
-  }).filter(item => item.text.length > 0)
-}
-
-/** Build the actual chart-based question passages locally, then expose a word-limited 20% excerpt. */
-function selectedExcerpts(kind: PreviewKind, draft: PreviewDraft, year: number, referenceYear: number, forecastWindow?: CalendarWindow) {
+/** Compose locally from the official answers in PDF order. No paid report,
+ * customer identification or supporting appendix is returned to the page. */
+function selectedExcerpts(kind: PreviewKind, draft: PreviewDraft, referenceYear: number, forecastWindow?: CalendarWindow) {
   const first = normalizePreviewBirth(draft.first)
   if (!first) return []
   const firstChart = calculateSaju(first)
-  let passages: AnswerPassage[] = []
-
-  if (kind === 'career' && draft.careerFocus) {
-    const focusId = CAREER_FOCUS[draft.careerFocus].questionId
-    const answers = answerReportQuestions(kind, firstChart, { referenceYear })
-    passages = [...answers.filter(item => item.id === focusId), ...answers.filter(item => item.id !== focusId)]
-      .map(item => ({ id: item.id, title: item.question, text: [item.answer, item.explanation, item.practicalCheck].filter(Boolean).join('\n\n') }))
-  } else if (kind === 'bundle') {
-    const second = normalizePreviewBirth(draft.second)
-    if (!second) return []
-    const reading = buildBundleReading(firstChart, calculateSaju(second), year, referenceYear, forecastWindow?.start, forecastWindow?.timezone)
-    passages = bundlePassages(reading.fullText)
-  } else if (kind === 'complete') {
-    const reading = buildTraditionalComplete(firstChart, year)
-    passages = fromChapters(kind, reading.chapters)
+  const second = kind === 'compatibility' || kind === 'bundle' ? normalizePreviewBirth(draft.second) : undefined
+  if ((kind === 'compatibility' || kind === 'bundle') && !second) return []
+  let passages: AnswerPassage[]
+  let alternate: Map<string, string> | undefined
+  if (kind === 'love') {
+    passages = fromChapters(kind, buildCategoryReading(kind, firstChart, { year: draft.year ?? referenceYear + 1 }).chapters)
   } else {
-    const second = draft.second ? normalizePreviewBirth(draft.second) : undefined
-    const reading = buildCategoryReading(kind as FocusCategory, firstChart, {
+    const options = {
+      referenceYear,
       ...(second ? { second: calculateSaju(second) } : {}),
-      year,
       ...(forecastWindow ? { periodStart: forecastWindow.start, periodTimezone: forecastWindow.timezone } : {}),
-    })
-    passages = fromChapters(kind, reading.chapters)
+    }
+    const answers = answerReportQuestions(kind, firstChart, options)
+    // Before checkout we cannot know whether the independent audit will exclude
+    // the hour. For hour-sensitive passages keep only the common, complete sentences.
+    if (!first.unknownTime && (kind === 'career' || kind === 'business' || kind === 'complete' || kind === 'year')) {
+      const withoutHour = calculateSaju({ ...first, unknownTime: true })
+      if ([1, 2, 3].every(i => withoutHour.pillars[i].pillar.ganzi === firstChart.pillars[i].pillar.ganzi)) {
+        const fallback = answerReportQuestions(kind, { ...withoutHour, daewoon: [] }, options)
+        alternate = new Map(fallback.map(q => [q.id, plainReadingText([q.answer, q.explanation, q.practicalCheck].filter(Boolean).join(' '))]))
+      }
+    }
+    const preferred = kind === 'career' && draft.careerFocus ? CAREER_FOCUS[draft.careerFocus].questionId : undefined
+    const ordered = preferred ? [...answers.filter(item => item.id === preferred), ...answers.filter(item => item.id !== preferred)] : answers
+    passages = ordered.map(({ id, question, answer, explanation, practicalCheck }) => ({
+      id, title: question, text: plainReadingText([answer, explanation, practicalCheck].filter(Boolean).join(' ')),
+    }))
   }
 
   // Some paid questions intentionally point to the same shared chapter; show its answer once in the preview.
   passages = passages.filter((item, index, all) => all.findIndex(candidate => candidate.text.trim() === item.text.trim()) === index)
   const totalWords = passages.reduce((sum, item) => sum + words(item.text).length, 0)
   if (!totalWords) return []
-  let remaining = Math.max(1, Math.ceil(totalWords * PREVIEW_PERCENT / 100))
+  const shorter = alternate ? Math.min(totalWords, [...alternate.values()].reduce((sum, text) => sum + words(text).length, 0)) : totalWords
+  let remaining = Math.max(1, Math.floor(shorter * PREVIEW_PERCENT / 100))
   const excerpt: PersonalPreview['excerpts'] = []
   const icon = previewProduct(kind).icon
   for (const passage of passages) {
     if (remaining <= 0) break
     const passageWords = words(passage.text).length
-    const lead = fitPassage(passage.text, remaining)
-    const shownWords = words(lead.replace(/…$/, '')).length
+    const verifiedVariant = alternate?.get(passage.id)
+    let limit = remaining
+    if (verifiedVariant && verifiedVariant !== passage.text) {
+      const full = words(passage.text), other = words(verifiedVariant)
+      const divergence = full.findIndex((word, i) => word !== other[i])
+      if (divergence >= 0) limit = Math.min(limit, divergence)
+    }
+    const lead = fitPassage(passage.text, limit)
+    // If the first conclusion itself needs the hour, use another stable answer.
+    if (!lead && limit < remaining) continue
+    if (!lead) break
+    const shownWords = words(lead).length
     excerpt.push({ id: passage.id, title: passage.title, icon, lead, paragraphs: [], evidence: [] })
-    remaining -= Math.max(1, Math.min(passageWords, shownWords))
+    remaining -= shownWords
+    if (shownWords < passageWords) break
   }
   return excerpt
 }
@@ -120,7 +126,6 @@ export function buildPersonalPreview(kind: PreviewKind, draft: PreviewDraft, now
   // Annual previews follow the exact same next-full-month rule as new paid orders.
   // A saved draft's legacy year must never override the current rolling window.
   const forecastWindow = kind === 'year' || kind === 'bundle' ? nextTwelveMonthWindow(now, browserTimezone) : undefined
-  const year = forecastWindow ? Number(forecastWindow.start.slice(0, 4)) : draft.year ?? now.getFullYear() + 1
   return {
     title: previewProduct(kind).title,
     subjects: [],
@@ -128,7 +133,7 @@ export function buildPersonalPreview(kind: PreviewKind, draft: PreviewDraft, now
     brief: null,
     applications: [],
     summary: [],
-    excerpts: selectedExcerpts(kind, draft, year, forecastWindow ? now.getUTCFullYear() : now.getFullYear(), forecastWindow),
+    excerpts: selectedExcerpts(kind, draft, now.getUTCFullYear(), forecastWindow),
     ...(forecastWindow ? { forecastWindow } : {}),
     contents: buyerQuestionTitles(kind).map((title, index) => ({ id: `question-${index + 1}`, title })),
     monthly: [],
@@ -141,11 +146,12 @@ export function buildPersonalPreview(kind: PreviewKind, draft: PreviewDraft, now
 export function personalPreviewText(preview: PersonalPreview): string {
   if (preview.needsPartner || preview.excerpts.length === 0) throw new Error('Complete the birth details before saving a preview')
   return plainReadingText([
-    'THE FATE KEY · 20% PERSONAL PREVIEW', preview.title,
-    'This preview is calculated from your chart on this device. It contains about 20% of the report question-answer text.',
+    'THE FATE KEY · FREE PERSONAL PREVIEW', preview.title,
+    'This is not an issued paid report.',
+    'This preview is calculated from your chart on this device. It shows up to 20% of the answers, ending at a complete sentence.',
     ...preview.excerpts.flatMap(section => [section.title, section.lead]),
     'Questions covered in the full report',
     ...preview.contents.map((item, index) => `${index + 1}. ${item.title}`),
-    'The remaining 80% of question-answer content is included in the full report.',
+    'The full report includes all the answers and their supporting details.',
   ].join('\n\n'))
 }

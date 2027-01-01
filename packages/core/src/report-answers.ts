@@ -42,8 +42,15 @@ export function answerReportQuestions(kind: PaidQuestionProduct, chart: SajuResu
     if (!block.startsWith('Question: ')) continue
     const match = /^(?:Your Answer|Answer):\s*(\S[\s\S]*)$/.exec(blocks[index + 1] ?? '')
     if (!match) continue
-    const explanation = /^What This Means for You:\s*(\S[\s\S]*)$/.exec(blocks[index + 2] ?? '')?.[1]
-    const practicalCheck = /^Practical Check:\s*(\S[\s\S]*)$/.exec(blocks[index + (explanation ? 3 : 2)] ?? '')?.[1]
+    const details: string[] = []
+    let practicalCheck: string | undefined
+    for (const next of blocks.slice(index + 2)) {
+      const more = /^(Answer detail|What This Means for You|Important Timing|Practical Check|Practical point|Main caution|Bottom Line):\s*(\S[\s\S]*)$/i.exec(next)
+      if (!more) break
+      if (/^Practical Check$/i.test(more[1])) practicalCheck = more[2]
+      else details.push(more[2])
+    }
+    const explanation = details.join('\n\n')
     answers.set(block.slice('Question: '.length), {
       answer: match[1],
       ...(explanation ? { explanation } : {}),

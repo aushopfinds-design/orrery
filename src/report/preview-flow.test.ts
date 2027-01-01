@@ -65,7 +65,8 @@ describe('A continuous preview before checkout', () => {
       const preview = buildPersonalPreview(kind, { first, second, year: 2030 })
       expect(preview.brief).toBeNull()
       const text = personalPreviewText(preview)
-      expect(text).toContain('Illustrative wording:')
+      expect(text).toContain(preview.excerpts[0].lead)
+      expect(text).not.toContain('Illustrative wording:')
       expect(preview.headline).toBe('')
     }
     expect(buildPersonalPreview('bundle', { first, second, year: 2030 }).brief).toBeNull()
@@ -76,28 +77,30 @@ describe('A continuous preview before checkout', () => {
     const pair = buildPersonalPreview('compatibility', { first, second })
     expect(pair.headline).toBe('')
     const changed = buildPersonalPreview('compatibility', { first, second: { ...second, day: second.day + 1 } })
-    expect(changed.excerpts).toEqual(pair.excerpts)
+    expect(changed.excerpts).not.toEqual(pair.excerpts)
     for (const year of [2027, 2028]) {
       const periodStart = `${year}-01`
       const preview = buildPersonalPreview('year', { first, year, periodStart, periodTimezone: 'UTC' })
       const full = buildCategoryReading('year', calculateSaju(first), { year, periodStart, periodTimezone: 'UTC' })
       expect(preview.brief).toBeNull()
       expect(preview.monthly).toEqual([])
-      expect(personalPreviewText(preview)).not.toContain(plainReadingText(full.focus.headline))
+      expect(preview.forecastWindow).toBeDefined()
+      expect(personalPreviewText(preview)).not.toContain(plainReadingText(full.months![0].lead))
     }
     expect(buildPersonalPreview('year', { first, year: 2027, periodStart: '2027-01' }).monthly).toEqual(buildPersonalPreview('year', { first, year: 2028, periodStart: '2028-01' }).monthly)
   })
 
-  it('includes both real subjects and their own symbols for a two-person preview', () => {
+  it('keeps both subjects’ raw birth data out of the exported preview', () => {
     const preview = buildPersonalPreview('compatibility', { first, second })
     const text = personalPreviewText(preview)
-    for (const subject of preview.subjects) expect(text).toContain(subject.birthSummary)
+    expect(preview.subjects).toEqual([])
+    expect(text).not.toMatch(/America\/New_York|Europe\/London/)
     expect(preview.extras).toBeNull()
     expect(text).not.toContain('Chart note:')
     expect(() => personalPreviewText(buildPersonalPreview('compatibility', { first }))).toThrow(/birth details/)
   })
 
-  it('keeps unknown-time copy stable and includes all twelve selected-year monthly previews', () => {
+  it('keeps unknown-time copy stable and reserves the full monthly planner for the paid report', () => {
     const unknown = { ...first, unknownTime: true }
     const text = personalPreviewText(buildPersonalPreview('year', { first: unknown, year: 2030 }))
     const changedHour = personalPreviewText(buildPersonalPreview('year', { first: { ...unknown, hour: 22, minute: 59 }, year: 2030 }))

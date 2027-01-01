@@ -43,7 +43,7 @@ export const PERSONAL_PROFILES: Record<string, PersonalProfile> = {
   '丙': {
     headline: 'Bring your energy, and leave time to rest',
     image: 'sunlight making a room brighter', focus: 'warmth and sharing ideas',
-    strength: 'Your **enthusiasm** may help people try something new. You can make an idea feel easier to begin.',
+    strength: 'You may help people try something new by sharing your **enthusiasm**. You can make an idea feel easier to begin.',
     pressure: 'People may keep asking for help because you seem ready. Being available all the time can leave you tired.',
     need: "warm contact and time without demands",
     example: 'You get a group excited, answer messages and take on the next task. Soon, everyone relies on your energy. **Leave space to recharge.**',

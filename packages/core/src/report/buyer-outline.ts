@@ -434,7 +434,7 @@ export function applyBuyerQuestions(text: string, kind: BuyerOutlineKind, chapte
         lead = firstCare && secondCare
           ? yourCare === partnerCare
             ? `You and your partner may express love in a similar way: ${yourExpression.action}.${interactionExample ? ` ${interactionExample}` : ''}`
-            : `You may express love ${yourExpression.preposition} ${yourExpression.action}; your partner may express it ${partnerExpression.preposition} ${partnerExpression.action}.${interactionExample ? ` ${interactionExample}` : ''}`
+            : `You may express love ${yourExpression.preposition} ${yourExpression.action}; your partner may express it ${partnerExpression.preposition} ${partnerExpression.action.replace('what you feel', 'what they feel').replaceAll('your partner’s', 'your').replace('your partner wants', 'you want')}.${interactionExample ? ` ${interactionExample}` : ''}`
           : `${chapter.paragraphs[0] ?? 'Your chart gives one clue about how care may be recognised.'} ${chapter.paragraphs[1] ?? 'Your partner’s chart gives a separate clue.'}`
         // Q5 asks what the partners visibly do. Avoid repeating Q1/Q3's
         // emotional needs and avoid turning chart tendencies into facts.
@@ -481,18 +481,25 @@ export function applyBuyerQuestions(text: string, kind: BuyerOutlineKind, chapte
         const timingLines = chapter.paragraphs.filter(line => /^Why \d{4} is highlighted here/.test(line))
         const years = [...new Set(timingLines.map(line => /^Why (\d{4})/.exec(line)?.[1]).filter((year): year is string => Boolean(year)))]
         lead = years.length
-          ? `Review ${years.join(', ')} before taking on larger business commitments; the checked annual comparison flags added demands in those years, not a forecast of failure.`
+          ? `Watch for new commitments that put pressure on your time or delivery costs. The annual comparison points to ${new Intl.ListFormat('en').format(years)} for a closer check.`
           : chapter.paragraphs.find(line => /^Give commitments in|^No period stands out/.test(line)) ?? chapter.guidance.watchFor[0] ?? chapter.lead
         paragraphs = timingLines.slice(0, 3).map((line, index) => {
           const year = /^Why (\d{4})/.exec(line)?.[1] ?? 'This year'
           const plain = line.replace(/^Why \d{4} is highlighted here: /, `${year}: `)
           if (/An adjustment pattern links this period with your work side\./i.test(plain)) {
-            const check = index === 0
-              ? 'Check whether duties, decision rights and deadlines match before adding work.'
-              : 'Check payment timing and available capacity before accepting linked commitments.'
+            const check = [
+              'Check who can change a deadline before accepting more work.',
+              'Compare the work already booked with the hours available.',
+              'Agree on the cost of rescheduling an order before taking a deposit.',
+            ][index]
             return plain.replace(/An adjustment pattern links this period with your work side\./i, check)
           }
-          return plain.replace(/A direct clash links this period with your work side\./i, 'The comparison puts pressure on your work setup; check capacity, deadlines and payment terms before expanding.').replace(/This period brings /i, 'This year adds ')
+          const workloadCheck = [
+            'Check whether new orders would push back deliveries you have already promised.',
+            'Compare the cost of extra help with the fee for a rush order.',
+            'Allow for delays if regular clients and new orders need the same hours.',
+          ][index]
+          return plain.replace(/A direct clash links this period with your work side\./i, workloadCheck).replace(/This period brings /i, 'This year adds ')
         })
         chapter.paragraphs.forEach(line => used.add(line))
       } else if (kind === 'business' && question.id === 'business-chapters') {
@@ -626,12 +633,27 @@ export function applyBuyerQuestions(text: string, kind: BuyerOutlineKind, chapte
         ...(set === 'collection' ? (!extraAnswers.some(item => item.lines.includes(chapter.tryThis)) ? ['Practical point: ' + chapter.tryThis] : []) : (!answeredLines.includes(chapter.tryThis) ? ['Practical point: ' + chapter.tryThis] : [])),
         ...(!practicalOnly ? (set === 'collection' ? (!extraAnswers.some(item => chapter.guidance.watchFor.includes(item.lines[0])) ? ['Main caution: ' + chapter.guidance.watchFor.join(' ')] : []) : (!answeredLines.some(line => chapter.guidance.watchFor.includes(line)) ? ['Main caution: ' + chapter.guidance.watchFor.join(' ')] : [])) : []),
       ]
+    // Compose the full answer only after assigning each paragraph to its
+    // correct question. Keep legacy reports and unlabeled source chapters intact.
+    const guideFor = (q: BuyerQuestion) => set === 'standalone' ? chapter.questionGuides?.[q.id] : undefined
+    const guided = (q: BuyerQuestion, lines: string[]) => {
+      const copy = guideFor(q)
+      if (!copy) return lines
+      const [opening, ...body] = lines
+      const details = [...(copy.details ?? body)]
+      if (copy.example) {
+        if (details.length >= 2) details[details.length - 1] += ' ' + copy.example
+        else details.push(copy.example)
+      }
+      return [copy.lead ?? opening, ...details].filter(Boolean)
+    }
+    const lastGuide = guideFor(questions.at(-1)!)
     const qas = [
       `Question: ${questionTitles[questions[0].id] ?? questions[0].question}`,
-      ...firstLines.map((line, index) => `${kind === 'career' && set === 'standalone' ? '' : index ? 'Answer detail: ' : 'Answer: '}${line}`),
-      ...extraAnswers.flatMap(({ question, lines }) => [`Question: ${questionTitles[question.id] ?? question.question}`, ...lines.map((line, index) => `${kind === 'career' && set === 'standalone' ? '' : index ? 'Answer detail: ' : 'Answer: '}${line}`)]),
+      ...guided(questions[0], firstLines).map((line, index) => `${kind === 'career' && set === 'standalone' ? '' : index ? 'Answer detail: ' : 'Answer: '}${line}`),
+      ...extraAnswers.flatMap(({ question, lines }) => [`Question: ${questionTitles[question.id] ?? question.question}`, ...guided(question, lines).map((line, index) => `${kind === 'career' && set === 'standalone' ? '' : index ? 'Answer detail: ' : 'Answer: '}${line}`)]),
     ]
-    const replacement = [chapter.title, ...qas, ...guidance].join('\n\n')
+    const replacement = [chapter.title, ...qas, ...(lastGuide?.details || lastGuide?.example ? [] : guidance)].join('\n\n')
     const original = deliveredChapter(chapter).join('\n\n')
     if (!text.includes(original)) throw new Error(`Missing delivered source: ${kind}/${source}`)
     text = text.replace(original, replacement)

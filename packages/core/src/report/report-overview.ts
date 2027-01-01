@@ -9,6 +9,8 @@ export function reportOverview(chapters: ReportChapter[], targetedProduct01 = tr
   const descriptions=['Your personal nature and the different roles you carry.','How your chart connects earning routes with the resources needed to keep money.','The work settings and responsibilities that best fit your chart.','Your private needs, relationship patterns and timing themes.','A guide to the years that stand out and the reason each one does.']
   return selected.map((c,index)=>{
     const label=c.title.replace(/^\d+ · /,'')
+    const guided = Object.values(c.questionGuides ?? {}).find(guide => guide?.lead)?.lead
+    if (guided) return { label, text: guided.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? guided }
     if (!isComplete && c.id === 'two-directions') {
       const perspectives=[c.lead,...c.paragraphs]
       const yours=perspectives.find(line=>/^From your side:|^You:/.test(line))
@@ -18,7 +20,7 @@ export function reportOverview(chapters: ReportChapter[], targetedProduct01 = tr
         return {label,text:`You may be drawn to ${clean(yours,/^(?:From your side:|You:)\s*/)}, while your partner may be drawn to ${clean(partner,/^(?:From your partner(?:'|’)s side:|Your partner:)\s*/)}.`}
       }
     }
-    return {label,text:!isComplete?(c.lead.match(/^.*?[.!?](?=\s|$)/)?.[0]??c.lead):descriptions[index]??'A chart-based reading for this part of your life.'}
+    return {label,text:!isComplete?(c.lead.match(/^.*?[.!?](?=\s|$)/)?.[0]??c.lead).replace(/^Direct answer:\s*/i, ''):descriptions[index]??'A chart-based reading for this part of your life.'}
   })
 }
 export function reportOverviewText(chapters: ReportChapter[], targetedProduct01 = true) {
