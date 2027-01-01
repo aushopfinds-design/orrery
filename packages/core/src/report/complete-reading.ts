@@ -11,7 +11,7 @@ import type { ReportApplication } from './report-applications.ts'
 import type { CalculationExplanation } from './calculation-notes.ts'
 import type { DecisionFocus } from './decision-focus.ts'
 
-export const REPORT_EDITION = '2027.01-r28'
+export const REPORT_EDITION = '2027.01-r29'
 
 export interface ReadingConnection {
   id: string

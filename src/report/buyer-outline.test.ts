@@ -89,6 +89,15 @@ describe('Buyer questions, not a repeated six-part technical template', () => {
     expect(answer).toContain('worth a small test')
     expect(answer).toContain('not a big commitment')
   })
+  it('matches the practical check to the conflict and separates priorities from the full planner', () => {
+    const reading = buildCategoryReading('year', a, { year: 2027, periodStart: '2027-02' })
+    const report = applyBuyerQuestions(reading.fullText, 'year', reading.chapters)
+    const answer = report.split('Question: Which months require closer attention?')[1]?.split('\n\nFebruary 2027')[0]
+    expect(answer).toContain('The monthly planner lists the other dates to watch.')
+    expect(answer).toContain('April 2027: Extra care — work duties or deadlines may compete. Check which existing deadline would move')
+    expect(answer).toContain('December 2027: Extra care — work demands and time for close relationships may compete. Before adding a shift, agree which evening')
+    expect(answer).not.toContain('Show a sample before proposing a wider change.')
+  })
   it('puts each selected month’s chart reason in the customer answer, including unknown-time charts', () => {
     for (const fixture of [CATEGORY_SCENARIOS[0], CATEGORY_SCENARIOS[2]]) {
       const reading = buildCategoryReading('year', calculateSaju(fixture.first), { year: 2027, periodStart: '2026-11' })

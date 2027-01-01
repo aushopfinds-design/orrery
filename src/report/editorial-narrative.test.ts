@@ -80,7 +80,7 @@ describe('Calculated interpretation before optional advice', () => {
     }
   })
   it('keeps an integrated bundle overview visible in the sample and complete export', () => {
-    expect(REPORT_EDITION).toBe('2027.01-r28')
+    expect(REPORT_EDITION).toBe('2027.01-r29')
     const bundle = buildBundleReading(a, b, 2027, 2026)
     const included = bundle.fullText.indexOf('Your Included Reports')
     expect(included).toBeGreaterThan(bundle.fullText.indexOf(bundle.overview.fullText))

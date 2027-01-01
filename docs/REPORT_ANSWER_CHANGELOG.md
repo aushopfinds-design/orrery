@@ -224,3 +224,9 @@ Evidence against f2675c1a17a29567e7bb28bf14e48e220722a525
 - The diagnostic's 100 for the 262 verified reports is structural only. It does not certify editorial quality, accuracy of future events or customer satisfaction. No real charges, mail or customer records were used. Independent editorial sign-off, live checkout, delivery and the two month conflicts remain unverified.
 
 Follow-up on the same edition. Checked 241 tests across 22 suites plus the 35-PDF regression. Refined English in the career, partner, business, annual, personality and collection answers. The existing encrypted-order title assertion now checks Your 2027 Forecast and still requires the original rolling window. The synthetic mismatches were 1984-09-07 13:40 and 2006-09-08 01:28 in America/New_York. Both were excluded before and after. The existing annual, day and hour checks agree in these cases. The disagreement is specifically in the month pillar. Keep it blocked pending a separate calculation review.
+
+## 2027-01-01 — 2027.01-r29 · Monthly priorities and relationship copy
+
+Reading the rendered annual answer revealed that the calendar's monthly activity could supply a work example even when a customer needed to resolve a conflict at home. The overview now chooses the practical check from the relevant home, work or combined contact before using the monthly activity as a fallback. The short list identifies priorities and points to the planner for additional dates. Duplicate sentences in months with no specific contact have been removed. The partner example also states the relevant need more directly.
+
+The test now checks both April and December on the same chart, including the shared-evening example. The 40-profile, 280-report diagnostic still has 262 clear results with 18 protected calculation blocks. No calculation, verification or checkout rules changed. Keep pre-edit and regenerated PDF sets and the 260-answer comparison with the review record.

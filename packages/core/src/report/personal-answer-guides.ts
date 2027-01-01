@@ -161,7 +161,7 @@ export function questionGuides(plan: InterpretationPlan): QuestionGuides {
         : `After a long day, ask each other, “What would make tonight easier?” Try the other person’s suggestion once, then ask how it felt.` },
       'two-directions': { example: 'Think of a moment when you felt drawn to each other. Each of you can name the gesture that mattered. Did you notice the same thing?' },
       'q-conflict': { example: `To give the conversation a different start, ask, “Would it help if I listened first, or do you want to work out a next step together?”` },
-      'q-love-language': { example: `A gesture may be easier for your partner to recognise when it leaves room for ${other.need}. Ask which recent gesture made them feel cared for.` },
+      'q-love-language': { example: `Your partner may especially value ${other.need}. Ask which recent gesture made them feel cared for.` },
       'chart-patterns': { example: 'Try planning one meal together. Was it easier to share how your day went, or to agree on shopping, cooking and cleaning up?' },
       'support-each-other': pairTiming(plan),
       'shared-week': { example: `Try one agreement for the next time plans change. You can start by asking, “What can I take off your plate?” Give your partner room to suggest something different.` },

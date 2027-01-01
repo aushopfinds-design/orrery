@@ -169,18 +169,44 @@ function buildSections(plan:InterpretationPlan,targetedProduct01=true,rootCauseF
     偏印: ['Check your first impression against another source.', 'Set a deadline for finishing your research.'],
   }
   const seenThemes = new Set<Row['god']>()
+  // Use the actual area of tension for the practical check. The month theme
+  // is a fallback only when neither a home nor a work contact is present.
+  const pressureArea = (row: Row) => {
+    const work = row.lines.some(line => line.id.endsWith('.change-month'))
+    const home = row.lines.some(line => line.id.endsWith('.change-day'))
+    return work && home ? 'both' : work ? 'work' : home ? 'home' : undefined
+  }
+  const pressureSteps = {
+    both: [
+      'Before adding a shift, agree which evening you will keep free together.',
+      'Compare both calendars before accepting a deadline that could change shared plans.',
+      'If work runs late, agree on a new time together before cancelling.',
+    ],
+    work: [
+      'Check which existing deadline would move before accepting another task.',
+      'Ask who can cover your current duties if your hours change.',
+      'Leave time for revisions before promising a delivery date.',
+    ],
+    home: [
+      'Ask which shared plan each of you most wants to keep.',
+      'Talk through a change together before making a commitment for both of you.',
+      'Agree on a time to revisit the decision if either person feels rushed.',
+    ],
+  }
+  const pressureUses = { both: 0, work: 0, home: 0 }
   const detail = (row: Row, reason: string) => {
     const cue = good.includes(row) ? 'Clearer support' : needsCare(row) ? 'Extra care' : 'Worth a small test'
-    const step = check[row.god][seenThemes.has(row.god) ? 1 : 0]
+    const area = needsCare(row) && pressureArea(row)
+    const step = area ? pressureSteps[area][pressureUses[area]++ % pressureSteps[area].length]
+      : check[row.god][seenThemes.has(row.god) ? 1 : 0]
     seenThemes.add(row.god)
     return `${label(row)}: ${cue} — ${reason[0].toLowerCase()}${reason.slice(1).replace(/[.!?]+$/u, '')}. ${step}`
   }
   const carefulReason = (row: Row) => {
-    const work = row.lines.some(line => line.id.endsWith('.change-month'))
-    const home = row.lines.some(line => line.id.endsWith('.change-day'))
-    return work && home ? 'Work demands and time for close relationships may compete.'
-      : work ? 'The chart flags friction around work duties or schedules.'
-        : home ? 'The chart flags a strain on time or choices in close relationships.' : theme(row)
+    const area = pressureArea(row)
+    return area === 'both' ? 'Work demands and time for close relationships may compete.'
+      : area === 'work' ? 'Work duties or deadlines may compete.'
+        : area === 'home' ? 'Shared plans may leave too little time for one another.' : theme(row)
   }
   const supportiveLead = good.length
     ? `Start with ${labels(good)} for the specific ${good.length === 1 ? 'activity' : 'activities'} below.${tryMonths.length ? ' The months marked for a trial have weaker support.' : ''}`
@@ -197,8 +223,9 @@ function buildSections(plan:InterpretationPlan,targetedProduct01=true,rootCauseF
     out['annual-cycle-context'].lines.push({id: 'annual-cycle-context.' + row.date,
       en: detail(row, opportunity ?? theme(row)), ko: `${row.lines[0].ko} ${action(row).ko}`})
   }
+  const moreCare = months.filter(needsCare).length > careful.length
   put('annual-plan', careful.length
-    ? `Check your commitments more closely in ${labels(careful)}. A clash of priorities can call for more room in your schedule.`
+    ? `Check your commitments most closely in ${labels(careful)}. ${moreCare ? 'These are the priorities. The monthly planner lists the other dates to watch.' : 'Leave room in your schedule for competing priorities.'}`
     : 'No month meets the extra-care checks. That does not make the year risk-free.',
   careful.length ? `${koLabels(careful)}에는 부담이 더 두드러집니다. 나쁜 사건을 예측하는 뜻은 아닙니다.` : '이번 비교에서 주의 기준을 충족한 달은 없습니다.')
   out['annual-plan'].evidence = [...new Set(careful.flatMap(row => row.evidence))]
@@ -208,7 +235,7 @@ function buildSections(plan:InterpretationPlan,targetedProduct01=true,rootCauseF
   months.forEach((row, index) => {
     const tag = needsCare(row) ? 'Extra care' : cleanGood.includes(row) ? 'Clearer support' : row.status === 'conditional-opening' ? 'Worth a small test' : 'Main focus'
     const tagKo = needsCare(row) ? '주의' : cleanGood.includes(row) ? '비교적 나은 흐름' : row.status === 'conditional-opening' ? '작은 시도' : '중심 주제'
-    const main = needsCare(row) ? `${theme(row)} ${carefulReason(row)}` : theme(row)
+    const main = needsCare(row) && pressureArea(row) ? `${theme(row)} ${carefulReason(row)}` : theme(row)
     out['month-' + (index + 1)] = {
       lines: [{id: row.date + '.verdict', en: `${label(row)}: ${tag}: ${main}`, ko: `${tagKo}: ${row.lines[0].ko.replace(/^.*? — /u, '')}`}],
       evidence: row.evidence,
